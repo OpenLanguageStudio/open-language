@@ -107,11 +107,11 @@ Wir nehmen {akk}`die` Straßenbahn.
 :::
 ```
 
-[Rule](page-standard.md#the-four-categories), and the README of this package for what is spoken.
+[Rule](page-standard.md#the-six-categories), and the README of this package for what is spoken.
 
 ### Audio block
 
-`audio-examples` writes or shows a track. In grammar, how-to and vocabulary a track closes the body section it practises: it is the section's last block, and two tracks may close one section. A page whose sections end in no track has `## Hear it in practice` for it instead. The block draws its own title, so no heading repeats the track's `:title:` or `:title-en:`. The block's options are in the README of this package and in `ol/authoring/templates/audio-examples-block.md`. It never sits inside a tab or a notice.
+`audio-examples` writes or shows a track. In grammar, how-to, vocabulary and topics a track closes the body section it practises: it is the section's last block, and two tracks may close one section. A page whose sections end in no track has `## Hear it in practice` for it instead. The block draws its own title, so no heading repeats the track's `:title:` or `:title-en:`. The block's options are in the README of this package and in `ol/authoring/templates/audio-examples-block.md`. It never sits inside a tab or a notice.
 
 `ol-examples` and `audio-examples` are two directives on purpose. A box beside an explanation and a page's track are different things, and neither switches into the other on an option. Underneath they share one list, `ol/docs/example_list.py`: it reads a definition list as sentences and translations, gives each sentence in the form that identifies it, and draws the list. `audio-examples` adds the track's header, its translations button and the handling of a track that another page writes.
 
@@ -261,6 +261,7 @@ The [page standard](page-standard.md) gives every page's sections in order, and 
 | Situation article | Lead, Hear it in practice with one or two dialogue, correspondence or passage blocks, What to listen for as a list, Related articles. |
 | Writing article | Opening paragraphs, Prerequisites, one or two Example sections each with a block quote and its own Hear it in practice, Building blocks as a phrase table, Summary, Related articles. |
 | Vocabulary article | Opening paragraphs, The words as one phrase table, Hear it in practice, Summary, Related articles. |
+| Topics article | Opening paragraphs, The words as one phrase table, Hear it in practice, Summary, Related articles. |
 
 ## Never used
 

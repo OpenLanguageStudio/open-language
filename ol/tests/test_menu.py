@@ -245,20 +245,20 @@ CASES = {
         "index.md",
         "'how_to_use' is listed twice: remove the second one",
     ),
-    # 3. Each level lists only its five categories, in order.
+    # 3. Each level lists only its six categories, in order.
     "categories out of order": (
         lambda r: write(
             r, "a1/index.md", level_index("a1", "grammar/index", "how-to/index")
         ),
         "a1/index.md",
-        "'how-to/index' comes after 'grammar/index': list the categories in the order how-to, situations, grammar, writing, vocabulary",
+        "'how-to/index' comes after 'grammar/index': list the categories in the order how-to, situations, grammar, writing, vocabulary, topics",
     ),
     "another category in a level": (
         lambda r: write(
-            r, "b2/index.md", level_index("b2", *GOOD_LEVEL, "topics/index")
+            r, "b2/index.md", level_index("b2", *GOOD_LEVEL, "culture/index")
         ),
         "b2/index.md",
-        "'topics/index' is not a category index",
+        "'culture/index' is not a category index",
     ),
     "an overview page in a level": (
         lambda r: write(r, "b1/index.md", level_index("b1", "overview", *GOOD_LEVEL)),
@@ -268,7 +268,7 @@ CASES = {
     "another category directory": (
         lambda r: (r / "b2/scenarios").mkdir(),
         "b2/index.md",
-        "category directory b2/scenarios/ is not one of how-to, situations, grammar, writing, vocabulary",
+        "category directory b2/scenarios/ is not one of how-to, situations, grammar, writing, vocabulary, topics",
     ),
     # 4. Nothing else in the menu.
     "external link in the root": (
@@ -352,11 +352,11 @@ def test_validate_reports_a_menu_error_on_the_root_index(tmp_path):
 
 def test_the_baseline_does_not_cover_a_menu_error(tmp_path):
     repo = menu_repository(tmp_path)
-    write(repo, "b2/index.md", level_index("b2", *GOOD_LEVEL, "topics/index"))
+    write(repo, "b2/index.md", level_index("b2", *GOOD_LEVEL, "culture/index"))
     (repo / ".ol-validate-baseline").write_text("b2/index.md\n")
     result = runner.invoke(app, ["validate", "--workspace", str(repo)])
     assert result.exit_code == 1, result.output
-    assert "'topics/index' is not a category index" in result.output
+    assert "'culture/index' is not a category index" in result.output
 
 
 def test_check_fails_on_a_menu_error(tmp_path):
@@ -378,13 +378,13 @@ def test_validate_of_named_files_skips_the_menu(tmp_path):
 
 def test_an_article_outside_the_categories_is_told_where_to_go(tmp_path):
     repo = menu_repository(tmp_path)
-    (repo / "b2/topics").mkdir()
-    article = repo / "b2/topics/smalltalk.md"
+    (repo / "b2/culture").mkdir()
+    article = repo / "b2/culture/smalltalk.md"
     article.write_text("# Smalltalk\n")
     errors = [msg for lvl, msg in validate_file(article, repo).items if lvl == "ERROR"]
     assert errors == [
-        "b2/topics/ is not a category: move the article into one of "
-        "how-to/, situations/, grammar/, writing/, vocabulary/"
+        "b2/culture/ is not a category: move the article into one of "
+        "how-to/, situations/, grammar/, writing/, vocabulary/, topics/"
     ]
 
 

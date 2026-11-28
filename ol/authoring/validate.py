@@ -5,8 +5,8 @@ Usage:
     ol validate [--workspace /path/to/<language>] [--type TYPE] FILE [FILE...]
 
 - FILE paths must live under <workspace>/<level>/<category>/... ; the
-  content type is inferred from the path (how-to/grammar/writing/
-  vocabulary) unless --type is given.
+  content type is inferred from the path (how-to/situations/grammar/
+  writing/vocabulary/topics) unless --type is given.
 - index.md files get index checks (toctree present, entries resolve, no orphan
   articles, no CEFR level in the title, no References section); other .md files
   get article checks per specs.yml.
@@ -24,8 +24,10 @@ Usage:
   `max_prerequisites` Prerequisites links, no Related articles link to another article of the same
   subcategory (its index links them all), and, in a flat category directory,
   none to the article's toctree neighbour (the build links neighbours).
-  Vocabulary packs hold `min_pack_words` to `max_pack_words` words in their
-  word list, and writing and vocabulary file names end in a running number.
+  Vocabulary and topics packs hold `min_pack_words` to `max_pack_words` words
+  in their word list, a pack of other than `pack_words` is warned about unless
+  its series is a `closed_sets` one, and writing, vocabulary and topics file
+  names end in a running number.
 - The components (docs/reference/components.md): only the listed directives
   and roles, each on the pages it belongs to, the limits on notices, badges,
   tabs and card grids, and no collapsible. See
@@ -50,7 +52,7 @@ from pathlib import Path
 
 import yaml
 
-from ol.authoring import related, rules, situations, skills, standard, tags
+from ol.authoring import packs, related, rules, situations, skills, standard, tags
 from ol.authoring.components import Page, check_components
 from ol.authoring.glossary import check_terminology
 from ol.authoring.page import parse, plain
@@ -62,7 +64,7 @@ from ol.workspace import find_workspace, page_path
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
-CATEGORIES = ("how-to", "situations", "grammar", "writing", "vocabulary")
+CATEGORIES = ("how-to", "situations", "grammar", "writing", "vocabulary", "topics")
 STUB_BODY_BYTES = SPECS["common"]["stub_body_bytes"]
 
 
@@ -918,10 +920,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         rep.error("Summary lacks ':::{admonition} Common mistakes' block")
 
     if "min_pack_words" in spec:
-        words = standard.word_table_rows(found)
-        lo, hi = spec["min_pack_words"], spec["max_pack_words"]
-        if words is not None and not lo <= words <= hi:
-            rep.error(f"word list has {words} words (a pack carries {lo} to {hi})")
+        packs.check_size(rep, standard.word_table_rows(found), spec, path)
 
     # english filename rule
     if spec.get("english_filename") and re.search(r"[äöüß]", path.stem):

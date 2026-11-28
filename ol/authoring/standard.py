@@ -14,6 +14,7 @@ from pathlib import Path
 from ol.authoring.components import cards, options
 from ol.authoring.glossary import check_terms, load_terms, prose
 from ol.authoring.menu import MENU_CATEGORIES
+from ol.authoring.packs import PACK_CATEGORIES, title_without_numbers
 from ol.authoring.page import (
     Block,
     Section,
@@ -191,12 +192,26 @@ def check_prerequisites_place(rep, opening, found, category=None):
         )
 
 
-def check_title(rep, title):
-    """The H1 is short and has no number. ``validate`` checks level and category."""
+def check_title(rep, title, ctype=None, spec=None, path=None):
+    """The H1 is short and has no number. ``validate`` checks level and category.
+
+    A word pack's title may carry its ranks or its pack number, and nothing
+    else with a digit (``packs.title_without_numbers``).
+    """
     limit = COMMON["h1_max_words"]
     if word_count(title) > limit:
         rep.error(f"title '{title}' is {word_count(title)} words (maximum {limit})")
-    if _DIGIT.search(title):
+    rest = title
+    if ctype in PACK_CATEGORIES and path is not None:
+        rest = title_without_numbers(rep, title, spec or {}, ctype, path)
+    if not _DIGIT.search(rest):
+        return
+    if ctype in PACK_CATEGORIES:
+        rep.error(
+            f"title '{title}' has a number: a pack title carries only its ranks, "
+            "as in 'Regular verbs: 11 to 20', or its pack number, as in 'Family 1'"
+        )
+    else:
         rep.error(f"title '{title}' has a number: a title carries none")
 
 
@@ -351,7 +366,7 @@ def check_table(rep, block, ctype, translation_headers):
                 "the translation under its phrase with the stack role, and "
                 "anything else in a Notes column"
             )
-    if ctype == "vocabulary":
+    if ctype in PACK_CATEGORIES:
         return
     notes = [i for i, cell in enumerate(block.header) if plain(cell) == "Notes"]
     if (
@@ -719,7 +734,7 @@ def check_writing(rep, found):
             )
 
 
-def check_vocabulary(rep, found):
+def check_word_pack(rep, found):
     """The words stand in one two-column table with stacked translations."""
     section = _section(found, "The words")
     if section is None:
@@ -762,7 +777,8 @@ CATEGORY_CHECKS = {
     "how-to": check_how_to,
     "situations": check_situations,
     "writing": check_writing,
-    "vocabulary": check_vocabulary,
+    "vocabulary": check_word_pack,
+    "topics": check_word_pack,
 }
 
 
@@ -786,7 +802,7 @@ def check_article(rep, body, fm, ctype, spec, context):
     title = plain(titles[0].text) if titles else ""
     opening, found = sections(blocks)
     if title:
-        check_title(rep, title)
+        check_title(rep, title, ctype, spec, context.get("path"))
     if title and ctype == "how-to":
         check_how_to_title(rep, title)
     check_opening(rep, opening, fm, context["language"], context["level"], ctype)

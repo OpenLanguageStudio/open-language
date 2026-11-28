@@ -1,11 +1,13 @@
 <!-- TEMPLATE: index.md for <level>/<category>/ (or a grammar subcategory).
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
      TITLE: the bare category name, the one the sidebar shows: "How to",
-     "Situations", "Grammar", "Writing" or "Vocabulary". A grammar subcategory takes its own
-     name, such as "Articles".
+     "Situations", "Grammar", "Writing", "Vocabulary" or "Topics". A grammar
+     subcategory takes its own name, such as "Articles".
      ORDERING: how-to articles are read in any order, so the index never says
-     to work through them in sequence. Grammar toctrees use a LOGICAL order: noun system, verb system, sentence
-     level, modifiers, other last.
+     to work through them in sequence. Vocabulary lists each series' packs
+     together, in pack order. Topics packs stand alone. Grammar toctrees use a
+     LOGICAL order: noun system, verb system, sentence level, modifiers, other
+     last.
      NO :numbered: on a toctree: the sidebar shows no section numbers.
      SUBCATEGORIES: a category index whose toctree lists subcategories, such as
      A1 Grammar, hides its toctree and shows a card per subcategory below it,

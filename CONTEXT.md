@@ -40,9 +40,9 @@ are no levels above B2.
 
 **Category**:
 The kind of article, which decides its template: `how-to`, `situations`,
-`grammar`, `writing`, `vocabulary`. A level lists them in that order, and no
-other. The sidebar shows each by its name: How to, Situations, Grammar,
-Writing, Vocabulary.
+`grammar`, `writing`, `vocabulary`, `topics`. A level lists them in that order,
+and no other. The sidebar shows each by its name: How to, Situations, Grammar,
+Writing, Vocabulary, Topics.
 
 **Situation**:
 An article of the `situations` category: one everyday scene, heard, such as a
@@ -50,6 +50,27 @@ conversation at a party. It shows a goal reached and teaches nothing itself; it
 names the how-to articles it puts to use in its front matter (`how-to:`). See
 ADR 2.
 _Avoid_: scenario, role play (for the article).
+
+**Pack**:
+An article of the `vocabulary` or `topics` category: a table of exactly 10
+words and a track that uses every one. Its file name ends in its pack number,
+such as `regular-verbs-2` or `family-1`. See ADR 4.
+_Avoid_: word list, lesson (for the article).
+
+**Series**:
+The words of one rule of the language, such as regular verbs or the dative
+prepositions, taught as `vocabulary` packs in frequency order across levels.
+A pack's title gives its ranks: "Regular verbs: 11 to 20".
+
+**Closed set**:
+A series learned whole, such as a set of prepositions. Its pack holds every
+member, however many, and its title gives no ranks. The closed sets are listed
+under `closed_sets` in `specs.yml`.
+
+**Topic**:
+A word field, mainly nouns that come up together, taught as `topics` packs
+numbered per topic: "Family 1". A topic names a field, never a scene.
+_Avoid_: theme pack, situation (for the field).
 
 **Menu**:
 The site's navigation, built from the toctree of the top-level `index.md` and of

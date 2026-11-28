@@ -28,16 +28,16 @@ The numeric limits live in `ol/authoring/specs.yml`. This page names the rule an
 
 ## The frame every article shares
 
-An article is these parts, in this order. The five category sections below fill in the middle.
+An article is these parts, in this order. The six category sections below fill in the middle.
 
 | # | Part | Rule | Check |
 |---|---|---|---|
 | 1 | Front matter | `html_meta.description` of 160 characters or fewer, written as the search snippet. `keywords` lists the phrasings a learner would type, and each is said in a sentence of the page, not only in a table cell (OL-W29). | V |
-| 2 | Title (H1) | One per page. English, sentence case, five words or fewer, no level, no category, no number. `target-title:` in the front matter names the goal in the language taught, and the build draws it straight under the H1 as a subtitle (see Front matter keys). | V (count, prefix), R (case) |
+| 2 | Title (H1) | One per page. English, sentence case, five words or fewer, no level, no category, no number. A vocabulary or topics pack's title carries only its ranks or its pack number (see Vocabulary and Topics). `target-title:` in the front matter names the goal in the language taught, and the build draws it straight under the H1 as a subtitle (see Front matter keys). | V (count, prefix, number), R (case) |
 | 3 | Lead paragraph | The first paragraph under the title. One or two sentences (20 to 50 words). Says what the page covers in plain words, and uses the main learner phrasing at least once. | V |
 | 4 | Explanation paragraph | The second paragraph. States the one idea of the page in plain language (40 to 120 words). It never previews the sections below. Every technical term in it is linked, here or in the lead, so a term is not linked twice two paragraphs apart. Optional in how-to. | V |
 | 5 | Prerequisites | Optional admonition after the two opening paragraphs, before the first H2. At most 3 links, true dependencies only, each a list item whose link has its own text, `- [The accusative](/a1/grammar/cases/akkusativ.md)`. | V |
-| 6 | Body sections | The category's own sections (see below). In grammar, how-to and vocabulary a body section may end in the track that practises it. | V |
+| 6 | Body sections | The category's own sections (see below). In grammar, how-to, vocabulary and topics a body section may end in the track that practises it. | V |
 | 7 | Hear it in practice | `## Hear it in practice` with the audio block, after the body and before the summary. Required only when no body section ends in a track. | V |
 | 8 | Summary | `## Summary`, as the template for the category shows. | V |
 | 9 | Related articles | Drawn by the build from `related:` in the front matter (see Front matter keys), as the last section of the page. The page has no `## Related articles` section of its own. | V, B |
@@ -55,7 +55,7 @@ Besides `html_meta`, an article's front matter holds:
 
 ### Related articles
 
-The build draws the page's `related:` entries as the last section, `## Related articles`, one group for each kind of page. The groups follow the category order, how to, situations, grammar, writing and vocabulary, and a page that belongs to no category stands last under "More". Within a group the links keep the order of `related:`, and a page listed twice is linked once. Each link shows the target's title, and a page of another level is followed by that level as a level badge.
+The build draws the page's `related:` entries as the last section, `## Related articles`, one group for each kind of page. The groups follow the category order, how to, situations, grammar, writing, vocabulary and topics, and a page that belongs to no category stands last under "More". Within a group the links keep the order of `related:`, and a page listed twice is linked once. Each link shows the target's title, and a page of another level is followed by that level as a level badge.
 
 - Only links the reader would not reach by the next-page link belong in `related:`. In a subcategory, a directory below a category such as `a1/grammar/articles/`, an article relates to no other article of that subcategory: the directory already relates them and the subcategory index links them all. Links outside the subcategory are fine. In a flat category directory, such as `b1/grammar/` or `a1/how-to/`, sharing the directory says nothing about two topics being related, so only the toctree neighbours are left out. [V]
 - The links the Situations and How to boxes drew are folded into the section: a how-to article links every situation whose `how-to:` front matter names it, and a situation links the how-to articles its own `how-to:` names. Both boxes are retired. A page with `related:` that still holds a box fails, and a page without `related:` is warned about. [V]
@@ -99,7 +99,7 @@ A table is read on a phone, where width is scarce and height is not.
 - A word or phrase table has two columns: the phrase with its translation stacked beneath it, and Notes. No table has a separate translation column. [V: error on any table, of any category, with a header cell holding English, Translation or Meaning as a whole word, or a word the language repository adds under `translation_headers` in `open-language.yml`]
 - A table has at most 3 columns. A table of forms, such as a declension, may have up to 5, and only in grammar. [V]
 - A table has a header row. Every header cell has a name, except the first cell of a table of forms. [V]
-- A phrase table earns its place through its Notes column. A table whose Notes cells are all empty fails: phrases with nothing to note go in an `ol-examples` block, where they also play. The word table of a vocabulary article is exempt. [V]
+- A phrase table earns its place through its Notes column. A table whose Notes cells are all empty fails: phrases with nothing to note go in an `ol-examples` block, where they also play. The word table of a vocabulary or topics article is exempt. [V]
 - At a 360 pixel viewport no page scrolls sideways. [B: render check in CI, see "Proof" below]
 
 The stacked cell is written with the `stack` role: ``{stack}`Guten Morgen | Good morning` ``. Inside a pipe table the separator is written `\|`. Old tables with an English column stay in the baseline until they are migrated.
@@ -159,7 +159,7 @@ Nothing on a page is hidden behind a click, except the versions in a tab set. A 
 - A page that shows cards for its toctree's entries hides the toctree with `:hidden:`, and its cards link the same pages in the same order. [V]
 - A page has no buttons: the way into a page is a link or a card. [V]
 
-## The five categories
+## The six categories
 
 Where a page genuinely differs, add up to the limit shown for "other sections" between the named sections. The frame above does not bend.
 
@@ -216,12 +216,27 @@ A situation article has no tables, no examples boxes, no Key points and no Commo
 
 ### Vocabulary
 
+One pack of a series: words that share one rule of the language, in frequency order (ADR 4). A series continues across levels. The H1 is the series and its ranks, from the pack number in the file name: `regular-verbs-1` is **Regular verbs: Top 10** and `regular-verbs-2` is **Regular verbs: 11 to 20**. The ranks are joined by "to". A closed set listed under `closed_sets` in `specs.yml` gives no ranks: **Dative prepositions**, then **Dative prepositions 2**. Any other number in the title is an error. [V]
+
 | Order | Section | Rule |
 |---|---|---|
-| 1 | Opening paragraphs | Lead and explanation: the theme and why these words go together. |
-| 2 | `## The words` | One table of 10 to 15 words, or up to 20 in a pack built on a word class. Two columns: the word with its translation stacked, and Notes for plural, gender or use. |
+| 1 | Opening paragraphs | Lead and explanation: the series' rule and what the track makes the learner hear. |
+| 2 | `## The words` | One table of exactly 10 words: fewer or more is a warning, under 10 or over 20 an error. A closed set holds the whole set, at most 20. Two columns: the word with its translation stacked, and Notes for the forms the rule needs, such as a verb's changed present form and its past. [V] |
+| 3 | Other sections | Zero to two H2s, such as words that look alike. |
+| 4 | Closing | Hear it in practice (every word appears, and every line makes the rule heard) when no section ends in a track, Summary, Related articles. A verb's lines give its present forms and its past. |
+
+### Topics
+
+One pack of a word field: mainly nouns that share a theme and come up together (ADR 4). The H1 names the field, never a scene, and may end in the pack number of the file name: `family-1` is **Family 1**. A number that differs from the file name's is an error. Packs stand alone. [V, R]
+
+| Order | Section | Rule |
+|---|---|---|
+| 1 | Opening paragraphs | Lead and explanation: the field and where its words come up together. |
+| 2 | `## The words` | One table of exactly 10 words: fewer or more is a warning, under 10 or over 20 an error. Two columns: the word with its translation stacked, and Notes for gender, plural or use. [V] |
 | 3 | Other sections | Zero to two H2s, such as words that look alike. |
 | 4 | Closing | Hear it in practice (every word appears in a sentence) when no section ends in a track, Summary, Related articles. |
+
+A pack that runs short of words at its level is filled from beyond the level's word list, with the most frequent words that fit. [R]
 
 ## Index pages
 
@@ -229,7 +244,7 @@ An index page is not an article. It has no Hear it in practice and no summary.
 
 ### Category index
 
-H1 is the bare category name: **How to**, **Situations**, **Grammar**, **Writing**, **Vocabulary**. [M] The page opens with one to three plain sentences on what its articles have in common. [V] The toctree lists the articles, hidden numbering off. A how-to index never says to work through its articles in order: they are read in any order. [R]
+H1 is the bare category name: **How to**, **Situations**, **Grammar**, **Writing**, **Vocabulary**, **Topics**. [M] The page opens with one to three plain sentences on what its articles have in common. [V] The toctree lists the articles, hidden numbering off. A how-to index never says to work through its articles in order: they are read in any order. [R]
 
 A category index whose toctree lists subcategories, such as A1 Grammar, hides its toctree and shows a card for each subcategory in a card grid, in the toctree's order. A flat category index, and every subcategory index, shows its toctree: a list of twenty articles is shorter on a phone than twenty cards. [V]
 
@@ -242,7 +257,7 @@ H1 is the bare level name. The one place the CEFR level appears in a title. The 
 1. A lead paragraph of 40 words or fewer: where the level sits in the CEFR and where it starts.
 2. `## What learners know`: 3 to 5 bullets of 15 words or fewer. What the course has taught by the end of the level, in plain words.
 3. `## What learners can do`: 4 to 6 bullets of 15 words or fewer. Each starts with a verb in its base form, and each is something a learner could be asked to do and a listener could judge.
-4. The toctree of the level's categories, in the order how-to, situations, grammar, writing, vocabulary, hidden. [M]
+4. The toctree of the level's categories, in the order how-to, situations, grammar, writing, vocabulary, topics, hidden. [M]
 4. `## Categories`: a card grid of one card per category, in the toctree's order, each linking to the category index with one sentence of 15 words or fewer on what its pages hold.
 6. `## Additional reading`, as external links only.
 
@@ -266,7 +281,7 @@ The top-level `index.md`. H1 is exactly **Introduction**. [M] The sections are, 
 1. A lead of 60 words or fewer: what the coursebook is, who it is for, that it is free and open.
 2. `## How the course works`: that the pages are not a sequence, that any page can be read first, and that each ends with sentences to listen to. 80 words or fewer.
 3. `## Levels`: a card grid with one card per level that exists, each linking to its level page, its sentence 20 words or fewer. A level that exists has a card, and a card names a level that exists.
-4. `## Categories`: a card grid of one card for each category the first level has, in the order how-to, situations, grammar, writing, vocabulary, each linking to the first level's category index, its sentence 25 words or fewer.
+4. `## Categories`: a card grid of one card for each category the first level has, in the order how-to, situations, grammar, writing, vocabulary, topics, each linking to the first level's category index, its sentence 25 words or fewer.
 5. `## Where to start`: two to four bullets, each pairing a situation with a link: new to the language, a single problem, an unfamiliar term. The last always links to the glossary.
 6. The hidden toctree: `how_to_use`, `terminology`, `contributing`, then each level. [M]
 
@@ -276,7 +291,7 @@ The page is 350 words or fewer. [V]
 
 - The menu is plain. No toctree uses `:numbered:`, so the sidebar shows no section numbers. [M]
   - The course is not read in a line. A number says "first, second, third" and tells a reader who came for one problem that they skipped something.
-- The sidebar names are the category names: **How to**, **Grammar**, **Writing**, **Vocabulary**. [M]
+- The sidebar names are the category names: **How to**, **Situations**, **Grammar**, **Writing**, **Vocabulary**, **Topics**. [M]
 - On-this-page navigation shows on every article and is removed from every index page. [V]
   - On an article it is the way to reach a section, and the track that closes it, directly. With H2s capped at 7 and H3s at 6, it stays short. A track's title is never a heading, so the list names sections, never tracks.
   - An index page is already a list; a second list beside it repeats it.

@@ -53,6 +53,9 @@
 #   require_target_title: no `target-title:` in the front matter is a warning
 #   ordered: toctree order in the category index is the learning sequence
 #   min_pack_words / max_pack_words: rows in the table under "The words"
+#   pack_words: the rows a pack holds; any other count is a warning
+#   closed_sets: series (file names without the running number) learned as a
+#     whole set, which hold every member, so only max_pack_words applies
 #   numbered_filename: the file name ends in a running number (at-the-beach-1)
 
 common:
@@ -309,7 +312,7 @@ types:
     # One scenario per article, numbered per register family (email-formal-1).
     numbered_filename: true
 
-  # Vocabulary packs.
+  # Vocabulary packs: one series each, words that share one rule (ADR 4).
   vocabulary:
     sections:
       - heading: The words
@@ -327,10 +330,42 @@ types:
     tracks_in_sections: true
     ordered: false
     english_filename: true
-    # 10 to 15 new words on one theme; a word-class pack runs to 20.
+    # A pack holds exactly pack_words words; outside the range is an error.
     min_pack_words: 10
     max_pack_words: 20
-    # Packs on a theme continue from one another (at-the-beach-1, -2).
+    pack_words: 10
+    # Closed sets hold the whole set, however many (5, 7, 9), and their
+    # titles give no ranks.
+    closed_sets:
+      - accusative-prepositions
+      - dative-prepositions
+      - two-way-prepositions
+    # A series runs on across levels in frequency order (regular-verbs-1, -2).
+    numbered_filename: true
+
+  # Topics packs: one word field each, mostly nouns (ADR 4).
+  topics:
+    sections:
+      - heading: The words
+      - other: true
+        count: [0, 2]
+      - heading: Hear it in practice
+        count: [0, 1]
+      - heading: Summary
+      - heading: Related articles
+        count: [0, 1]
+    require_examples_div: false
+    require_summary_admonitions: false
+    require_common_mistakes: false
+    min_audio_examples: 1
+    tracks_in_sections: true
+    ordered: false
+    english_filename: true
+    # A pack holds exactly pack_words words; outside the range is an error.
+    min_pack_words: 10
+    max_pack_words: 20
+    pack_words: 10
+    # Packs are numbered per topic (family-1, family-2) and stand alone.
     numbered_filename: true
 
 # The content review a pull request into a language repository needs

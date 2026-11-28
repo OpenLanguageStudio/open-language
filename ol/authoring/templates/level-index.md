@@ -47,6 +47,7 @@ skills:
 {{grammar/index: when the category exists}}
 {{writing/index: when the category exists}}
 {{vocabulary/index: when the category exists}}
+{{topics/index: when the category exists}}
 ```
 
 ## Categories
@@ -84,6 +85,13 @@ skills:
 
 :::{grid-item-card} Vocabulary
 :link: vocabulary/index
+:link-type: doc
+
+{{One sentence.}}
+:::
+
+:::{grid-item-card} Topics
+:link: topics/index
 :link-type: doc
 
 {{One sentence.}}
