@@ -21,7 +21,7 @@ This page shows how to write each component. How many a page may hold, and where
 | Related articles | `:::{related-articles}` | The labels of the pages a reader may want next, under `## Related articles`. |
 | Level badge | ``{level}`A1` `` | The level after a link to a page of another level, in that level's colour. |
 | Register badge | ``{bdg-light}`informal` `` | A register in a Notes cell. |
-| Example block | `:::{ol-examples}` with `:presenters:` | Example sentences with their translations, beside the explanation. |
+| Example block | `:::{ol-examples}` with `:presenters:`, and `:mode: dialogue` for one short exchange | Example sentences with their translations, beside the explanation, or one exchange of 2 to 4 lines between two presenters. |
 | Audio block | `:::{audio-examples}` | A track, at the end of the section it practises or under Hear it in practice. |
 | Situations box (retired) | `:::{situations}` | Folded into Related articles. Remove it. |
 | How to box (retired) | `:::{how-to-links}` | Folded into Related articles. Remove it. |
@@ -115,6 +115,25 @@ Wir nehmen {akk}`die` Straßenbahn.
 : We take the tram. (feminine, unchanged)
 :::
 ```
+
+Where one sentence cannot show the point, such as a question with *welcher* answered with *dieser* in a shop, the box holds one short exchange instead. `:mode: dialogue` goes above `:presenters:`, which names the two presenters by slug. The box has 2 to 4 lines. Each opens with the slug of the presenter who says it and a colon, as a line of a `dialogue` track does, and each is followed by its translation after `: `. Both presenters say at least one line. Marking roles work as in any other box. `:mode:` takes only `dialogue`, or `examples`, which is the same as giving none.
+
+```markdown
+:::{ol-examples}
+:mode: dialogue
+:presenters: emilia, deniz
+emilia: {article}`Welchen` Käse möchten Sie?
+: Which cheese would you like?
+deniz: {article}`Diesen` Käse, bitte.
+: This cheese, please.
+:::
+```
+
+A dialogue box is drawn like the lines of a dialogue track, with who says each line, and like any other box it has no player: no Play all, no track header and no translations button. Each line plays when it is pressed, as a sentence of any box does.
+
+A sentence in a box plays the recording of the same sentence said by the same presenter in a track on the same page, when a track there says it. The sentence is compared as it is spoken, with its roles and emphasis gone. In a dialogue box each line is matched on its own, with the presenter who says that line, so the two lines of an exchange may come from two tracks. A sentence no track on the page says gets a recording of its own.
+
+`ol validate` fails a dialogue box that does not name two presenters, has fewer than 2 lines or more than 4, has a line that does not open with a slug, a slug `:presenters:` does not list or a presenter who says nothing, and a `:mode:` other than `examples` or `dialogue`. The build reports the same problems.
 
 [Rule](page-standard.md#the-six-categories), and the README of this package for what is spoken.
 

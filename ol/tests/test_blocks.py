@@ -12,6 +12,7 @@ from ol.blocks import (
     BlockCollection,
     BlockFormatError,
     BlockReader,
+    Box,
     Example,
     Refusal,
     Sample,
@@ -545,3 +546,34 @@ class TestSamples:
     def test_each_sample_gets_its_outcome(self, sample: Sample):
         found = codes(sample.blocks())
         assert found == (set() if sample.expect == "accepted" else {sample.expect})
+
+
+class TestBox:
+    BODY = [
+        "emilia: {article}`Welchen` Käse möchten Sie?",
+        ": Which cheese would you like?",
+        "deniz: {article}`Diesen` Käse, bitte.",
+        ": This cheese, please.",
+    ]
+
+    def test_a_box_with_no_mode_is_examples_said_by_one_presenter(self):
+        box = Box.read({"presenters": "emilia"}, ["Ja.", ": Yes."])
+        assert (box.mode, box.presenters, box.lines, box.problems) == (
+            "examples",
+            ("emilia",),
+            (),
+            (),
+        )
+
+    def test_a_dialogue_box_reads_each_line_with_its_speaker(self):
+        box = Box.read({"mode": "dialogue", "presenters": "emilia, deniz"}, self.BODY)
+        assert box.problems == ()
+        assert box.speakers == ("emilia", "deniz")
+        assert box.lines[0].sentence == "{article}`Welchen` Käse möchten Sie?"
+        assert box.lines[1].translation == "This cheese, please."
+
+    def test_a_dialogue_line_that_cannot_be_read_is_a_problem(self):
+        body = ["emilia: Hallo!", "deniz: Hallo!", ": Hello!"]
+        box = Box.read({"mode": "dialogue", "presenters": "emilia, deniz"}, body)
+        assert box.lines == ()
+        assert "has no ': translation' line" in box.problems[0]

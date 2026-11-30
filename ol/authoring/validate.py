@@ -66,7 +66,7 @@ from ol.authoring.components import Page, check_components, unfenced_lines
 from ol.authoring.glossary import check_terminology
 from ol.authoring.specs_data import SPECS
 from ol.authoring.wanted import page_links
-from ol.blocks import Block, BlockFormatError, BlockReader, Refusal
+from ol.blocks import Block, BlockFormatError, BlockReader, Box, Refusal
 from ol.levels import LEVELS
 from ol.workspace import find_workspace, page_path
 
@@ -695,7 +695,7 @@ def check_example_blocks(rep: Report, body: str):
     limits = SPECS["common"]
     for line_no, block in find_example_blocks(body):
         where = f"examples block (line {line_no})"
-        check_box_presenter(rep, where, block)
+        box = check_box(rep, where, block)
         pairs = sum(1 for ln in block if ln.startswith(": "))
         if pairs > limits["max_examples_per_block"]:
             rep.error(
@@ -708,7 +708,9 @@ def check_example_blocks(rep: Report, body: str):
         for ln in block:
             if not ln.strip() or ln.startswith(":"):
                 continue
-            spoken = BlockReader.spoken(ln)
+            named = BlockReader.NAMED_LINE.fullmatch(ln.strip())
+            said = named.group(2) if box.mode == "dialogue" and named else None
+            spoken = BlockReader.spoken(said or ln)
             if spoken in sentences:
                 rep.error(f"{where}: gives the sentence {spoken[:50]!r} twice")
             sentences.add(spoken)
@@ -726,25 +728,26 @@ def check_example_blocks(rep: Report, body: str):
             )
 
 
-def check_box_presenter(rep: Report, where: str, block: list[str]):
-    """An examples box names the one presenter who says it, by slug.
+def check_box(rep: Report, where: str, block: list[str]) -> Box:
+    """An examples box names who says it and, in a dialogue, is one short exchange.
+
+    A box in the default mode names its one presenter by slug. A ``dialogue``
+    box names its two, and has 2 to 4 lines, each opening with the slug of a
+    presenter it names (``Box``).
 
     Args:
         rep: The page's report.
         where: The box, for the message.
         block: The lines inside the box.
+
+    Returns:
+        The box as read.
     """
-    options, _ = BlockReader().options(block)
-    if "presenters" not in options:
-        rep.error(
-            f"{where}: no :presenters:. Name the one presenter who says it, as "
-            "':presenters: <slug>' on the line under ':::{ol-examples}'"
-        )
-    elif not BlockReader.SLUG.fullmatch(options["presenters"]):
-        rep.error(
-            f"{where}: :presenters: names one presenter, by slug, not "
-            f"{options['presenters']!r}"
-        )
+    options, start = BlockReader().options(block)
+    box = Box.read(options, block[start:])
+    for problem in box.problems:
+        rep.error(f"{where}: {problem}")
+    return box
 
 
 def prose_lines(body: str):
