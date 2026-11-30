@@ -21,7 +21,7 @@ A language repository's `AGENTS.md` links this page and does not restate it. It 
 
 ## Categories
 
-Each level has up to five categories, each a directory directly under the level: `how-to`, `situations`, `grammar`, `writing` and `vocabulary`. There are no others: `topics` is not in use. `ol validate` checks the menu these make (see `CONTEXT.md`, Menu).
+Each level has up to six categories, each a directory directly under the level: `how-to`, `situations`, `grammar`, `writing`, `vocabulary` and `topics`. There are no others. `ol validate` checks the menu these make (see `CONTEXT.md`, Menu).
 
 ## File names
 
@@ -38,7 +38,13 @@ Each level has up to five categories, each a directory directly under the level:
 
 **Situations.** One everyday scene, heard: the people, the place and what they say. A situation shows a how-to goal reached and teaches nothing itself, so it has no phrase tables and no explanation. Its front matter names the one to three how-to articles it puts to use (`how-to:`), at its level or below, and the build links both ways from there. Most are dialogues of six to twenty lines. Keep to the language of the level and of the linked how-to articles, so a learner who has read them can follow every line. A scene may come back at a higher level with harder language.
 
-**Vocabulary.** One theme. At higher levels a pack may widen the words for one meaning ("Ways to say big"). A theme that cannot fill a pack with words at its level waits for a higher level.
+**Vocabulary.** One pack of a series: words that share one rule of the language, such as regular verbs, verbs that take the dative or the dative prepositions (ADR 4). A series runs in frequency order and continues across levels, so the first A2 pack picks up where A1 stops. The title is the series and its ranks, "Regular verbs: Top 10", then "Regular verbs: 11 to 20", with the word "to" and never a dash. The file name carries the pack number, never the ranks: `regular-verbs-1`, `regular-verbs-2`. A closed set, such as the dative prepositions, holds the whole set and gives no ranks: "Dative prepositions". A word may be in many series, never twice in one. A verb pack teaches the whole verb: each verb's lines give its present forms and its past (the perfect with its helper, or the simple past where speakers use it), so a verb track runs about 30 lines. Every line of a track makes the learner hear the rule.
+
+**A pack page is minimal.** A vocabulary or topics pack is a way to read ten words and hear them. Its page is the title, a lead of one sentence (8 to 30 words) saying what the pack is, `## The words` and the related articles. The lead of a series states the rule, "The ten most common regular verbs: verbs that keep the same vowel in every form of the present tense.", and every pack of the series repeats it. No explanation paragraph follows the lead, and the page has no other section, no Summary and no key points. `## The words` holds one table and, directly under it, the track. The table's first column holds the word with its translation stacked, and only that column carries a translation. Up to three more columns hold the word's forms, each under a header, with no Notes column. A verb series uses the textbook layout, Infinitiv, Präsens, Präteritum and Perfekt: *nehmen*, *nimmt*, *nahm*, *hat genommen*.
+
+**Topics.** One word field: mainly nouns, grouped by theme and by the words that come up together. A verb or adjective that belongs to one field may go in its topic. The title names the field, never a scene: "Family 1", "Food and drink 1". A scene title such as "At the beach" belongs to a situation. Packs are numbered per topic (`family-1`) and each stands alone.
+
+**Every pack holds 10 words.** A vocabulary or topics pack holds exactly 10 words. When the level's words run out before a pack is full, fill it with the most frequent fitting words from beyond the level's word list. Only a closed set holds fewer or more (5, 7, 9), and the closed sets are listed under `closed_sets` in `specs.yml`.
 
 **Writing.** One everyday scenario, in one register. There is no "The task" section, and no heading starts "Model text:". A levels cover emails, short messages and postcards. B levels add formal text types. A model text is written in flowing sentences to be read aloud, and it reaches its length with content, never filler.
 
@@ -56,9 +62,9 @@ Write the separator as `\|` inside a table, because a table splits a cell at eve
 
 ## Hear it in practice
 
-A track closes the section it practises. In grammar, how-to and vocabulary, a body section may end in its audio block, or in two of them: a page with a formal and an informal track gives each its own section and puts the track at the end of it, rather than stacking the tracks at the end of the page. A page whose sections end in no track has `## Hear it in practice` after the body for it. In writing, each `## Example: <Situation>` holds its own `### Hear it in practice` instead.
+A track closes the section it practises. In a vocabulary or topics pack it stands directly under the word table. In grammar and how-to, a body section may end in its audio block, or in two of them: a page with a formal and an informal track gives each its own section and puts the track at the end of it, rather than stacking the tracks at the end of the page. A page whose sections end in no track has `## Hear it in practice` after the body for it. In writing, each `## Example: <Situation>` holds its own `### Hear it in practice` instead.
 
-A track written by an `examples` or `pairs` block carries 12 to 30 examples, about 20 for a 70 second track. Each half of a pair counts as one example. A `dialogue`, `passage` or `correspondence` block has no example count, so a text-message exchange of three to five examples is a whole track.
+A track written by an `examples` or `pairs` block carries 12 to 30 examples, about 20 for a 70 second track. A verb pack, at about three lines a verb, reaches 30 and runs longer. Each half of a pair counts as one example. A `dialogue`, `passage` or `correspondence` block has no example count, so a text-message exchange of three to five examples is a whole track.
 
 The audio block draws its own title. No heading repeats a track's `:title:` or `:title-en:`, so a track's title never appears in the sidebar or the page contents.
 
@@ -106,11 +112,22 @@ On a level page, write the skills once under `skills:` in the front matter, each
 
 ## Related articles
 
-List related pages under `related:` in the front matter, as page paths without `.md`: relative to the page's folder, or from the root with a leading `/`. Write `related: [/a1/grammar/verbs/sein-und-haben, choose-between-du-and-sie]`. The build draws them as the last section, `## Related articles`, grouped by kind of page. Do not write the section, and write no `:::{situations}` or `:::{how-to-links}` box: the links they drew are drawn there too. A how-to article keeps `## When to use it` until a situation names it, and then the situations replace the section. An entry that names no page stops the build.
+End the page with `## Related articles`, holding only the `related-articles` directive, which lists the pages by label, one on each line:
 
-Keep `related:` short: a few close neighbours. The main way pages connect is a link in the text, at the point where the reader needs it, and every link has its own text: `[the dative](/a1/grammar/cases/dativ.md)`, never `[](…)`.
+```markdown
+## Related articles
 
-Write as if every article the page needs exists. When something needs its own explanation, link to the article that should hold it, with an ordinary link and the path it should have (`<level>/<category>/<file-name>.md`). It is a wanted page:
+:::{related-articles}
+a1-grammar-verbs-sein-und-haben
+a1-how-to-choose-between-du-and-sie
+:::
+```
+
+The build draws the list grouped by kind of page. Write no `:::{situations}` or `:::{how-to-links}` box: the links they drew are drawn there too, and the directive may be empty on a page that has only those. `related:` in the front matter is retired. A how-to article keeps `## When to use it` until a situation names it, and then the situations replace the section. A label that names no page stops the build.
+
+Keep Related articles short: a few close neighbours. The main way pages connect is a link in the text, at the point where the reader needs it, and every link has its own text: `[the dative](#a1-grammar-cases-dativ)`, never `[](…)`.
+
+Write as if every article the page needs exists. When something needs its own explanation, link to the article that should hold it, with an ordinary link to the label it will have: its intended path with hyphens, `#<level>-<category>-<file-name>`. It is a wanted page:
 
 - The source never changes. Add no marker or TODO. Until the page exists the build shows the link's text as plain text, and the first build after the page is written turns it into a live link, with no edit to the linking page.
 - A wanted link fails nothing, but a missing page close to one that exists is a broken link, an error with "did you mean …?". Check the path against the pages that exist before you write it.

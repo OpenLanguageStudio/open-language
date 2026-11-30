@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from ol.authoring.menu import CATEGORY_NAMES
+from ol.tests.pages import labelled
 
 CATEGORIES = ("how-to", "grammar", "writing", "vocabulary")
 SIDEBAR = "---\nhtml_theme.sidebar_secondary.remove:\n---\n"
@@ -34,8 +35,8 @@ INTRODUCTION = (
         ("Vocabulary", "a1/vocabulary/index", "Word packs."),
     )
     + "\n## Where to start\n\n"
-    "- New to the language: [A1](a1/index.md).\n"
-    "- An unfamiliar term: [the glossary](terminology.md).\n\n"
+    "- New to the language: [A1](#a1-index).\n"
+    "- An unfamiliar term: [the glossary](#terminology-page).\n\n"
     "```{toctree}\n:hidden:\n\nhow_to_use\nterminology\ncontributing\na1/index\n```\n"
 )
 LEVEL = (
@@ -95,7 +96,7 @@ def write_menu():
         for rel, text in MENU_PAGES.items():
             page = root / rel
             page.parent.mkdir(parents=True, exist_ok=True)
-            page.write_text(text, encoding="utf-8")
+            page.write_text(labelled(rel, text), encoding="utf-8")
         return root
 
     return write

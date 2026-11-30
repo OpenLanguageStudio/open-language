@@ -1,8 +1,7 @@
-"""An article's ``related:`` front matter is held to the rules of Related articles."""
+"""Related articles lists pages by label, and is held to its rules."""
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
@@ -11,17 +10,20 @@ from test_validate import ARTICLE, FIXTURE, errors, write_index, write_page
 from ol.authoring.validate import validate_file
 
 FLAT_ARTICLE = "a1/grammar/bestimmter-artikel.md"
+LISTED = (
+    "a1-grammar-cases-nominativ\na1-grammar-cases-akkusativ\n"
+    "a1-grammar-other-nomen-genus-plural\n"
+)
 
 
 @pytest.fixture
 def source() -> str:
-    """The fixture article without its hand-written Related articles section."""
-    text = FIXTURE.read_text(encoding="utf-8")
-    return re.sub(r"\n## Related articles\n.*\Z", "\n", text, flags=re.S)
+    return FIXTURE.read_text(encoding="utf-8")
 
 
-def with_related(source: str, value: str) -> str:
-    return source.replace("---\n", f"---\nrelated: {value}\n", 1)
+def listing(source: str, *labels: str) -> str:
+    """The article with Related articles listing ``labels``."""
+    return source.replace(LISTED, "".join(f"{label}\n" for label in labels), 1)
 
 
 def items(tmp_path: Path, text: str, name: str = ARTICLE):
@@ -29,46 +31,61 @@ def items(tmp_path: Path, text: str, name: str = ARTICLE):
     return validate_file(tmp_path / name, tmp_path).items
 
 
-class TestRelatedFrontMatter:
-    def test_entries_naming_pages_pass(self, tmp_path, source):
+class TestRelatedArticles:
+    def test_labels_of_pages_pass(self, tmp_path, source):
         write_page(tmp_path, "a1/grammar/other/sein.md")
-        text = with_related(source, "[/a1/grammar/other/sein, ../other/sein]")
+        text = listing(source, "a1-grammar-other-sein", "a1-grammar-cases-nominativ")
         assert errors(tmp_path, text) == []
 
     @pytest.mark.parametrize(
-        ("value", "expected"),
+        ("labels", "expected"),
         [
-            ("sein", "is a list of page paths"),
-            ("[1, 2]", "is a list of page paths"),
-            ("[/a1/grammar/other/sein.md]", "ends in .md"),
-            ("[/a1/grammar/other/missing]", "names no page"),
-            ("[bestimmter-artikel]", "is the page itself"),
+            (("a1-grammar-other-missing",), "which is the label of no page"),
+            (("a1-grammar-articles-bestimmter-artikel",), "lists the page itself"),
+            (
+                ("a1-grammar-cases-nominativ", "a1-grammar-cases-nominativ"),
+                "is listed twice",
+            ),
         ],
     )
-    def test_a_bad_entry_is_red(self, tmp_path, source, value, expected):
-        write_page(tmp_path, "a1/grammar/other/sein.md")
-        found = errors(tmp_path, with_related(source, value))
+    def test_a_bad_entry_is_red(self, tmp_path, source, labels, expected):
+        found = errors(tmp_path, listing(source, *labels))
         assert any(expected in m for m in found), found
 
     def test_an_entry_is_held_to_the_subcategory_rule(self, tmp_path, source):
         write_page(tmp_path, "a1/grammar/articles/negativartikel.md")
-        found = errors(
-            tmp_path, with_related(source, "[/a1/grammar/articles/negativartikel]")
-        )
+        found = errors(tmp_path, listing(source, "a1-grammar-articles-negativartikel"))
         assert any("same subcategory" in m for m in found), found
 
     def test_an_entry_is_held_to_the_toctree_neighbour_rule(self, tmp_path, source):
         write_index(tmp_path, "a1/grammar", "bestimmter-artikel", "sein")
         write_page(tmp_path, "a1/grammar/sein.md")
-        found = errors(tmp_path, with_related(source, "[sein]"), FLAT_ARTICLE)
+        text = listing(source, "a1-grammar-sein").replace(
+            "(a1-grammar-articles-bestimmter-artikel)=",
+            "(a1-grammar-bestimmter-artikel)=",
+        )
+        found = errors(tmp_path, text, FLAT_ARTICLE)
         assert any("next to this article in the toctree" in m for m in found), found
 
-    def test_front_matter_and_a_written_section_together_are_red(self, tmp_path):
-        text = with_related(FIXTURE.read_text(encoding="utf-8"), "[]")
+    def test_front_matter_related_is_red(self, tmp_path, source):
+        text = source.replace("---\n", "---\nrelated: [/a1/grammar/cases/dativ]\n", 1)
         found = errors(tmp_path, text)
-        assert any("both 'related:'" in m for m in found), found
+        assert any("front matter 'related:' is retired" in m for m in found), found
 
-    def test_a_written_section_alone_warns(self, tmp_path, source):
-        text = FIXTURE.read_text(encoding="utf-8")
-        found = items(tmp_path, text)
-        assert any(lvl == "WARN" and "written by hand" in m for lvl, m in found)
+    def test_a_list_of_links_in_place_of_the_directive_is_red(self, tmp_path, source):
+        text = source.replace(
+            f":::{{related-articles}}\n{LISTED}:::\n",
+            "- [](#a1-grammar-cases-nominativ)\n",
+            1,
+        )
+        found = errors(tmp_path, text)
+        assert any("':::{related-articles}'" in m for m in found), found
+
+    def test_the_directive_outside_its_section_is_red(self, tmp_path, source):
+        text = source.replace(
+            "## Summary",
+            ":::{related-articles}\na1-grammar-cases-dativ\n:::\n\n## Summary",
+            1,
+        )
+        found = errors(tmp_path, text)
+        assert any("related-articles" in m for m in found), found

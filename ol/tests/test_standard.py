@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from ol.authoring.labels import label_of
 from ol.authoring.page import parse, plain, sections, sentences, word_count
 from ol.authoring.specs_data import SPECS
 from ol.authoring.validate import TEMPLATES_DIR, validate_file
@@ -23,6 +24,7 @@ PATHS = {
     "writing": "a1/writing/email-formal-1.md",
     "vocabulary": "a1/vocabulary/at-the-beach-1.md",
     "situations": "a1/situations/at-a-party.md",
+    "topics": "a1/topics/family-1.md",
 }
 LINK_TARGETS = [
     "a1/grammar/articles/unbestimmter-artikel.md",
@@ -47,7 +49,7 @@ def repository(root: Path) -> Path:
     for target in LINK_TARGETS:
         page = root / target
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text("# Page\n", encoding="utf-8")
+        page.write_text(f"({label_of(target[:-3])})=\n# Page\n", encoding="utf-8")
     return root
 
 
@@ -74,40 +76,24 @@ H1 = "# Definite Articles\n"
 SECTION = "## When to use *der*, *die*, *das*"
 
 
+COMMON_MISTAKES = (
+    ":::{admonition} Common mistakes\n:class: caution\n\n"
+    "- *\\*Ich sehe der Mann.* → Ich sehe **den** Mann.\n:::\n"
+)
+NOTICE_IMPORTANT = ":::{important}\nThe plural is always *die*.\n:::\n\n"
+
+
 def add_h2s(text: str, count: int) -> str:
     extra = "".join(f"## Topic number{chr(97 + i)}\n\nText.\n\n" for i in range(count))
     return text.replace(SECTION, extra + SECTION, 1)
 
 
 GRAMMAR = {
-    "short lead": (lambda s: s.replace(LEAD, "Short lead.", 1), "lead paragraph is 2"),
-    "long lead": (
-        lambda s: s.replace(LEAD, "der " + "word " * 55, 1),
-        "lead paragraph is 56",
-    ),
-    "lead of three sentences": (
-        lambda s: s.replace(LEAD, f"{LEAD} A second one here. A third one here.", 1),
-        "lead paragraph is 3 sentences",
-    ),
     "lead without a learner phrasing": (
         lambda s: s.replace(
             LEAD, "The small word before a noun shows which one is meant. " * 2, 1
         ),
         "none of the phrasings",
-    ),
-    "no explanation": (
-        lambda s: s.replace(EXPLANATION, "**Examples:**\n\n" + EXPLANATION, 1),
-        "explanation paragraph is 1",
-    ),
-    "long explanation": (
-        lambda s: s.replace(EXPLANATION, "word " * 125 + EXPLANATION, 1),
-        "(it has 40 to 120)",
-    ),
-    "long opening": (
-        lambda s: s.replace(LEAD, "der " + "word " * 45 + ".", 1).replace(
-            EXPLANATION, "word " * 90 + EXPLANATION, 1
-        ),
-        "words together",
     ),
     "something else before the first H2": (
         lambda s: s.replace("## The forms", "A third paragraph.\n\n## The forms", 1),
@@ -139,15 +125,6 @@ GRAMMAR = {
     "an H4": (
         lambda s: s.replace("## Summary", "#### Deep\n\n## Summary", 1),
         "only H1, H2 and H3",
-    ),
-    "eight H2": (lambda s: add_h2s(s, 2), "8 H2"),
-    "seven H3": (
-        lambda s: s.replace(
-            SECTION,
-            SECTION + "\n\n" + "".join("### Part\n\nText.\n\n" for _ in range(7)),
-            1,
-        ),
-        "7 H3",
     ),
     "H3 in a closing section": (
         lambda s: s.replace("## Summary\n", "## Summary\n\n### Points\n", 1),
@@ -197,10 +174,6 @@ GRAMMAR = {
         ),
         "sentence of 26 words",
     ),
-    "long paragraph": (
-        lambda s: s.replace("## Summary", "One here. " * 6 + "\n\n## Summary", 1),
-        "paragraph of 6 sentences",
-    ),
     "long description": (
         lambda s: s.replace(
             'description: "A1 grammar: der, die, das.',
@@ -220,7 +193,6 @@ GRAMMAR = {
         ),
         "at least 2 sections",
     ),
-    "sections past the limit": (lambda s: add_h2s(s, 3), "6 'other sections'"),
     "summary before audio": (
         lambda s: (
             s.replace("## Summary", "## Temp", 1)
@@ -241,17 +213,40 @@ GRAMMAR = {
     ),
     "empty related articles": (
         lambda s: s[: s.index("## Related articles")] + "## Related articles\n",
-        "has no links",
+        "one label on each line",
     ),
     "prose in related articles": (
         lambda s: s.replace(
             "## Related articles\n\n", "## Related articles\n\nSome words.\n\n", 1
         ),
-        "holds only links",
+        "holds only :::{related-articles}",
     ),
-    "common mistakes elsewhere": (
-        lambda s: s.replace(":::{admonition} Common mistakes", ":::{note}", 1),
-        "Common mistakes",
+    "common mistakes in an earlier section": (
+        lambda s: s.replace(
+            "## Accusative: *der* becomes *den*",
+            COMMON_MISTAKES + "\n## Accusative: *der* becomes *den*",
+            1,
+        ),
+        "Common mistakes stand in the last body section or in the Summary",
+    ),
+    "summary without key points": (
+        lambda s: s.replace(":::{admonition} Key points", ":::{admonition} Notes", 1),
+        "the Summary holds a ':::{admonition} Key points' notice",
+    ),
+    "two important notices in the summary": (
+        lambda s: s.replace(
+            "## Related articles", NOTICE_IMPORTANT * 2 + "## Related articles", 1
+        ),
+        "a second 'important' in the Summary",
+    ),
+    "a track in the summary": (
+        lambda s: s.replace(
+            "## Related articles",
+            SECTION_TRACK.format(category="grammar", track="other")
+            + "## Related articles",
+            1,
+        ),
+        "no track closes the Summary or Related articles",
     ),
     "four examples in a section": (
         lambda s: s.replace(
@@ -267,6 +262,63 @@ GRAMMAR = {
         "shows on every article",
     ),
 }
+
+
+GRAMMAR_WARNINGS = {
+    "short lead": (lambda s: s.replace(LEAD, "Short lead.", 1), "lead paragraph is 2"),
+    "long lead": (
+        lambda s: s.replace(LEAD, "der " + "word " * 55, 1),
+        "lead paragraph is 56",
+    ),
+    "lead of three sentences": (
+        lambda s: s.replace(LEAD, f"{LEAD} A second one here. A third one here.", 1),
+        "lead paragraph is 3 sentences",
+    ),
+    "long opening paragraph": (
+        lambda s: s.replace(EXPLANATION, "word " * 125 + EXPLANATION, 1),
+        "opening paragraph is",
+    ),
+    "long opening": (
+        lambda s: s.replace(LEAD, "der " + "word " * 45 + ".", 1).replace(
+            EXPLANATION, "word " * 90 + EXPLANATION, 1
+        ),
+        "words together",
+    ),
+    "eight H2": (lambda s: add_h2s(s, 2), "8 H2"),
+    "seven H3": (
+        lambda s: s.replace(
+            SECTION,
+            SECTION + "\n\n" + "".join("### Part\n\nText.\n\n" for _ in range(7)),
+            1,
+        ),
+        "7 H3",
+    ),
+    "long paragraph": (
+        lambda s: s.replace("## Summary", "One here. " * 6 + "\n\n## Summary", 1),
+        "paragraph of 6 sentences",
+    ),
+    "sections past the limit": (lambda s: add_h2s(s, 3), "6 'other sections'"),
+}
+"""Counts are for the reviewer: past them a page warns and still passes."""
+
+
+@pytest.mark.parametrize("case", GRAMMAR_WARNINGS, ids=list(GRAMMAR_WARNINGS))
+def test_counts_past_their_limits_warn(tmp_path, case):
+    breaker, expected = GRAMMAR_WARNINGS[case]
+    source = fixture("grammar")
+    broken = breaker(source)
+    assert broken != source, "the mutation did not change the fixture"
+    found = report(tmp_path, "grammar", broken).items
+    assert any(lvl == "WARN" and expected in msg for lvl, msg in found), found
+    assert not any(lvl == "ERROR" and expected in msg for lvl, msg in found)
+
+
+def test_a_short_opening_paragraph_passes(tmp_path):
+    source = fixture("grammar")
+    para = next(p for p in source.split("\n\n") if p.startswith(EXPLANATION))
+    short = source.replace(para, "Every German noun has a gender.", 1)
+    assert short != source
+    assert errors(tmp_path, "grammar", short) == []
 
 
 @pytest.mark.parametrize("case", GRAMMAR, ids=list(GRAMMAR))
@@ -354,14 +406,6 @@ HOW_TO = {
         ),
         "H3 'Greetings' under 'Hear it in practice': a how-to article has no H3",
     ),
-    "a heading that is a track's title": (
-        lambda s: s.replace("## Formal or casual", "## Greet someone", 1),
-        "heading 'Greet someone' is a track's title",
-    ),
-    "a heading that is a track's native title": (
-        lambda s: s.replace("## Formal or casual", "## *Begrüßungen*", 1),
-        "heading 'Begrüßungen' is a track's title",
-    ),
     "a track inside a section": (
         lambda s: s.replace("## Hear it in practice\n\n", "", 1).replace(
             ":::\n\n## Summary",
@@ -391,15 +435,6 @@ HOW_TO = {
             "target-title: Jemanden begrüßen", "target-title: [Jemanden, begrüßen]", 1
         ),
         "'target-title:' is one line of text",
-    ),
-    "four other sections": (
-        lambda s: s.replace(
-            "## Formal or casual",
-            "## One\n\nText.\n\n## Two\n\nText.\n\n## Three\n\nText.\n\n"
-            "## Formal or casual",
-            1,
-        ),
-        "4 'other sections'",
     ),
 }
 WRITING = {
@@ -454,23 +489,21 @@ VOCABULARY = {
         "the section '## The words'",
     ),
     "English column": (
-        lambda s: s.replace("| Word | Notes |", "| German | English |", 1),
+        lambda s: s.replace("| Word | Plural |", "| German | English |", 1),
         "'English' is a column for the translation",
     ),
-    "three columns": (
+    "five columns": (
         lambda s: s.replace(
-            "| Word | Notes |\n|---|---|", "| Word | Notes | Use |\n|---|---|---|", 1
+            "| Word | Plural |\n|---|---|",
+            "| Word | Plural | A | B | C |\n|---|---|---|---|---|",
+            1,
         ),
-        "the word table has two columns",
+        "5 columns (maximum 4)",
     ),
     "second table": (
         lambda s: s.replace(
-            "## Words that look alike",
-            "| Word | Notes |\n|---|---|\n\n## Words that look alike",
-            1,
-        ).replace(
-            "| {stack}`schwimmen \\| to swim` | A verb. |\n",
-            "| {stack}`schwimmen \\| to swim` | A verb. |\n\nText.\n",
+            "\n:::{audio-examples}",
+            "\n| Word | Plural |\n|---|---|\n\n:::{audio-examples}",
             1,
         ),
         "holds one table",
@@ -479,24 +512,60 @@ VOCABULARY = {
         lambda s: s.replace("{stack}`der Strand \\| beach`", "der Strand, beach", 1),
         "is not written with the stack role",
     ),
+    "stack role in a later column": (
+        lambda s: s.replace(
+            "| die Strände |", "| {stack}`die Strände \\| beaches` |", 1
+        ),
+        "only the first column carries the translation",
+    ),
+    "empty later header cell": (
+        lambda s: s.replace("| Word | Plural |", "| Word |  |", 1),
+        "a column has an empty header cell",
+    ),
     "too few words": (
-        lambda s: s.replace("| {stack}`schwimmen \\| to swim` | A verb. |\n", "", 1),
+        lambda s: s.replace("| {stack}`der Ball \\| ball` | die Bälle |\n", "", 1),
         "9 words",
     ),
-    "three other sections": (
+    "opening paragraph": (
         lambda s: s.replace(
-            "## Words that look alike",
-            "## One\n\nText.\n\n## Two\n\nText.\n\n## Words that look alike",
+            "\n## The words",
+            "\nEvery noun here is learned with its article.\n\n## The words",
             1,
         ),
-        "3 'other sections'",
+        "no opening paragraph follows it",
+    ),
+    "summary": (
+        lambda s: s + "\n## Summary\n\nThe beach words are nouns.\n",
+        "not a section of a vocabulary article",
+    ),
+    "other section": (
+        lambda s: s.replace(
+            "\n:::{audio-examples}",
+            "\n## Words that look alike\n\nText.\n\n:::{audio-examples}",
+            1,
+        ),
+        "not a section of a vocabulary article",
+    ),
+    "track in Hear it in practice": (
+        lambda s: s.replace(
+            "\n:::{audio-examples}",
+            "\n## Hear it in practice\n\n:::{audio-examples}",
+            1,
+        ),
+        "directly under it, its track",
+    ),
+    "text between the table and the track": (
+        lambda s: s.replace(
+            "\n:::{audio-examples}", "\nText.\n\n:::{audio-examples}", 1
+        ),
+        "directly under it, its track",
     ),
     "H3 anywhere": (
-        lambda s: s.replace("## Summary\n", "## Summary\n\n### Points\n", 1),
+        lambda s: s.replace("## The words\n", "## The words\n\n### Nouns\n", 1),
         "has no H3 there",
     ),
     "empty first header cell": (
-        lambda s: s.replace("| Word | Notes |", "|  | Notes |", 1),
+        lambda s: s.replace("| Word | Plural |", "|  | Plural |", 1),
         "first header cell is empty",
     ),
 }
@@ -605,7 +674,6 @@ def tracks_at_section_ends(category: str, heading: str, *tracks: str) -> str:
         ("how-to", "## Formal or casual"),
         ("how-to", "## Key phrases"),
         ("grammar", "## Accusative: *der* becomes *den*"),
-        ("vocabulary", "## The words"),
     ],
 )
 def test_a_track_may_close_a_body_section_instead_of_hear_it_in_practice(
@@ -640,39 +708,71 @@ def test_an_empty_hear_it_in_practice_is_still_red(tmp_path):
     assert any("'Hear it in practice' has no audio block" in m for m in found), found
 
 
-def test_a_track_title_as_an_h3_is_red_in_every_category(tmp_path):
-    text = fixture("grammar").replace(
-        "## Hear it in practice\n", "## Hear it in practice\n\n### Die Artikel\n", 1
+def test_a_heading_may_be_titled_like_its_track(tmp_path):
+    text = fixture("how-to")
+    for heading in ("## Greet someone", "## *Begrüßungen*"):
+        titled = text.replace("## Formal or casual", heading, 1)
+        assert titled != text
+        assert not any("track's title" in m for m in errors(tmp_path, "how-to", titled))
+
+
+def test_other_sections_past_the_limit_warn(tmp_path):
+    text = fixture("how-to").replace(
+        "## Formal or casual",
+        "## One\n\nText.\n\n## Two\n\nText.\n\n## Three\n\nText.\n\n"
+        "## Formal or casual",
+        1,
     )
-    title = re.search(r"^:title: (.+)$", text, re.M)[1]
-    text = text.replace("### Die Artikel", f"### {title}", 1)
-    found = errors(tmp_path, "grammar", text)
-    assert any(f"heading '{title}' is a track's title" in m for m in found), found
+    assert not any("other sections" in m for m in errors(tmp_path, "how-to", text))
+    warned = report_items(tmp_path, "how-to", text, "WARN")
+    assert any("4 'other sections'" in m for m in warned), warned
 
 
-def test_a_how_to_article_may_leave_out_the_explanation(tmp_path):
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (
+            ("people carry there.", "people carry there. Each has its plural."),
+            "2 sentences",
+        ),
+        (
+            ("people carry there.", "people carry " + "word " * 30 + "there."),
+            "(aim for 8 to 30)",
+        ),
+    ],
+    ids=["two-sentence lead", "long lead"],
+)
+def test_a_pack_lead_past_its_counts_warns(tmp_path, change, expected):
+    text = fixture("vocabulary").replace(*change, 1)
+    assert text != fixture("vocabulary")
+    assert not any("lead paragraph" in m for m in errors(tmp_path, "vocabulary", text))
+    warned = report_items(tmp_path, "vocabulary", text, "WARN")
+    assert any(expected in m for m in warned), warned
+
+
+def test_a_how_to_article_may_leave_out_the_opening_paragraph(tmp_path):
     text = fixture("how-to")
     explanation = next(p for p in text.split("\n\n") if p.startswith("A German"))
     text = text.replace(explanation + "\n\n", "", 1)
     assert errors(tmp_path, "how-to", text) == []
 
 
-def test_without_the_explanation_prerequisites_follow_the_lead(tmp_path):
+def test_without_the_opening_paragraph_prerequisites_follow_the_lead(tmp_path):
     text = fixture("how-to")
     explanation = next(p for p in text.split("\n\n") if p.startswith("A German"))
     prerequisites = (
         ":::{admonition} Prerequisites\n:class: note\n"
-        "- [](/a1/how-to/introduce-yourself.md)\n:::"
+        "- [](#a1-how-to-introduce-yourself)\n:::"
     )
     text = text.replace(explanation, prerequisites, 1)
     assert errors(tmp_path, "how-to", text) == []
 
 
-def test_a_grammar_article_still_needs_its_explanation(tmp_path):
+def test_a_grammar_article_still_needs_its_opening_paragraph(tmp_path):
     text = fixture("grammar")
     explanation = next(p for p in text.split("\n\n") if p.startswith(EXPLANATION))
     found = errors(tmp_path, "grammar", text.replace(explanation + "\n\n", "", 1))
-    assert any("the explanation" in m for m in found), found
+    assert any("the opening paragraph" in m for m in found), found
 
 
 def report_items(tmp_path, category, text, level):
@@ -713,13 +813,16 @@ def test_a_culture_note_may_sit_in_a_grammar_or_writing_article(tmp_path, catego
     assert errors(tmp_path, category, text) == []
 
 
-@pytest.mark.parametrize("category", ["vocabulary", "situations"])
-def test_a_culture_note_is_red_elsewhere(tmp_path, category):
-    text = fixture(category).replace(
-        "\n## Hear it in practice",
-        "\n:::{culture-note}\nA short note.\n:::\n\n## Hear it in practice",
-        1,
-    )
+@pytest.mark.parametrize(
+    ("category", "anchor"),
+    [
+        ("vocabulary", "\n:::{audio-examples}"),
+        ("situations", "\n## Hear it in practice"),
+    ],
+)
+def test_a_culture_note_is_red_elsewhere(tmp_path, category, anchor):
+    note = "\n:::{culture-note}\nA short note.\n:::\n"
+    text = fixture(category).replace(anchor, note + anchor, 1)
     found = errors(tmp_path, category, text)
     assert any("culture-note on this page" in m for m in found), found
 
@@ -727,22 +830,21 @@ def test_a_culture_note_is_red_elsewhere(tmp_path, category):
 def test_a_common_mistake_may_end_with_a_link_to_the_article(tmp_path):
     text = fixture("grammar").replace(
         "\n:::\n\n## Hear it in practice",
-        " (learn more: [](/a1/grammar/cases/akkusativ.md))\n:::\n\n"
-        "## Hear it in practice",
+        " (learn more: [](#a1-grammar-cases-akkusativ))\n:::\n\n## Hear it in practice",
         1,
     )
-    assert "(learn more: [](/a1/grammar/cases/akkusativ.md))" in text
+    assert "(learn more: [](#a1-grammar-cases-akkusativ))" in text
     assert errors(tmp_path, "grammar", text) == []
 
 
 def test_a_common_mistake_may_link_to_a_wanted_page(tmp_path):
     text = fixture("grammar").replace(
         "\n:::\n\n## Hear it in practice",
-        " (learn more in [The dative](/a1/grammar/cases/dativ.md))\n:::\n\n"
+        " (learn more in [The dative](#a1-grammar-cases-dativ))\n:::\n\n"
         "## Hear it in practice",
         1,
     )
-    assert "cases/dativ.md" in text
+    assert "#a1-grammar-cases-dativ" in text
     assert errors(tmp_path, "grammar", text) == []
 
 
@@ -750,15 +852,9 @@ def test_track_h3s_count_towards_the_limit(tmp_path):
     parts = ["first"]
     for number in range(4):
         parts += [f"### Track {'abcd'[number]}", f"track-{number}"]
-    found = errors(tmp_path, "how-to", tracks_section("how-to", *parts))
+    text = tracks_section("how-to", *parts)
+    found = report_items(tmp_path, "how-to", text, "WARN")
     assert any("7 H3" in msg for msg in found), found
-
-
-def test_a_vocabulary_article_has_no_h3_under_hear_it_in_practice(tmp_path):
-    found = errors(
-        tmp_path, "vocabulary", tracks_section("vocabulary", "first", "### B", "other")
-    )
-    assert any("has no H3 there" in msg for msg in found), found
 
 
 def test_a_table_of_forms_stays_within_its_limit_only_in_grammar(tmp_path):
@@ -1092,15 +1188,15 @@ INTRODUCTION_PAGE = {
         "'Categories' has a card for each category the first level has",
     ),
     "one place to start": (
-        lambda s: s.replace("- New to the language: [A1](a1/index.md).\n", "", 1),
+        lambda s: s.replace("- New to the language: [A1](#a1-index).\n", "", 1),
         "'Where to start' has 1 bullets",
     ),
     "a place to start without a link": (
-        lambda s: s.replace("- New to the language: [A1](a1/index.md).", "- New.", 1),
+        lambda s: s.replace("- New to the language: [A1](#a1-index).", "- New.", 1),
         "has a link",
     ),
     "glossary is not last": (
-        lambda s: s.replace("[the glossary](terminology.md)", "[A1](a1/index.md)", 1),
+        lambda s: s.replace("[the glossary](#terminology-page)", "[A1](#a1-index)", 1),
         "links to the glossary",
     ),
     "page too long": (
@@ -1159,3 +1255,91 @@ def test_an_index_page_has_no_on_this_page_navigation(pages):
     index = (pages / "a1/grammar/index.md").read_text(encoding="utf-8")
     found = category_index_errors(pages, index.replace(SIDEBAR, "", 1))
     assert any("no on-this-page navigation" in msg for msg in found), found
+
+
+def without_common_mistakes(text: str) -> str:
+    start = text.index(":::{admonition} Common mistakes")
+    end = text.index(":::\n", text.index("\n- ", start)) + len(":::\n")
+    return text[:start] + text[end:]
+
+
+def test_common_mistakes_are_optional_in_grammar(tmp_path):
+    text = without_common_mistakes(fixture("grammar"))
+    assert "Common mistakes" not in text
+    assert errors(tmp_path, "grammar", text) == []
+
+
+def test_common_mistakes_may_stand_in_the_summary(tmp_path):
+    text = without_common_mistakes(fixture("grammar"))
+    text = text.replace(
+        "## Related articles", COMMON_MISTAKES + "\n## Related articles", 1
+    )
+    assert errors(tmp_path, "grammar", text) == []
+
+
+def test_the_summary_may_hold_one_notice_of_each_kind(tmp_path):
+    notices = (
+        NOTICE_IMPORTANT
+        + ":::{warning}\nNever *das Mann*.\n:::\n\n"
+        + ":::{tip}\nSay the article aloud.\n:::\n\n"
+    )
+    text = fixture("grammar").replace(
+        "## Related articles", notices + "## Related articles", 1
+    )
+    assert errors(tmp_path, "grammar", text) == []
+
+
+OPENING_BOX = """,
+
+:::{ol-examples}
+:presenters: emilia
+{akk}`Den` Turm sehe ich.
+: I see the tower.
+:::
+
+The sentence goes on after the box."""
+
+
+def test_the_opening_paragraph_may_lead_into_an_examples_box(tmp_path):
+    source = fixture("grammar")
+    para = next(p for p in source.split("\n\n") if p.startswith(EXPLANATION))
+    text = source.replace(para, para.rstrip(".") + OPENING_BOX, 1)
+    assert errors(tmp_path, "grammar", text) == []
+
+
+def test_only_the_examples_box_joins_the_opening(tmp_path):
+    source = fixture("grammar")
+    para = next(p for p in source.split("\n\n") if p.startswith(EXPLANATION))
+    text = source.replace(para, para + "\n\n" + NOTICE_IMPORTANT.strip(), 1)
+    found = errors(tmp_path, "grammar", text)
+    assert any("only a Prerequisites admonition" in m for m in found), found
+
+
+def h3_tracks(*parts: str) -> str:
+    """The grammar fixture with an H2 of H3s, each part a heading, text or track."""
+    blocks = []
+    for part in parts:
+        if part.startswith("#"):
+            blocks.append(part + "\n")
+        elif part.startswith("track-"):
+            blocks.append(SECTION_TRACK.format(category="grammar", track=part))
+        else:
+            blocks.append(part + "\n")
+    return fixture("grammar").replace(
+        "## Hear it in practice",
+        "## Forms in questions\n\n" + "\n".join(blocks) + "\n## Hear it in practice",
+        1,
+    )
+
+
+def test_a_track_may_close_an_h3_section(tmp_path):
+    text = h3_tracks(
+        "### With *wer*", "Text.", "track-wer", "### With *wo*", "Text.", "track-wo"
+    )
+    assert not any("OL-W9" in m for m in errors(tmp_path, "grammar", text))
+
+
+def test_a_track_inside_an_h3_section_is_red(tmp_path):
+    text = h3_tracks("### With *wer*", "track-wer", "Text.", "### With *wo*", "Text.")
+    found = errors(tmp_path, "grammar", text)
+    assert any("OL-W9" in m and "its H2 or H3 section" in m for m in found), found

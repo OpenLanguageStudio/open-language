@@ -15,9 +15,9 @@ matter names it, at any level. A link to a page of another level is followed
 by that level's badge, as the ``level`` role draws it after a Related articles
 link.
 
-Both boxes are retired: where a page has a Related articles section drawn from
-its front matter (``ol.docs.related``), its links are in that section and the
-box draws nothing. A page that keeps a hand-written section is drawn as before.
+Both boxes are retired: where the build draws a page's Related articles
+(``ol.docs.related``), its links are in that section and the box draws
+nothing.
 
 A box is drawn once every page is read, because the situations naming a page
 may be read after it. A page whose list of situations has changed is written
@@ -105,7 +105,7 @@ def drawn_on(env) -> dict[str, tuple[str, ...]]:
 
 
 def related_on(env) -> dict[str, object]:
-    """What each page's front matter holds under ``related:``, by page name."""
+    """The labels each page lists in its ``related-articles`` directive."""
     return _kept(env, "ol_related_entries")
 
 

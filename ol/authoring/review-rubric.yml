@@ -77,9 +77,15 @@ items:
     question: >-
       Does the article do what its category is for? Grammar teaches a
       structure, and pure vocabulary such as numbers or clock times is not
-      grammar. A vocabulary pack teaches words on one theme, with no grammar
-      and no functional phrases, and every word belongs at the pack's level. A
-      writing article teaches correspondence (an email, a letter, a postcard
+      grammar. A vocabulary pack teaches one pack of a series, words that
+      share one rule of the language, in frequency order, and its track makes
+      the learner hear the rule on every line. A topics pack teaches the words
+      of one field, mostly nouns, and its title names the field, never a
+      scene. Neither holds functional phrases. A word from beyond the level
+      fills a pack only when the level's words run out. A pack page is
+      minimal: a one-sentence lead saying what the pack is, the word table
+      with the track under it, and no explanation, other section, summary or
+      key points. A writing article teaches correspondence (an email, a letter, a postcard
       or a message) in a stated register, never a form to fill in. A
       situation shows one everyday scene, heard, and teaches nothing itself:
       its explanation belongs in the how-to articles it links.
@@ -201,7 +207,9 @@ items:
       full conjugation tables at A levels? Are tip and warning admonitions
       kept for real traps, with anything that matters in the body text and
       not in a note? Is the Summary a table when the content is tabular, and
-      prose otherwise?
+      prose otherwise? A vocabulary or topics pack's word table is the one
+      exception: its headers may name the forms in the language taught, as in
+      Infinitiv, Präsens, Präteritum and Perfekt, and it has no summary.
     fail_when: >-
       A reader has to work through a wide table, a run of notes, or a summary
       in a shape that does not fit its content.

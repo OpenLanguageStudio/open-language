@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from ol.authoring.glossary import TERMS_FILE, load_terms, term_uses
+from ol.authoring.glossary import TERMS_FILE, load_terms, prose, term_uses
 from ol.authoring.validate import validate_file
 
 CONFIG = "language: German\nlanguage_code: de\n"
@@ -235,7 +235,7 @@ def test_a_first_use_that_is_linked_passes(repository):
 def test_a_first_use_whose_sentence_links_to_an_article_passes(repository):
     text = FIXTURE.read_text(encoding="utf-8").replace(
         SENTENCE,
-        f"{SENTENCE} A noun names a thing, as in [introductions](/a1/how-to/introduce-yourself.md).",
+        f"{SENTENCE} A noun names a thing, as in [introductions](#a1-how-to-introduce-yourself).",
         1,
     )
     assert article_errors(repository, text) == []
@@ -244,7 +244,7 @@ def test_a_first_use_whose_sentence_links_to_an_article_passes(repository):
 def test_a_first_use_whose_sentence_links_to_a_wanted_page_passes(repository):
     text = FIXTURE.read_text(encoding="utf-8").replace(
         SENTENCE,
-        f"{SENTENCE} A noun names a thing ([more on nouns](/a1/grammar/nouns.md)).",
+        f"{SENTENCE} A noun names a thing ([more on nouns](#a1-grammar-nouns)).",
         1,
     )
     assert article_errors(repository, text) == []
@@ -252,7 +252,7 @@ def test_a_first_use_whose_sentence_links_to_a_wanted_page_passes(repository):
 
 def test_a_first_use_as_the_text_of_a_link_to_an_article_passes(repository):
     text = FIXTURE.read_text(encoding="utf-8").replace(
-        SENTENCE, f"{SENTENCE} Each [noun](/a1/grammar/nouns.md) has a gender.", 1
+        SENTENCE, f"{SENTENCE} Each [noun](#a1-grammar-nouns) has a gender.", 1
     )
     assert article_errors(repository, text) == []
 
@@ -260,7 +260,7 @@ def test_a_first_use_as_the_text_of_a_link_to_an_article_passes(repository):
 def test_a_link_in_the_next_sentence_does_not_meet_the_first_use(repository):
     text = FIXTURE.read_text(encoding="utf-8").replace(
         SENTENCE,
-        f"{SENTENCE} A noun names a thing. More in [Nouns](/a1/grammar/nouns.md).",
+        f"{SENTENCE} A noun names a thing. More in [Nouns](#a1-grammar-nouns).",
         1,
     )
     found = article_errors(repository, text)
@@ -301,7 +301,7 @@ def test_the_term_a_page_is_about_is_exempt_on_that_page(repository):
     assert article_errors(repository, text) == []
 
 
-def test_a_term_first_used_in_the_explanation_is_linked_there(repository):
+def test_a_term_first_used_in_the_opening_paragraph_is_linked_there(repository):
     text = FIXTURE.read_text(encoding="utf-8").replace(
         EXPLANATION, f"Each noun matters. {EXPLANATION}", 1
     )
@@ -309,7 +309,7 @@ def test_a_term_first_used_in_the_explanation_is_linked_there(repository):
     assert any("first use of the term 'noun'" in m for m in found), found
 
 
-def test_a_term_linked_in_the_lead_needs_no_link_in_the_explanation(repository):
+def test_a_term_linked_in_the_lead_needs_no_link_in_the_opening_paragraph(repository):
     text = FIXTURE.read_text(encoding="utf-8").replace(
         LEAD, "Saying hello in German uses a {term}`noun` and depends", 1
     )
@@ -324,3 +324,13 @@ def test_a_term_used_but_not_linked_in_the_lead_is_red(repository):
     text = text.replace(EXPLANATION, f"Each {{term}}`noun` matters. {EXPLANATION}", 1)
     found = article_errors(repository, text)
     assert any("first use of the term 'noun'" in m for m in found), found
+
+
+def test_a_label_in_related_articles_is_not_a_use_of_a_term():
+    from ol.authoring.page import parse
+
+    blocks = parse(
+        "## Related articles\n\n:::{related-articles}\n"
+        "a1-grammar-pronouns-personalpronomen\n:::\n"
+    )
+    assert prose(blocks) == []

@@ -75,7 +75,14 @@ read first, and that each ends with sentences to listen to.}}
 :link: {{first_level}}/vocabulary/index
 :link-type: doc
 
-{{Word packs on one theme.}}
+{{Word packs that drill one rule, such as regular verbs.}}
+:::
+
+:::{grid-item-card} Topics
+:link: {{first_level}}/topics/index
+:link-type: doc
+
+{{Words on one theme, such as family or food.}}
 :::
 ::::
 

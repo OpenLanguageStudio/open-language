@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from ol.authoring.labels import label_of
 from ol.authoring.validate import validate_file
 
 FIXTURE = Path(__file__).parent / "fixtures" / "grammar-article.md"
@@ -32,7 +33,7 @@ def errors(tmp_path: Path, text: str, name: str = ARTICLE) -> list[str]:
     for target in LINK_TARGETS:
         page = tmp_path / target
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text("# Page\n", encoding="utf-8")
+        page.write_text(labelled(target), encoding="utf-8")
     article = tmp_path / name
     article.write_text(text, encoding="utf-8")
     (tmp_path / "open-language.yml").write_text(
@@ -42,6 +43,11 @@ def errors(tmp_path: Path, text: str, name: str = ARTICLE) -> list[str]:
     return [
         msg for lvl, msg in validate_file(article, tmp_path).items if lvl == "ERROR"
     ]
+
+
+def labelled(target: str) -> str:
+    """A page with its label above its title."""
+    return f"({label_of(target.removesuffix('.md'))})=\n# Page\n"
 
 
 @pytest.fixture
@@ -186,7 +192,7 @@ BROKEN_ARTICLES = {
     "hand-written prev/next": (
         lambda s: s.replace(
             "## Related articles",
-            "## Related articles\n\n- Previous: [x](/a1/grammar/cases/nominativ.md)",
+            "## Related articles\n\n- Previous: [x](#a1-grammar-cases-nominativ)",
             1,
         ),
         "manual navigation link",
@@ -222,7 +228,9 @@ BROKEN_ARTICLES = {
             H1,
             H1
             + "\n:::{admonition} Prerequisites\n:class: note\n"
-            + "".join(f"- [Page](/{target})\n" for target in LINK_TARGETS[1:])
+            + "".join(
+                f"- [Page](#{label_of(target[:-3])})\n" for target in LINK_TARGETS[1:]
+            )
             + ":::\n",
             1,
         ),
@@ -270,15 +278,15 @@ def test_broken_article_is_red(tmp_path, source, case):
 
 def test_a_link_in_the_text_to_a_missing_page_fails_nothing(tmp_path, source):
     wanted = source.replace(
-        "[](/a1/grammar/other/nomen-genus-plural.md)",
-        "[Plurals](/a1/grammar/other/plurals-of-nouns.md)",
+        "[Indefinite Articles](#a1-grammar-articles-unbestimmter-artikel)",
+        "[Plurals](#a1-grammar-other-plurals-of-nouns)",
         1,
     )
     assert wanted != source
     assert errors(tmp_path, wanted) == []
     report = validate_file(tmp_path / ARTICLE, tmp_path)
     assert any(
-        "wanted page a1/grammar/other/plurals-of-nouns" in m
+        "wanted page a1-grammar-other-plurals-of-nouns" in m
         for lvl, m in report.items
         if lvl == "INFO"
     ), report.items
@@ -290,47 +298,95 @@ def items(tmp_path: Path, text: str, level: str) -> list[str]:
     return [m for lvl, m in report.items if lvl == level]
 
 
-LINK = "[](/a1/grammar/other/nomen-genus-plural.md)"
+LINK = "[Indefinite Articles](#a1-grammar-articles-unbestimmter-artikel)"
 
 
 @pytest.mark.parametrize(
     ("target", "near"),
     [
-        (
-            "/a1/grammar/other/nomen-genus-plurl.md",
-            "a1/grammar/other/nomen-genus-plural",
-        ),
-        ("/a1/grammar/akkusativ.md", "a1/grammar/cases/akkusativ"),
-        ("/a1/grammar/cases/akusativ.md", "a1/grammar/cases/akkusativ"),
+        ("a1-grammar-other-nomen-genus-plurl", "a1-grammar-other-nomen-genus-plural"),
+        ("a1-grammar-cases-akusativ", "a1-grammar-cases-akkusativ"),
     ],
 )
-def test_a_missing_page_close_to_one_that_exists_is_a_broken_link(
+def test_a_missing_label_close_to_one_that_exists_is_a_broken_link(
     tmp_path, source, target, near
 ):
-    text = source.replace(LINK, f"[More on plurals]({target})", 1)
+    text = source.replace(LINK, f"[More on plurals](#{target})", 1)
     found = errors(tmp_path, text)
     assert any(f"did you mean {near}?" in m for m in found), found
 
 
 def test_a_link_with_no_text_to_a_missing_page_is_red(tmp_path, source):
-    text = source.replace(LINK, "[](/a1/grammar/other/plurals-of-nouns.md)", 1)
+    text = source.replace(LINK, "[](#a1-grammar-other-plurals-of-nouns)", 1)
     found = errors(tmp_path, text)
     assert any("a page not written yet, has no text" in m for m in found), found
 
 
 def test_a_link_with_no_text_to_a_page_that_exists_is_warned_about(tmp_path, source):
-    assert source.count(LINK) == 1
-    warned = items(tmp_path, source, "WARN")
+    text = source.replace(LINK, "[](#a1-grammar-articles-unbestimmter-artikel)", 1)
+    warned = items(tmp_path, text, "WARN")
     assert any(
-        "the link to a1/grammar/other/nomen-genus-plural has no text" in m
+        "the link to a1-grammar-articles-unbestimmter-artikel has no text" in m
         for m in warned
     ), warned
 
 
 def test_a_link_with_its_own_text_is_not_warned_about(tmp_path, source):
-    text = source.replace(LINK, "[Plurals](/a1/grammar/other/nomen-genus-plural.md)")
-    warned = items(tmp_path, text, "WARN")
-    assert not any("nomen-genus-plural has no text" in m for m in warned), warned
+    warned = items(tmp_path, source, "WARN")
+    assert not any("has no text" in m for m in warned), warned
+
+
+@pytest.mark.parametrize(
+    ("link", "expected"),
+    [
+        (
+            "/a1/grammar/articles/unbestimmter-artikel.md",
+            "link a page by its label, [Indefinite Articles]"
+            "(#a1-grammar-articles-unbestimmter-artikel)",
+        ),
+        (
+            "../cases/dativ.md",
+            "link a page not written yet by the label it will have, "
+            "[Indefinite Articles](#a1-grammar-cases-dativ)",
+        ),
+    ],
+)
+def test_a_link_by_path_is_red(tmp_path, source, link, expected):
+    text = source.replace(LINK, f"[Indefinite Articles]({link})", 1)
+    found = errors(tmp_path, text)
+    assert any(expected in m for m in found), found
+
+
+def test_a_link_by_path_to_a_page_without_a_label_names_the_label_it_will_have(
+    tmp_path, source
+):
+    page = tmp_path / "a1/grammar/cases/dativ.md"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text("# Dative\n", encoding="utf-8")
+    text = source.replace(LINK, "[Indefinite Articles](../cases/dativ.md)", 1)
+    found = errors(tmp_path, text)
+    assert any(
+        "a link by path to a1/grammar/cases/dativ: link a page by its label, "
+        "[Indefinite Articles](#a1-grammar-cases-dativ)" in m
+        for m in found
+    ), found
+
+
+def test_a_page_without_a_label_is_red(tmp_path, source):
+    text = source.replace("(a1-grammar-articles-bestimmter-artikel)=\n", "", 1)
+    found = errors(tmp_path, text)
+    assert any(
+        "put '(a1-grammar-articles-bestimmter-artikel)=' on the line above" in m
+        for m in found
+    ), found
+
+
+def test_a_label_two_pages_share_is_red(tmp_path, source):
+    text = source.replace(
+        "(a1-grammar-articles-bestimmter-artikel)=", "(a1-grammar-cases-nominativ)=", 1
+    )
+    found = errors(tmp_path, text)
+    assert any("a1-grammar-cases-nominativ" in m and "also" in m for m in found), found
 
 
 def test_stock_phrase_in_an_example_is_not_prose(tmp_path, source):
@@ -338,14 +394,10 @@ def test_stock_phrase_in_an_example_is_not_prose(tmp_path, source):
     assert errors(tmp_path, glossed) == []
 
 
-def related(source: str, link: str) -> str:
-    """The article with one more link under Related articles.
-
-    A link to a page of another level than A1 is followed by its level.
-    """
-    level = link.lstrip("/").split("/")[0]
-    badge = f" {{level}}`{level.upper()}`" if level in ("a2", "b1", "b2") else ""
-    return source.rstrip() + f"\n- []({link}){badge}\n"
+def related(source: str, page: str) -> str:
+    """The article with one more page listed under Related articles."""
+    label = label_of(page.lstrip("/").removesuffix(".md"))
+    return source[: source.rindex(":::")] + f"{label}\n:::\n"
 
 
 def write_index(tmp_path: Path, directory: str, *entries: str) -> None:
@@ -361,7 +413,7 @@ FLAT_ARTICLE = "a1/grammar/bestimmter-artikel.md"
 def write_page(tmp_path: Path, name: str) -> None:
     page = tmp_path / name
     page.parent.mkdir(parents=True, exist_ok=True)
-    page.write_text("# Page\n", encoding="utf-8")
+    page.write_text(labelled(name), encoding="utf-8")
 
 
 def test_related_link_to_a_toctree_neighbour_is_red(tmp_path, source):
@@ -378,18 +430,9 @@ def test_related_link_past_a_toctree_neighbour_passes(tmp_path, source):
     assert errors(tmp_path, linked, FLAT_ARTICLE) == []
 
 
-@pytest.mark.parametrize(
-    "link",
-    [
-        "/a1/grammar/articles/negativartikel.md",
-        "negativartikel.md",
-        "../articles/negativartikel.md",
-        "/a1/grammar/articles/negativartikel.md#the-forms",
-    ],
-)
-def test_related_link_inside_the_subcategory_is_red(tmp_path, source, link):
+def test_related_link_inside_the_subcategory_is_red(tmp_path, source):
     write_page(tmp_path, "a1/grammar/articles/negativartikel.md")
-    found = errors(tmp_path, related(source, link))
+    found = errors(tmp_path, related(source, "a1/grammar/articles/negativartikel"))
     assert any("same subcategory" in msg for msg in found), found
 
 
@@ -418,7 +461,7 @@ def test_subcategory_rule_reads_only_related_articles(tmp_path, source):
     prerequisites = source.replace(
         "## The forms",
         ":::{admonition} Prerequisites\n:class: note\n"
-        "- [Indefinite Articles](/a1/grammar/articles/unbestimmter-artikel.md)\n"
+        "- [Indefinite Articles](#a1-grammar-articles-unbestimmter-artikel)\n"
         ":::\n\n## The forms",
         1,
     )

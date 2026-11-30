@@ -1,4 +1,4 @@
-"""The build draws Related articles from the front matter, grouped by kind."""
+"""The build draws Related articles from the directive, grouped by kind."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ import re
 import pytest
 from sphinx.errors import SphinxError
 from test_link_boxes import COURSE, Build, index, situation
+
+from ol.tests.pages import labelled
 
 PAGES = {
     "index": index("Course", "a1/index", "b1/index"),
@@ -25,24 +27,34 @@ PAGES = {
 }
 
 
-def page(related: str, title: str = "Page") -> str:
-    return f"---\nrelated: {related}\n---\n# {title}\n\nText.\n"
+def page(*labels: str, title: str = "Page") -> str:
+    """A page whose Related articles lists ``labels``."""
+    listed = "".join(f"{label}\n" for label in labels)
+    return (
+        f"# {title}\n\nText.\n\n## Related articles\n\n"
+        f":::{{related-articles}}\n{listed}:::\n"
+    )
 
 
 def named(pages: dict[str, str]) -> dict[str, str]:
     return {k.replace("__", "/").replace("_", "-"): v for k, v in pages.items()}
 
 
+def with_labels(pages: dict[str, str]) -> dict[str, str]:
+    """Every page with its label above its title."""
+    return {name: labelled(name, text) for name, text in pages.items()}
+
+
 def course(tmp_path, **pages: str):
     done = Build(tmp_path, extension="ol.docs.related")
-    return done.run({**PAGES, **named(pages)})
+    return done.run(with_labels({**PAGES, **named(pages)}))
 
 
 def stopped(tmp_path, **pages: str) -> str:
     """The warnings of a build that stops, which must name the page at fault."""
     done = Build(tmp_path, extension="ol.docs.related")
     with pytest.raises(SphinxError):
-        done.run({**PAGES, **named(pages)})
+        done.run(with_labels({**PAGES, **named(pages)}))
     return done.warnings.getvalue()
 
 
@@ -64,19 +76,26 @@ def links(done: Build, name: str) -> list[list[str]]:
 
 
 class TestRelatedSection:
-    def test_it_is_the_last_section_titled_related_articles(self, tmp_path):
-        done = course(tmp_path, a1__extra=page("[/a1/grammar/verbs]"))
-        html = done.html("a1/extra")
-        assert '<section id="related-articles">' in section(done, "a1/extra")
-        assert "<h2>Related articles" in section(done, "a1/extra")
-        assert html.index("<h1>Page") < html.index('id="related-articles"')
+    def test_the_directive_draws_its_list_in_the_pages_own_section(self, tmp_path):
+        done = course(tmp_path, a1__extra=page("a1-grammar-verbs"))
+        drawn = section(done, "a1/extra")
+        assert "<h2>Related articles" in drawn
+        assert links(done, "a1/extra") == [["Verbs"]]
+
+    def test_the_section_is_named_in_the_pages_contents(self, tmp_path):
+        done = course(tmp_path, a1__extra=page("a1-grammar-verbs"))
+        toc = done.app.env.tocs["a1/extra"].astext()
+        assert "Related articles" in toc
 
     def test_pages_are_grouped_by_kind_in_category_order(self, tmp_path):
         done = course(
             tmp_path,
             a1__extra=page(
-                "[/a1/vocabulary/food-1, /a1/extra2, /a1/grammar/verbs, "
-                "/a1/situations/at-a-party, /a1/how-to/thank]"
+                "a1-vocabulary-food-1",
+                "a1-extra2",
+                "a1-grammar-verbs",
+                "a1-situations-at-a-party",
+                "a1-how-to-thank",
             ),
             a1__extra2="# Extra two\n\nText.\n",
         )
@@ -89,25 +108,28 @@ class TestRelatedSection:
         ]
 
     def test_links_keep_the_authors_order_within_a_kind(self, tmp_path):
-        done = course(
-            tmp_path, a1__extra=page("[/a1/grammar/verbs, /a1/grammar/cases]")
-        )
+        done = course(tmp_path, a1__extra=page("a1-grammar-verbs", "a1-grammar-cases"))
         assert links(done, "a1/extra") == [["Verbs"], ["Cases"]]
 
     def test_a_page_of_another_level_carries_its_badge_and_one_of_the_same_does_not(
         self, tmp_path
     ):
-        done = course(tmp_path, a1__extra=page("[/b1/grammar/past, /a1/grammar/verbs]"))
+        done = course(tmp_path, a1__extra=page("b1-grammar-past", "a1-grammar-verbs"))
         assert links(done, "a1/extra") == [["Past", "B1"], ["Verbs"]]
 
-    def test_a_link_written_twice_is_drawn_once(self, tmp_path):
-        done = course(
-            tmp_path, a1__extra=page("[/a1/grammar/verbs, /a1/grammar/verbs]")
-        )
+    def test_a_label_follows_its_page_when_the_page_moves(self, tmp_path):
+        moved = {
+            "a1/grammar/tenses/verbs": "(a1-grammar-verbs)=\n# Verbs\n\nText.\n",
+        }
+        done = Build(tmp_path, extension="ol.docs.related")
+        pages = with_labels({**PAGES, "a1/extra": page("a1-grammar-verbs")})
+        pages.pop("a1/grammar/verbs")
+        done.run({**pages, **moved})
         assert links(done, "a1/extra") == [["Verbs"]]
+        assert "tenses/verbs" in section(done, "a1/extra")
 
     def test_the_section_holds_no_nested_section_and_no_link_box_class(self, tmp_path):
-        done = course(tmp_path, a1__extra=page("[/a1/grammar/verbs]"))
+        done = course(tmp_path, a1__extra=page("a1-grammar-verbs"))
         drawn = section(done, "a1/extra")
         assert "ol-links" not in drawn
         assert drawn.count("<section") == 1
@@ -125,9 +147,13 @@ class TestRelatedSection:
     def test_folded_links_follow_the_pages_own_entries_in_their_kind(self, tmp_path):
         done = course(
             tmp_path,
-            a1__how_to__greet=page("[thank, /a1/grammar/verbs]"),
+            a1__how_to__greet=page("a1-how-to-thank", "a1-grammar-verbs"),
         )
         assert kinds(done, "a1/how-to/greet") == ["How to", "Situations", "Grammar"]
+
+    def test_an_empty_directive_draws_the_folded_links(self, tmp_path):
+        done = course(tmp_path, a1__how_to__greet=page(title="Greet"))
+        assert links(done, "a1/how-to/greet") == [["At", "a", "party"]]
 
     def test_a_page_with_no_links_has_no_section(self, tmp_path):
         done = course(tmp_path)
@@ -143,46 +169,30 @@ class TestRelatedSection:
         done = Build(tmp_path, extension="ol.docs.related").run(COURSE)
         assert "box" not in done.warnings.getvalue()
 
-    def test_a_page_with_a_written_section_and_no_related_is_drawn_as_before(
-        self, tmp_path
-    ):
-        legacy = (
-            "# Say hello\n\nText.\n\n:::{situations}\n:::\n\n"
-            "## Related articles\n\n- [](/a1/grammar/verbs.md)\n"
-        )
-        done = Build(tmp_path, extension="ol.docs.related").run(
-            {**COURSE, "a1/grammar/verbs": "# Verbs\n", "a1/how-to/say-hello": legacy}
-        )
-        html = done.html("a1/how-to/say-hello")
-        assert "ol-links--situations" in html
-        assert "ol-related-list" not in html
-        assert "box" not in done.warnings.getvalue()
-
-    def test_a_written_section_beside_related_warns_and_is_not_replaced(self, tmp_path):
-        both = page("[/a1/grammar/verbs]") + "\n## Related articles\n\n- Text.\n"
-        done = course(tmp_path, a1__extra=both)
-        assert "hand-written" in done.warnings.getvalue()
-        assert "ol-related-list" not in done.html("a1/extra")
-
-    def test_a_missing_page_stops_the_build_and_names_the_page(self, tmp_path):
-        found = stopped(tmp_path, a1__extra=page("[/a1/grammar/gone]"))
+    def test_a_label_no_page_has_stops_the_build_and_names_the_page(self, tmp_path):
+        found = stopped(tmp_path, a1__extra=page("a1-grammar-gone"))
         assert "a1/extra" in found
-        assert "a1/grammar/gone" in found
+        assert "a1-grammar-gone" in found
 
-    def test_an_entry_ending_in_md_stops_the_build(self, tmp_path):
-        found = stopped(tmp_path, a1__extra=page("[/a1/grammar/verbs.md]"))
-        assert "a1/grammar/verbs.md" in found
+    def test_the_pages_own_label_stops_the_build(self, tmp_path):
+        found = stopped(tmp_path, a1__extra=page("a1-extra"))
+        assert "the page's own label" in found
 
-    def test_an_entry_that_is_not_a_list_of_strings_stops_the_build(self, tmp_path):
-        found = stopped(tmp_path, a1__extra=page("verbs"))
+    def test_front_matter_related_stops_the_build(self, tmp_path):
+        found = stopped(tmp_path, a1__extra="---\nrelated: [verbs]\n---\n# Extra\n")
         assert "a1/extra" in found
+        assert "'related:' in the front matter is retired" in found
 
     def test_adding_a_situation_redraws_the_how_to_article_it_names(self, tmp_path):
         done = course(tmp_path)
         done.run(
-            {
-                "a1/situations/in-a-cafe": situation("In a cafe", "a1/how-to/thank"),
-                "a1/situations/index": index("Situations", "in-a-cafe"),
-            }
+            with_labels(
+                {
+                    "a1/situations/in-a-cafe": situation(
+                        "In a cafe", "a1/how-to/thank"
+                    ),
+                    "a1/situations/index": index("Situations", "in-a-cafe"),
+                }
+            )
         )
         assert links(done, "a1/how-to/thank") == [["In", "a", "cafe"]]

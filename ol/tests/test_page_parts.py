@@ -15,13 +15,19 @@ from ol.cli import app
 
 
 class Build:
-    def __init__(self, root: Path, pages: dict[str, str], builder: str = "html"):
+    def __init__(
+        self,
+        root: Path,
+        pages: dict[str, str],
+        builder: str = "html",
+        conf: str = "",
+    ):
         self.src = root / "src"
         self.src.mkdir(parents=True)
         (self.src / "conf.py").write_text(
             'extensions = ["myst_parser", "sphinx_design", "ol.docs.audio_examples"]\n'
             'myst_enable_extensions = ["colon_fence"]\n'
-            "suppress_warnings = ['toc.not_included']\n"
+            "suppress_warnings = ['toc.not_included']\n" + conf
         )
         for name, text in pages.items():
             page = self.src / f"{name}.md"
@@ -31,7 +37,7 @@ class Build:
         self.builder = builder
         self.warnings = StringIO()
         self.status = StringIO()
-        Sphinx(
+        self.app = Sphinx(
             str(self.src),
             str(self.src),
             str(self.out),
@@ -41,10 +47,14 @@ class Build:
             warning=self.warnings,
             freshenv=True,
             warningiserror=True,
-        ).build()
+        )
+        self.app.build()
 
     def html(self, name: str = "index") -> str:
         return (self.out / f"{name}.html").read_text(encoding="utf-8")
+
+    def doctree(self, name: str = "index"):
+        return self.app.env.get_doctree(name)
 
     def latex(self) -> str:
         return next(self.out.glob("*.tex")).read_text(encoding="utf-8")
@@ -112,10 +122,12 @@ class TestWantedPages:
     PAGES = {
         "index": "# Course\n\n```{toctree}\na1/greet\n```\n",
         "a1/greet": (
-            "# Greet\n\nUse [the formal form](/a1/grammar/formal-you.md).\n\n"
-            "Read [the dative](/a1/grammar/dativ.md) first.\n"
+            "(a1-greet)=\n# Greet\n\n"
+            "Use [the formal form](#a1-grammar-formal-you).\n\n"
+            "Read [the dative](#a1-grammar-dativ) first.\n"
         ),
     }
+    DATIV = "(a1-grammar-dativ)=\n# Dativ\n\nThe case.\n"
 
     def test_a_link_to_a_missing_page_is_drawn_as_its_text(self, build):
         html = build(self.PAGES).html("a1/greet")
@@ -124,38 +136,55 @@ class TestWantedPages:
     def test_the_build_passes_and_logs_each_wanted_page(self, build):
         done = build(self.PAGES)
         assert "greet.md" not in done.warnings.getvalue()
-        assert "wanted page a1/grammar/dativ\n" in done.status.getvalue()
+        assert "wanted page a1-grammar-dativ\n" in done.status.getvalue()
 
     def test_a_link_with_no_text_is_a_warning_and_shows_the_page_name(self, build):
         pages = dict(self.PAGES)
-        pages["a1/greet"] = "# Greet\n\nSee ([](/a1/grammar/formal-you.md)).\n"
+        pages["a1/greet"] = "# Greet\n\nSee ([](#a1-grammar-formal-you)).\n"
         done = build(pages)
-        assert '<span class="ol-wanted">Formal you</span>' in done.html("a1/greet")
+        assert '<span class="ol-wanted">You</span>' in done.html("a1/greet")
         assert (
-            "the link to a1/grammar/formal-you, a page not written yet, has no text"
+            "the link to a1-grammar-formal-you, a page not written yet, has no text"
             in done.warnings.getvalue()
         )
 
-    def test_a_link_close_to_a_page_that_exists_is_a_warning(self, build):
+    def test_a_link_close_to_a_label_that_exists_is_a_warning(self, build):
         pages = {
             "index": "# Course\n\n```{toctree}\na1/greet\na1/grammar/dativ\n```\n",
-            "a1/grammar/dativ": "# Dativ\n\nThe case.\n",
-            "a1/greet": "# Greet\n\nRead [the dative](/a1/grammar/dative.md).\n",
+            "a1/grammar/dativ": self.DATIV,
+            "a1/greet": "# Greet\n\nRead [the dative](#a1-grammar-dative).\n",
         }
         done = build(pages)
         assert (
-            "broken link to a1/grammar/dative, did you mean a1/grammar/dativ?"
+            "broken link to a1-grammar-dative, did you mean a1-grammar-dativ?"
             in done.warnings.getvalue()
         )
 
     def test_a_link_to_a_page_that_exists_is_still_a_link(self, build):
         pages = dict(self.PAGES)
         pages["index"] = "# Course\n\n```{toctree}\na1/greet\na1/grammar/dativ\n```\n"
-        pages["a1/grammar/dativ"] = "# Dativ\n\nThe case.\n"
+        pages["a1/grammar/dativ"] = self.DATIV
         html = build(pages).html("a1/greet")
         assert 'ol-wanted">the dative' not in html
-        assert 'href="grammar/dativ.html"' in html
+        assert 'href="grammar/dativ.html#a1-grammar-dativ"' in html
         assert '<span class="ol-wanted">the formal form</span>' in html
+
+    def test_a_label_link_resolves_in_the_json_build(self, build):
+        pages = dict(self.PAGES)
+        pages["index"] = "# Course\n\n```{toctree}\na1/greet\na1/grammar/dativ\n```\n"
+        pages["a1/grammar/dativ"] = self.DATIV
+        done = build(pages, "json")
+        body = json.loads(
+            (done.out / "a1" / "greet.fjson").read_text(encoding="utf-8")
+        )["body"]
+        assert "grammar/dativ/#a1-grammar-dativ" in body
+        assert "myst.xref_missing" not in done.warnings.getvalue()
+
+    def test_a_path_link_to_a_missing_page_is_drawn_as_its_text(self, build):
+        pages = dict(self.PAGES)
+        pages["a1/greet"] = "# Greet\n\nRead [the dative](/a1/grammar/dativ.md).\n"
+        html = build(pages).html("a1/greet")
+        assert '<span class="ol-wanted">the dative</span>' in html
 
 
 class TestExampleTabs:
@@ -204,17 +233,26 @@ def write(root: Path, name: str, text: str) -> None:
     page.write_text(text, encoding="utf-8")
 
 
-def test_wanted_pages_maps_each_missing_page_to_its_linking_pages(tmp_path):
-    write(tmp_path, "a1/grammar/dativ", "# Dativ\n\nSee [](akkusativ.md).\n")
-    write(tmp_path, "a1/how-to/greet", "# Greet\n\nSee [](/a1/grammar/akkusativ.md).\n")
-    write(tmp_path, "a1/how-to/thank", "# Thank\n\nSee [](/a1/grammar/dativ.md).\n")
+def test_wanted_pages_maps_each_missing_label_to_its_linking_pages(tmp_path):
+    write(
+        tmp_path,
+        "a1/grammar/dativ",
+        "(a1-grammar-dativ)=\n# Dativ\n\nSee [x](#a1-grammar-akkusativ).\n",
+    )
+    write(tmp_path, "a1/how-to/greet", "# Greet\n\nSee [x](#a1-grammar-akkusativ).\n")
+    write(tmp_path, "a1/how-to/thank", "# Thank\n\nSee [x](#a1-grammar-dativ).\n")
     found = wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md")))
-    assert found == {"a1/grammar/akkusativ": ["a1/grammar/dativ", "a1/how-to/greet"]}
+    assert found == {"a1-grammar-akkusativ": ["a1/grammar/dativ", "a1/how-to/greet"]}
 
 
-def test_a_link_close_to_a_page_that_exists_is_not_wanted(tmp_path):
-    write(tmp_path, "a1/grammar/dativ", "# Dativ\n\nThe case.\n")
-    write(tmp_path, "a1/how-to/greet", "# Greet\n\n[x](/a1/grammar/dative.md).\n")
+def test_a_link_close_to_a_label_that_exists_is_not_wanted(tmp_path):
+    write(tmp_path, "a1/grammar/dativ", "(a1-grammar-dativ)=\n# Dativ\n\nThe case.\n")
+    write(tmp_path, "a1/how-to/greet", "# Greet\n\n[x](#a1-grammar-dative).\n")
+    assert wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md"))) == {}
+
+
+def test_a_link_to_an_anchor_on_the_page_is_not_wanted(tmp_path):
+    write(tmp_path, "a1/how-to/greet", "# Greet\n\n[x](#formal-or-casual).\n")
     assert wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md"))) == {}
 
 
@@ -248,29 +286,29 @@ class TestNearPage:
 
 
 def test_a_link_in_code_is_not_wanted(tmp_path):
-    write(tmp_path, "a1/how-to/greet", "# Greet\n\n```\n[](/a1/x/missing.md)\n```\n")
+    write(tmp_path, "a1/how-to/greet", "# Greet\n\n```\n[x](#a1-grammar-gone)\n```\n")
     assert wanted_pages(tmp_path, [tmp_path / "a1/how-to/greet.md"]) == {}
 
 
 def test_ol_wanted_lists_each_page_with_the_pages_that_link_to_it(tmp_path):
     (tmp_path / "open-language.yml").write_text("language: German\nlanguage_code: de\n")
-    write(tmp_path, "a1/how-to/greet", "# Greet\n\nSee [](/a1/grammar/dativ.md).\n")
+    write(tmp_path, "a1/how-to/greet", "# Greet\n\nSee [x](#a1-grammar-dativ).\n")
     result = CliRunner().invoke(app, ["wanted", "--workspace", str(tmp_path)])
     assert result.exit_code == 0, result.output
-    assert "a1/grammar/dativ\n    linked from a1/how-to/greet" in result.output
+    assert "a1-grammar-dativ\n    linked from a1/how-to/greet" in result.output
 
 
 def test_ol_wanted_writes_json(tmp_path):
     (tmp_path / "open-language.yml").write_text("language: German\nlanguage_code: de\n")
-    write(tmp_path, "a1/how-to/greet", "# Greet\n\nSee [x](/a1/grammar/dativ.md).\n")
-    write(tmp_path, "a1/how-to/thank", "# Thank\n\nSee [x](/a1/grammar/dativ.md).\n")
+    write(tmp_path, "a1/how-to/greet", "# Greet\n\nSee [x](#a1-grammar-dativ).\n")
+    write(tmp_path, "a1/how-to/thank", "# Thank\n\nSee [x](#a1-grammar-dativ).\n")
     result = CliRunner().invoke(
         app, ["wanted", "--workspace", str(tmp_path), "--format", "json"]
     )
     assert result.exit_code == 0, result.output
     assert json.loads(result.output) == [
         {
-            "page": "a1/grammar/dativ",
+            "label": "a1-grammar-dativ",
             "linked_from": ["a1/how-to/greet", "a1/how-to/thank"],
         }
     ]
@@ -294,7 +332,10 @@ def test_ol_wanted_says_when_nothing_is_wanted(tmp_path):
 def test_a_related_entry_that_names_no_page_still_stops_the_build(build):
     pages = {
         "index": "# Course\n\n```{toctree}\na1/greet\n```\n",
-        "a1/greet": "---\nrelated:\n  - /a1/grammar/missing.md\n---\n# Greet\n\nLead.\n",
+        "a1/greet": (
+            "# Greet\n\nLead.\n\n## Related articles\n\n"
+            ":::{related-articles}\na1-grammar-missing\n:::\n"
+        ),
     }
     with pytest.raises(Exception, match="not pages"):
         build(pages)

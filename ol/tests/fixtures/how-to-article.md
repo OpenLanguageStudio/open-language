@@ -5,6 +5,7 @@ myst:
     description: "Greeting people in German through the day, formally and with friends."
     keywords: "german, a1, how to, greetings, saying hello in german"
 ---
+(a1-how-to-greet-someone)=
 # Greet someone
 
 Saying hello in German depends on the time of day and on how well the two people know each other.

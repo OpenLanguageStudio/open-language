@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from ol.authoring.validate import validate_file
+from ol.tests.pages import labelled
 
 FIXTURES = Path(__file__).parent / "fixtures"
 PATHS = {
@@ -46,7 +47,7 @@ def repository(root: Path) -> Path:
     for target in LINK_TARGETS:
         page = root / target
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text("# Page\n", encoding="utf-8")
+        page.write_text(labelled(target), encoding="utf-8")
     return root
 
 
@@ -67,9 +68,12 @@ def before(anchor: str, text: str):
     return lambda s: s.replace(anchor, text + anchor, 1)
 
 
-def related(line: str):
-    """A breaker that adds ``line`` to Related articles."""
-    return lambda s: s.replace(RELATED, f"{RELATED}{line}\n", 1)
+def prerequisite(line: str):
+    """A breaker that lists ``line`` under Prerequisites."""
+    return before(
+        "## The forms",
+        f":::{{admonition}} Prerequisites\n:class: note\n{line}\n:::\n\n",
+    )
 
 
 @pytest.mark.parametrize("category", PATHS)
@@ -185,22 +189,6 @@ GRAMMAR = {
         "'Examples:' is a paragraph of bold text",
     ),
     # Notices.
-    "four notices": (
-        lambda s: s.replace(HEAR, HEAR + "\n" + notice("note"), 1).replace(
-            SECTION_3, SECTION_3 + "\n" + notice("warning"), 1
-        ),
-        "4 notices (maximum 3)",
-    ),
-    "two notices in a section": (
-        before(SECTION_2, notice("warning")),
-        "holds 2 notices (maximum 1)",
-    ),
-    "two important notices": (
-        lambda s: s.replace(":::{note}", ":::{important}", 1).replace(
-            ":::{tip}", ":::{important}", 1
-        ),
-        "2 important notices (maximum 1)",
-    ),
     "a long notice": (
         lambda s: s.replace(":::{note}\n", f":::{{note}}\n{WORDS_61}\n\n", 1),
         "words (maximum 60)",
@@ -215,15 +203,15 @@ GRAMMAR = {
     ),
     # Links and level badges.
     "another level without its badge": (
-        related("- [](/a2/grammar/adjektivendungen.md)"),
+        prerequisite("- [Endings](#a2-grammar-adjektivendungen)"),
         "is followed by its level, {level}`A2`",
     ),
     "a badge naming another level": (
-        related("- [](/a2/grammar/adjektivendungen.md) {level}`B1`"),
-        "the badge says B1, and /a2/grammar/adjektivendungen.md is a page of A2",
+        prerequisite("- [Endings](#a2-grammar-adjektivendungen) {level}`B1`"),
+        "the badge says B1, and #a2-grammar-adjektivendungen is a page of A2",
     ),
     "a badge after a link to this level": (
-        related("- [](/a1/grammar/cases/nominativ.md) {level}`A1`"),
+        prerequisite("- [Nominative](#a1-grammar-cases-nominativ) {level}`A1`"),
         "is a page of this level, which takes no level badge",
     ),
     "a badge without a link": (
@@ -231,7 +219,7 @@ GRAMMAR = {
         "appears nowhere else",
     ),
     "a badge naming no level": (
-        related("- [](/a2/grammar/adjektivendungen.md) {level}`C3`"),
+        prerequisite("- [Endings](#a2-grammar-adjektivendungen) {level}`C3`"),
         "'C3' is not a level",
     ),
     "a register badge in prose": (
@@ -277,7 +265,7 @@ def test_a_role_in_inline_code_or_a_code_block_is_not_read(tmp_path):
 
 
 def test_a_badge_after_a_link_to_another_level_passes(tmp_path):
-    linked = related("- [](/a2/grammar/adjektivendungen.md) {level}`A2`")
+    linked = prerequisite("- [Endings](#a2-grammar-adjektivendungen) {level}`A2`")
     assert errors(tmp_path, "grammar", linked(fixture("grammar"))) == []
 
 
@@ -398,7 +386,7 @@ def test_a_register_badge_outside_the_notes_column_is_red(tmp_path):
 # Index pages and the standard top-level pages.
 
 SUBCATEGORY_INDEX = (
-    "---\nhtml_theme.sidebar_secondary.remove:\n---\n# Grammar\n\n"
+    "---\nhtml_theme.sidebar_secondary.remove:\n---\n(a1-grammar-index)=\n# Grammar\n\n"
     "The grammar topics.\n\n```{toctree}\n:hidden:\n\narticles/index\ncases/index\n```\n\n"
     "::::{grid} 1 1 2 2\n:gutter: 3\n\n"
     ":::{grid-item-card} Articles\n:link: articles/index\n:link-type: doc\n\n"
@@ -416,11 +404,14 @@ def pages(tmp_path, write_menu):
         index = root / "a1/grammar" / directory / "index.md"
         index.parent.mkdir(parents=True, exist_ok=True)
         index.write_text(
-            f"---\nhtml_theme.sidebar_secondary.remove:\n---\n# {title}\n\n"
+            f"---\nhtml_theme.sidebar_secondary.remove:\n---\n"
+            f"(a1-grammar-{directory}-index)=\n# {title}\n\n"
             "The articles here.\n\n```{toctree}\nfirst\n```\n",
             encoding="utf-8",
         )
-        (index.parent / "first.md").write_text("# First\n", encoding="utf-8")
+        (index.parent / "first.md").write_text(
+            labelled(f"a1/grammar/{directory}/first.md", "# First\n"), encoding="utf-8"
+        )
     return root
 
 
@@ -551,6 +542,47 @@ def test_a_prerequisite_link_with_its_own_text_passes(tmp_path):
     text = before(
         "## The forms",
         ":::{admonition} Prerequisites\n:class: note\n"
-        "- [The nominative](/a1/grammar/cases/nominativ.md)\n:::\n\n",
+        "- [The nominative](#a1-grammar-cases-nominativ)\n:::\n\n",
     )(fixture("grammar"))
     assert errors(tmp_path, "grammar", text) == []
+
+
+def findings(root: Path, category: str, text: str) -> list[tuple[str, str]]:
+    repository(root)
+    page = root / PATHS[category]
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(text, encoding="utf-8")
+    return validate_file(page, root).items
+
+
+@pytest.mark.parametrize(
+    ("breaker", "expected"),
+    [
+        (
+            lambda s: s.replace(HEAR, HEAR + "\n" + notice("note"), 1).replace(
+                SECTION_3, SECTION_3 + "\n" + notice("warning"), 1
+            ),
+            "4 notices (aim for 3 or fewer)",
+        ),
+        (
+            lambda s: s.replace(":::{note}", ":::{important}", 1).replace(
+                ":::{tip}", ":::{important}", 1
+            ),
+            "2 important notices (aim for 1)",
+        ),
+    ],
+    ids=["four notices", "two important notices"],
+)
+def test_notice_counts_warn(tmp_path, breaker, expected):
+    source = fixture("grammar")
+    broken = breaker(source)
+    assert broken != source
+    found = findings(tmp_path, "grammar", broken)
+    assert any(lvl == "WARN" and expected in msg for lvl, msg in found), found
+    assert not any(lvl == "ERROR" and "notices" in msg for lvl, msg in found)
+
+
+def test_a_section_may_hold_several_notices(tmp_path):
+    text = before(SECTION_2, notice("warning"))(fixture("grammar"))
+    text = text.replace(SECTION_2, SECTION_2 + "\n" + notice("important"), 1)
+    assert not any("notices" in m for m in errors(tmp_path, "grammar", text))

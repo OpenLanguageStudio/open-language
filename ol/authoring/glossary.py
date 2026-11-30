@@ -38,9 +38,17 @@ _EXTERNAL = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 
 
 def _to_article(target: str) -> bool:
-    """Whether a link goes to another page of the Coursebook, written or wanted."""
+    """Whether a link goes to another page of the Coursebook, written or wanted.
+
+    A page is linked by its label, ``#a1-grammar-cases-dativ``. A link to an
+    anchor of another shape goes somewhere on the same page.
+    """
+    from ol.authoring.labels import PAGE_LABEL
+
     target = target.strip()
-    return bool(target) and not (_EXTERNAL.match(target) or target.startswith("#"))
+    if target.startswith("#"):
+        return bool(PAGE_LABEL.fullmatch(target[1:]))
+    return bool(target) and not _EXTERNAL.match(target)
 
 
 def _read_terms(path: Path) -> dict[str, str]:
@@ -153,8 +161,8 @@ def check_terms(
     A first use is linked when it is written with the ``term`` role, or when its
     sentence links to another page of the Coursebook, the article that covers
     it. A term in the title is what the page is about, and is exempt on that
-    page. A term linked in the lead needs no second link in the explanation,
-    and a term first used in the explanation is linked there.
+    page. A term linked in the lead needs no second link in the opening paragraph,
+    and a term first used in the opening paragraph is linked there.
 
     Args:
         rep: The page's report.

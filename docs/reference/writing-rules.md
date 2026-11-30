@@ -57,7 +57,7 @@ explains.
 belong in different sections. A paragraph that cannot take a single heading is split.
 
 **OL-W6. The opening states the goal.** The lead states what the reader can do after the page.
-An optional second paragraph states the one idea that organises the page (on *Introduce
+An optional opening paragraph states the one idea that organises the page (on *Introduce
 yourself*: register decides the questions). The opening never summarises the grammar that
 follows.
 
@@ -71,11 +71,12 @@ in a tab set, one tab per register, with an examples block in each tab. The lang
 the tab labels (German: DE-W1). This applies throughout the coursebook unless the page's point
 is to mix registers.
 
-**OL-W9. A track closes the section it practises.** A page with two tracks gives each its own
-section, with the track at the end of it. Tracks are not stacked at the end of the page.
+**OL-W9. A track closes the section it practises.** A track may close any H2 or H3 section,
+except the top of the page, the Summary and Related articles. A page with two tracks gives each
+the section it practises, with the track at the end of it. Tracks are not stacked at the end of
+the page.
 
-**OL-W10. Track titles are never headings.** The audio block renders its own title. Track
-titles do not appear in the sidebar.
+**OL-W10.** *Retired.* A heading may repeat a track's title.
 
 **OL-W11. Tables only with notes.** A phrase table requires a Notes column with content.
 Phrases with nothing to note go in an `ol-examples` block, which also makes them playable.
@@ -90,7 +91,7 @@ not re-teach another article.
 ## Links
 
 **OL-W14. Links sit in the text and point to articles.** An in-sentence link, at the point of
-need, is the primary connection between pages. Front-matter `related:` is limited to a few close
+need, is the primary connection between pages. Related articles is limited to a few close
 neighbours.
 
 **OL-W15. An article link takes precedence over the glossary.** The glossary covers grammar
@@ -101,7 +102,7 @@ its glossary link. Where an article covers the term, the link goes to the articl
 **OL-W16. A common mistake that another article explains links to it.**
 
 **OL-W17. Every link has its own text.**
-`[Countries and languages](/a1/vocabulary/countries-and-languages-1.md)`, never `[](…)`.
+`[Countries and languages](#a1-vocabulary-countries-and-languages-1)`, never `[](…)`.
 Reason: an empty link borrows the target's title, and an article not yet written has none.
 
 ## Accuracy
@@ -156,6 +157,6 @@ Teaching takes precedence over search ranking.
 displays these.
 
 **OL-W32.** Nothing the build generates is written by hand: previous/next links, section
-numbers, Related articles from `related:`.
+numbers, the Related articles list from its labels.
 
 **OL-W33.** Writing articles are correspondence, never form-filling.

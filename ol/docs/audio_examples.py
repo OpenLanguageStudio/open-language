@@ -209,6 +209,7 @@ def setup(app):
     app.setup_extension("ol.docs.skills")
     app.setup_extension("ol.docs.culture_note")
     app.setup_extension("ol.docs.target_title")
+    app.setup_extension("ol.docs.heading_subtitle")
     app.setup_extension("ol.docs.wanted")
     app.add_node(DuplicateTrack)
     app.add_directive("audio-examples", AudioExamplesDirective)

@@ -330,7 +330,7 @@ def templates(
 
 
 def _print_wanted(workspace: Path, as_json: bool = False) -> int:
-    """Print every wanted page with the pages that link to it.
+    """Print every wanted page's label with the pages that link to it.
 
     Returns:
         How many pages are wanted.
@@ -339,7 +339,9 @@ def _print_wanted(workspace: Path, as_json: bool = False) -> int:
 
     found = wanted_pages(workspace, _article_files(workspace))
     if as_json:
-        listed = [{"page": page, "linked_from": names} for page, names in found.items()]
+        listed = [
+            {"label": label, "linked_from": names} for label, names in found.items()
+        ]
         typer.echo(json.dumps(listed, indent=2, ensure_ascii=False))
         return len(found)
     for page, linking in found.items():
@@ -357,19 +359,46 @@ def wanted(
     output_format: str = typer.Option(
         "text",
         "--format",
-        help="text, or json: a list of objects with 'page' and 'linked_from'.",
+        help="text, or json: a list of objects with 'label' and 'linked_from'.",
     ),
 ):
     """List the pages that are linked in the text but do not exist yet.
 
-    Each missing page is followed by the pages that link to it. A wanted page
-    fails no check: a reviewer decides whether it should be written. A link
-    close to a page that exists is a broken link, reported by ol validate, and
-    is not listed.
+    Each wanted page is named by the label it will have, followed by the pages
+    that link to it. A wanted page fails no check: a reviewer decides whether
+    it should be written. A link close to a label that exists is a broken
+    link, reported by ol validate, and is not listed.
     """
     if output_format not in ("text", "json"):
         raise typer.BadParameter("--format is text or json")
     _print_wanted(workspace, as_json=output_format == "json")
+
+
+@app.command()
+def migrate(
+    workspace: Path = typer.Option(Path("."), help="Language workspace root."),
+    dry_run: bool = typer.Option(
+        False, "--dry-run", help="Report what would change and write nothing."
+    ),
+):
+    """Move every page to labels, the Related articles directive and subtitles.
+
+    Adds a label above each page's title, turns every link to a page by its
+    path into a link by its label, moves 'related:' in the front matter and
+    hand-written Related articles lists into the related-articles directive,
+    and turns raw HTML heading subtitles into the subtitle directive. Running
+    it again changes nothing. Anything it cannot move is listed and left as
+    written.
+    """
+    from ol.authoring.migrate import migrate as run_migration
+
+    result = run_migration(workspace, write=not dry_run)
+    verb = "would change" if dry_run else "changed"
+    for docname in result.changed:
+        typer.echo(f"{verb}: {docname}")
+    for note in result.notes:
+        typer.echo(f"CHECK: {note}")
+    typer.echo(f"{len(result.changed)} page(s) {verb}, {len(result.notes)} to check.")
 
 
 def _render_check(workspace: Path) -> bool:

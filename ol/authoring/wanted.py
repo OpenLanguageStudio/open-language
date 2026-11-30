@@ -1,22 +1,27 @@
 """Wanted pages: links in a page's text to articles that do not exist yet.
 
 A writer links to the article a sentence needs, at the point where the reader
-needs it, whether or not that article has been written. A link to a page that
-does not exist fails nothing. The build draws its text as plain text, and
-``ol wanted`` lists every missing page with the pages that link to it, so a
-reviewer can decide which to write. ``related:`` in the front matter is not
-text, and an entry there that names no page still stops the build.
+needs it, whether or not that article has been written. A page is linked by its
+label (``ol.authoring.labels``), and a link to a page not written yet names the
+label that page will have: the path it is meant to have, joined by hyphens::
 
-A link names a page when its path, before any ``#``, ends in ``.md``, or has no
-file suffix and holds a ``/``: ``[the dative](/a1/grammar/cases/dativ.md)``,
-``[du or Sie](choose-between-du-and-sie.md)`` or
-``[the dative](/a1/grammar/cases/dativ)``.
+    [the dative](#a1-grammar-cases-dativ)
 
-The source never changes: the link is drawn as plain text until its page
-exists, and the next build after that draws a live link with no edit to the
-linking page. So a link carries its own text, and a link with none to a page
-not written yet is an error, as is a missing page that looks like a typo for
-one that exists (see ``near_page``).
+A link to a label in the shape of a page's path that no page has is a wanted
+page. It fails nothing. The build draws its text as plain text, and
+``ol wanted`` lists every wanted label with the pages that link to it, so a
+reviewer can decide which to write. The Related articles directive is not
+text, and a label there that names no page still stops the build.
+
+The source never changes: the link is drawn as plain text until a page with
+that label exists, and the next build after that draws a live link with no edit
+to the linking page. So a link carries its own text, and a link with none to a
+page not written yet is an error, as is a missing label that looks like a typo
+for one that exists (``ol.authoring.labels.near_label``).
+
+Path links, ``[the dative](/a1/grammar/cases/dativ.md)``, are what pages were
+linked by before labels. ``page_link`` still reads them, for ``ol migrate`` and
+for the check that turns them away.
 """
 
 from __future__ import annotations
@@ -170,10 +175,43 @@ def missing_links(
     ]
 
 
-def wanted_pages(workspace: Path, files: Iterable[Path]) -> dict[str, list[str]]:
-    """Every wanted page, with the pages that link to it.
+def words_of_label(label: str) -> str:
+    """The text a wanted label's link shows when it has none of its own.
 
-    A missing page that looks like a typo for one that exists is a broken
+    Args:
+        label: The label, such as ``a1-grammar-cases-dativ``.
+
+    Returns:
+        Its last part as a word, such as ``Dativ``.
+    """
+    return words_of(label.rsplit("-", 1)[-1])
+
+
+def label_links(body: str, offset: int = 0) -> list[tuple[int, str, str]]:
+    """The links by label in a page's text.
+
+    Code blocks and inline code are not text.
+
+    Args:
+        body: The page's Markdown, without its front matter.
+        offset: Lines above ``body`` in the file.
+
+    Returns:
+        Each link's line, its text and the label it names, in page order.
+    """
+    from ol.authoring.labels import LABEL_LINK
+
+    return [
+        (line_no, m[1], m[2])
+        for line_no, line in unfenced_lines(body, offset)
+        for m in LABEL_LINK.finditer(line)
+    ]
+
+
+def wanted_pages(workspace: Path, files: Iterable[Path]) -> dict[str, list[str]]:
+    """Every wanted page, by the label it will have, with the pages that link to it.
+
+    A missing label that looks like a typo for one that exists is a broken
     link, not a wanted page, and is left out.
 
     Args:
@@ -181,16 +219,13 @@ def wanted_pages(workspace: Path, files: Iterable[Path]) -> dict[str, list[str]]
         files: The pages to read.
 
     Returns:
-        Each missing page's name, in order, mapped to the names of the pages
-        that link to it, in order.
+        Each wanted label, in order, mapped to the names of the pages that link
+        to it, in order.
     """
+    from ol.authoring.labels import PAGE_LABEL, label_index, near_label
     from ol.authoring.validate import split_frontmatter
 
-    pages = workspace_pages(workspace)
-
-    def exists(page: str) -> bool:
-        return page in pages
-
+    labels = label_index(workspace)
     wanted: dict[str, set[str]] = {}
     for path in files:
         parts = page_path(path, workspace)
@@ -198,7 +233,11 @@ def wanted_pages(workspace: Path, files: Iterable[Path]) -> dict[str, list[str]]
             continue
         docname = "/".join(parts)
         _fm, body = split_frontmatter(path.read_text(encoding="utf-8"))
-        for _line, page in missing_links(body, docname, exists):
-            if near_page(page, pages) is None:
-                wanted.setdefault(page, set()).add(docname)
-    return {page: sorted(wanted[page]) for page in sorted(wanted)}
+        for _line, _text, label in label_links(body):
+            if (
+                label not in labels
+                and PAGE_LABEL.fullmatch(label)
+                and near_label(label, labels) is None
+            ):
+                wanted.setdefault(label, set()).add(docname)
+    return {label: sorted(wanted[label]) for label in sorted(wanted)}

@@ -15,7 +15,10 @@ This page shows how to write each component. How many a page may hold, and where
 | Marking role | ``{akk}`den` `` | The grammatical job of a word in an example sentence. The language repository lists its roles. |
 | Stacked phrase | ``{stack}`Guten Morgen \| Good morning` `` | A phrase with its translation beneath it, in a table cell or a list. |
 | Glossary term | ``{term}`accusative` `` | The first use of a listed technical term in an article's prose, when no article covers it. |
-| Page link | `[the accusative](/a1/grammar/cases/akkusativ.md)` | A link to another page, or to a page not written yet, always with its own text. |
+| Page link | `[the accusative](#a1-grammar-cases-akkusativ)` | A link to another page by its label, or to a page not written yet, always with its own text. |
+| Language taught | ``{de}`möchten` `` | Words in the language taught inside English prose, named by the language's code. |
+| Heading subtitle | `:::{subtitle} W-Fragen` | A heading's subtitle in the other language, straight under an H2 or H3. |
+| Related articles | `:::{related-articles}` | The labels of the pages a reader may want next, under `## Related articles`. |
 | Level badge | ``{level}`A1` `` | The level after a link to a page of another level, in that level's colour. |
 | Register badge | ``{bdg-light}`informal` `` | A register in a Notes cell. |
 | Example block | `:::{ol-examples}` with `:presenters:` | Example sentences with their translations, beside the explanation. |
@@ -52,6 +55,12 @@ A role marks the grammatical job of one word or one phrase in an example sentenc
 Ich gebe {dativ}`dem Kind` {akk}`den Ball`.
 ```
 
+A marking role may carry a note, in angle brackets after the word: ``{verb}`möchte <conjugated, second place>` ``. The reader taps or clicks the word to see the note in a popover, and a keyboard reaches it too. A sentence read from the page holds the word alone.
+
+### Language taught
+
+Words in the language taught inside English prose are written with the role named by the language's code, ``{de}`möchten` `` in German. The build marks them with that language, so a screen reader says them in the right voice, and draws them in italics.
+
 ### Stacked phrase
 
 `stack` shows a phrase with its translation beneath it. The separator is ` | `, written `\|` inside a table:
@@ -71,19 +80,19 @@ Ich gebe {dativ}`dem Kind` {akk}`den Ball`.
 Every link has its own text, the words the sentence or the list needs:
 
 ```markdown
-- [The accusative](/a1/grammar/cases/akkusativ.md)
+- [The accusative](#a1-grammar-cases-akkusativ)
 ```
 
-Inside a sentence the link is the words that name the page's subject: `the [accusative case](/a1/grammar/cases/akkusativ.md)`. A link with empty text, `[](…)`, is warned about, and is an error when its page does not exist. Link in the text, at the point where the reader needs it, and to an article before the glossary: a link to the article that covers a term, in the sentence that first uses it, is the term's link.
+A link names the page by its label, the name on the line above the page's title, never by its path, so it keeps working when the page moves. Inside a sentence the link is the words that name the page's subject: `the [accusative case](#a1-grammar-cases-akkusativ)`. A link with empty text, `[](…)`, is warned about, and is an error when its page does not exist. Link in the text, at the point where the reader needs it, and to an article before the glossary: a link to the article that covers a term, in the sentence that first uses it, is the term's link.
 
-A link may name a page that is not written yet, with the path it should have (`<level>/<category>/<file-name>.md`). It is a wanted page. Add no marker: the source never changes. Until the page exists, the build draws the link's text as plain text (`<span class="ol-wanted">`), and once the page is written the next build draws a live link, with no edit to this page. `ol wanted` lists every wanted page with the pages that link to it. A missing page close to one that exists, in the same directory with a name a letter or two away or with the same file name in another directory, is a broken link: "did you mean …?". Use a wanted link for depth only: the page teaches its goal without it, and a reviewer accepts or drops each one before merge. `related:` in the front matter takes pages that exist, and nothing else. A link off the site is written in full, with its text: `[Goethe-Institut: A1 Wortliste](https://...)`. External links appear only under a level page's Additional reading.
+A link may name a page that is not written yet, by the label it will have: its intended path with hyphens, `#<level>-<category>-<file-name>`. It is a wanted page. Add no marker: the source never changes. Until a page with that label exists, the build draws the link's text as plain text (`<span class="ol-wanted">`), and once the page is written the next build draws a live link, with no edit to this page. `ol wanted` lists every wanted page with the pages that link to it. A missing label a letter or two from one that exists is a broken link: "did you mean …?". Use a wanted link for depth only: the page teaches its goal without it, and a reviewer accepts or drops each one before merge. Related articles takes pages that exist, and nothing else. A link off the site is written in full, with its text: `[Goethe-Institut: A1 Wortliste](https://...)`. External links appear only under a level page's Additional reading.
 
 ### Badges
 
 A badge is a small label. A Coursebook page uses two kinds:
 
 ```markdown
-- [Relative clauses](/b1/grammar/relativsaetze.md) {level}`B1`
+- [Relative clauses](#b1-grammar-relativsaetze) {level}`B1`
 
 | {stack}`Hallo! \| Hi!` | {bdg-light}`informal` |
 ```
@@ -107,17 +116,45 @@ Wir nehmen {akk}`die` Straßenbahn.
 :::
 ```
 
-[Rule](page-standard.md#the-four-categories), and the README of this package for what is spoken.
+[Rule](page-standard.md#the-six-categories), and the README of this package for what is spoken.
 
 ### Audio block
 
-`audio-examples` writes or shows a track. In grammar, how-to and vocabulary a track closes the body section it practises: it is the section's last block, and two tracks may close one section. A page whose sections end in no track has `## Hear it in practice` for it instead. The block draws its own title, so no heading repeats the track's `:title:` or `:title-en:`. The block's options are in the README of this package and in `ol/authoring/templates/audio-examples-block.md`. It never sits inside a tab or a notice.
+`audio-examples` writes or shows a track. In grammar, how-to, vocabulary and topics a track closes the H2 or H3 section it practises: it is the section's last block, and two tracks may close one section. The top of the page, the Summary and Related articles take no track. A page whose sections end in no track has `## Hear it in practice` for it instead. The block draws its own title, and a heading may repeat it. The block's options are in the README of this package and in `ol/authoring/templates/audio-examples-block.md`. It never sits inside a tab or a notice.
 
 `ol-examples` and `audio-examples` are two directives on purpose. A box beside an explanation and a page's track are different things, and neither switches into the other on an option. Underneath they share one list, `ol/docs/example_list.py`: it reads a definition list as sentences and translations, gives each sentence in the form that identifies it, and draws the list. `audio-examples` adds the track's header, its translations button and the handling of a track that another page writes.
 
 ### Situations and How to boxes (retired)
 
-The two boxes are folded into Related articles. The build draws a how-to article's situations, and a situation's how-to articles, under `## Related articles` from the situations' `how-to:` front matter, so no page writes a box. A page with `related:` that still holds one fails, and a page without `related:` is warned about. See [Related articles](page-standard.md#related-articles).
+The two boxes are folded into Related articles. The build draws a how-to article's situations, and a situation's how-to articles, under `## Related articles` from the situations' `how-to:` front matter, so no page writes a box. A page with the `related-articles` directive that still holds one fails, and a page without it is warned about. See [Related articles](page-standard.md#related-articles).
+
+### Heading subtitles
+
+An H2 or H3 may carry a subtitle in the other language, drawn like the page title's and pulled up close to its heading. The `subtitle` directive stands straight under the heading, with the subtitle as its argument:
+
+```markdown
+## Question words
+
+:::{subtitle} W-Fragen
+:::
+```
+
+A heading that opens on a word in the language taught, in italics or with a role, such as `## *möchten*`, gets an English subtitle. Any other heading gets one in the language taught. The build sets the language for a screen reader. No contents list names a subtitle. Anywhere else the build warns, and a strict build fails.
+
+### Related articles
+
+`## Related articles` is the last section of a page and holds only the `related-articles` directive, one label on each line:
+
+```markdown
+## Related articles
+
+:::{related-articles}
+a1-grammar-verbs-sein-und-haben
+a1-how-to-choose-between-du-and-sie
+:::
+```
+
+The build draws the list grouped by kind of page, each link with the page's title. [Rule](page-standard.md#related-articles)
 
 ### Skills
 
@@ -146,14 +183,14 @@ Three notices have fixed titles and fixed kinds. Prerequisites opens an article,
 :::{admonition} Prerequisites
 :class: note
 Before reading this article, make sure you are comfortable with:
-- [The definite article](/a1/grammar/articles/bestimmter-artikel.md)
+- [The definite article](#a1-grammar-articles-bestimmter-artikel)
 :::
 
 :::{admonition} Common mistakes
 :class: caution
 
 - *\*Ich sehe der Mann.* → Ich sehe **den** Mann. (direct object, masculine)
-- *\*Wo kommst du?* → **Woher** kommst du? (learn more in [W-questions](/a1/grammar/questions/w-questions.md))
+- *\*Wo kommst du?* → **Woher** kommst du? (learn more in [W-questions](#a1-grammar-questions-w-questions))
 :::
 
 :::{admonition} Key points
@@ -257,10 +294,11 @@ The [page standard](page-standard.md) gives every page's sections in order, and 
 | Category index with subcategories | Lead, hidden toctree, a card per subcategory. |
 | Flat category index, subcategory index | Lead, visible toctree. |
 | Grammar article | Opening paragraphs, Prerequisites, form and use sections with forms tables, example blocks and a notice or culture note where one helps, each ending in its track where it has one, Common mistakes, Hear it in practice when no section ends in a track, Summary with Key points, Related articles. |
-| How-to article | `target-title:`, the lead and an optional second paragraph, Prerequisites, When to use it until a situation names the article, Key phrases as phrase tables or example blocks (or one tab set of them), other sections each ending in its track, culture notes where they fit, Hear it in practice when no section ends in a track, Summary, Related articles. |
+| How-to article | `target-title:`, the lead and an optional opening paragraph, Prerequisites, When to use it until a situation names the article, Key phrases as phrase tables or example blocks (or one tab set of them), other sections each ending in its track, culture notes where they fit, Hear it in practice when no section ends in a track, Summary, Related articles. |
 | Situation article | Lead, Hear it in practice with one or two dialogue, correspondence or passage blocks, What to listen for as a list, Related articles. |
 | Writing article | Opening paragraphs, Prerequisites, one or two Example sections each with a block quote and its own Hear it in practice, Building blocks as a phrase table, Summary, Related articles. |
 | Vocabulary article | Opening paragraphs, The words as one phrase table, Hear it in practice, Summary, Related articles. |
+| Topics article | Opening paragraphs, The words as one phrase table, Hear it in practice, Summary, Related articles. |
 
 ## Never used
 

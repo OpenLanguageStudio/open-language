@@ -17,16 +17,16 @@
 #     unless it is close to a page that exists (a broken link) or has no text
 #   - every link has its own text: `[](...)` to a page that exists is warned
 #   - `target-title:`, when given, is one line of text
-#   - no heading repeats a track's :title: or :title-en:
 #   - a phrase table has something in its Notes column
 #   - NO TODO or FIXME notes (they leak into built HTML)
 #   - NO CEFR level and NO category prefix in article titles
 #   - NO hand-numbered headings, NO external-reading or "See also" section
 #     in an article, NO Related articles link to another article of the same
 #     subcategory, or, in a flat category directory, to a toctree neighbour
-#   - front matter `related:` lists page paths without .md that exist, held to the
-#     same two rules; the build draws them as Related articles, and a page never
-#     has both `related:` and a hand-written Related articles section
+#   - `## Related articles` holds only the `related-articles` directive, whose
+#     labels name pages that exist, held to the same two rules; front matter
+#     `related:` is retired
+#   - every page has a label above its H1, and every page link is by label
 #   - front matter `skills:` names `article_skills` ids of the level page's skills
 #   - front matter `tags:` and every `:tags:` come from the repository's
 #     track-tags.yml when it has one (ol/authoring/tags.py)
@@ -49,10 +49,20 @@
 #   min_audio_examples: minimum count of :::{audio-examples} blocks
 #   tracks_in_sections: a body section may end in its track, and Hear it in
 #     practice is needed only when no body section does
-#   optional_explanation: the second opening paragraph may be left out
+#   optional_opening_paragraph: the opening paragraph, second under the title,
+#     may be left out
+#   no_opening_paragraph: the opening is the lead alone, with no opening
+#     paragraph after it
+#   lead_words / lead_max_sentences: the lead's limits, in place of the common ones
+#   word_table_columns: [low, high] columns of the table under "The words"; the
+#     first holds the word with its stacked translation, no other uses the stack
+#     role, and The words holds that table and its track, nothing else
 #   require_target_title: no `target-title:` in the front matter is a warning
 #   ordered: toctree order in the category index is the learning sequence
 #   min_pack_words / max_pack_words: rows in the table under "The words"
+#   pack_words: the rows a pack holds; any other count is a warning
+#   closed_sets: series (file names without the running number) learned as a
+#     whole set, which hold every member, so only max_pack_words applies
 #   numbered_filename: the file name ends in a running number (at-the-beach-1)
 
 common:
@@ -61,12 +71,12 @@ common:
   description_max_chars: 160
   # An article names this many skills of its level page, by id, in its front matter.
   article_skills: [1, 2]
-  # The opening: the lead paragraph, then the explanation paragraph.
+  # The opening: the lead, then the opening paragraph. Word and sentence
+  # counts warn: they are for the reviewer, never a hard limit.
   lead_min_words: 20
   lead_max_words: 50
   lead_max_sentences: 2
-  explanation_min_words: 40
-  explanation_max_words: 120
+  opening_paragraph_max_words: 120
   opening_max_words: 180
   # Headings.
   h1_max_words: 5
@@ -170,9 +180,9 @@ common:
 # directives and roles a page may use are listed in ol/authoring/components.py,
 # with the pages each is limited to.
 components:
-  # Free notices: note, tip, important and warning.
+  # Free notices: note, tip, important and warning. The counts warn: the
+  # reviewer judges how many a page needs.
   max_notices: 3
-  max_notices_per_section: 1
   max_important: 1
   notice_max_words: 60
   # A tab set: one per article, 2 or 3 tabs, each label this short.
@@ -233,7 +243,7 @@ types:
     tracks_in_sections: true
     require_examples_div: true
     require_summary_admonitions: true
-    require_common_mistakes: true
+    require_common_mistakes: false
     min_audio_examples: 1
     ordered: false
 
@@ -241,7 +251,7 @@ types:
     # The H1 finishes "How to ...": a verb in its base form opens it.
     # "When to use it" gives way to the :::{situations} box once a situation
     # names the article (ADR 2), so it is checked against the situations.
-    # The explanation paragraph is optional, and a culture note is the
+    # The opening paragraph is optional, and a culture note is the
     # culture-note directive, not a section.
     sections:
       - heading: When to use it
@@ -254,7 +264,7 @@ types:
       - heading: Summary
       - heading: Related articles
         count: [0, 1]
-    optional_explanation: true
+    optional_opening_paragraph: true
     tracks_in_sections: true
     # Every how-to article names its goal in the language taught.
     require_target_title: true
@@ -267,7 +277,7 @@ types:
 
   situations:
     # One everyday scene, heard (ADR 2). The lead sets the scene and no
-    # explanation follows; the :::{how-to-links} box stands after it.
+    # opening paragraph follows; the :::{how-to-links} box stands after it.
     sections:
       - heading: Hear it in practice
       - heading: What to listen for
@@ -309,28 +319,62 @@ types:
     # One scenario per article, numbered per register family (email-formal-1).
     numbered_filename: true
 
-  # Vocabulary packs.
+  # Vocabulary packs: one series each, words that share one rule (ADR 4).
   vocabulary:
+    # A pack is a way to read ten words and hear them: the title, a lead of
+    # one sentence, The words with the table and its track, and nothing else.
     sections:
       - heading: The words
-      - other: true
-        count: [0, 2]
-      - heading: Hear it in practice
-        count: [0, 1]
-      - heading: Summary
       - heading: Related articles
         count: [0, 1]
+    lead_words: [8, 30]
+    lead_max_sentences: 1
+    no_opening_paragraph: true
+    # The word with its stacked translation, then up to three of its forms.
+    word_table_columns: [1, 4]
     require_examples_div: false
     require_summary_admonitions: false
     require_common_mistakes: false
     min_audio_examples: 1
-    tracks_in_sections: true
     ordered: false
     english_filename: true
-    # 10 to 15 new words on one theme; a word-class pack runs to 20.
+    # A pack holds exactly pack_words words; outside the range is an error.
     min_pack_words: 10
     max_pack_words: 20
-    # Packs on a theme continue from one another (at-the-beach-1, -2).
+    pack_words: 10
+    # Closed sets hold the whole set, however many (5, 7, 9), and their
+    # titles give no ranks.
+    closed_sets:
+      - accusative-prepositions
+      - dative-prepositions
+      - two-way-prepositions
+    # A series runs on across levels in frequency order (regular-verbs-1, -2).
+    numbered_filename: true
+
+  # Topics packs: one word field each, mostly nouns (ADR 4).
+  topics:
+    # A pack is a way to read ten words and hear them: the title, a lead of
+    # one sentence, The words with the table and its track, and nothing else.
+    sections:
+      - heading: The words
+      - heading: Related articles
+        count: [0, 1]
+    lead_words: [8, 30]
+    lead_max_sentences: 1
+    no_opening_paragraph: true
+    # The word with its stacked translation, then up to three of its forms.
+    word_table_columns: [1, 4]
+    require_examples_div: false
+    require_summary_admonitions: false
+    require_common_mistakes: false
+    min_audio_examples: 1
+    ordered: false
+    english_filename: true
+    # A pack holds exactly pack_words words; outside the range is an error.
+    min_pack_words: 10
+    max_pack_words: 20
+    pack_words: 10
+    # Packs are numbered per topic (family-1, family-2) and stand alone.
     numbered_filename: true
 
 # The content review a pull request into a language repository needs

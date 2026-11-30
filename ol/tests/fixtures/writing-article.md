@@ -4,6 +4,7 @@ myst:
     description: "Writing a formal German email to ask a boss for time off."
     keywords: "german, a1, writing, email, formal email in german"
 ---
+(a1-writing-emailing-your-boss)=
 # Emailing your boss
 
 A formal email in German runs on a fixed frame: a greeting, one clear request, a reason, and a set closing.

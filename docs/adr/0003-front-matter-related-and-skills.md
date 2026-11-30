@@ -1,6 +1,6 @@
 # 3. Related links and skills live in front matter
 
-- **Status:** Accepted.
+- **Status:** Accepted. Its related links are superseded by ADR 5: Related articles is a section of the page, listed by label.
 
 ## Context
 

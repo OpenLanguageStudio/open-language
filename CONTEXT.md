@@ -40,9 +40,9 @@ are no levels above B2.
 
 **Category**:
 The kind of article, which decides its template: `how-to`, `situations`,
-`grammar`, `writing`, `vocabulary`. A level lists them in that order, and no
-other. The sidebar shows each by its name: How to, Situations, Grammar,
-Writing, Vocabulary.
+`grammar`, `writing`, `vocabulary`, `topics`. A level lists them in that order,
+and no other. The sidebar shows each by its name: How to, Situations, Grammar,
+Writing, Vocabulary, Topics.
 
 **Situation**:
 An article of the `situations` category: one everyday scene, heard, such as a
@@ -50,6 +50,27 @@ conversation at a party. It shows a goal reached and teaches nothing itself; it
 names the how-to articles it puts to use in its front matter (`how-to:`). See
 ADR 2.
 _Avoid_: scenario, role play (for the article).
+
+**Pack**:
+An article of the `vocabulary` or `topics` category: a table of exactly 10
+words and a track that uses every one. Its file name ends in its pack number,
+such as `regular-verbs-2` or `family-1`. See ADR 4.
+_Avoid_: word list, lesson (for the article).
+
+**Series**:
+The words of one rule of the language, such as regular verbs or the dative
+prepositions, taught as `vocabulary` packs in frequency order across levels.
+A pack's title gives its ranks: "Regular verbs: 11 to 20".
+
+**Closed set**:
+A series learned whole, such as a set of prepositions. Its pack holds every
+member, however many, and its title gives no ranks. The closed sets are listed
+under `closed_sets` in `specs.yml`.
+
+**Topic**:
+A word field, mainly nouns that come up together, taught as `topics` packs
+numbered per topic: "Family 1". A topic names a field, never a scene.
+_Avoid_: theme pack, situation (for the field).
 
 **Menu**:
 The site's navigation, built from the toctree of the top-level `index.md` and of
@@ -66,6 +87,33 @@ _Avoid_: navigation, sidebar (when the toctrees are meant).
 The Markdown file in `ol/authoring/templates/` that an article of a category is
 started from. A template and the rules for its category in `specs.yml` change
 together.
+
+**Label**:
+A page's stable name, written as a MyST target on the line above its title,
+`(a1-grammar-articles-artikel)=`. It is the page's path when first written,
+with hyphens, and never changes when the page moves. Links and Related articles
+name a page by its label.
+_Avoid_: anchor, slug (when the page's label is meant).
+
+**Title**:
+A page's H1, in English.
+
+**Subtitle**:
+A heading's line in the other language, drawn under it: the page title's from
+`target-title:`, an H2's or H3's from the `subtitle` directive.
+
+**Lead**:
+The first paragraph under the title: what the page covers, in one or two
+sentences.
+
+**Opening paragraph**:
+The paragraph after the lead that states the page's one idea. A how-to article
+may leave it out, and a pack has none.
+_Avoid_: explanation paragraph, second paragraph.
+
+**Related articles**:
+The last section of a page: the pages a reader may want next, listed by label in
+the `related-articles` directive and drawn grouped by kind.
 
 ## What a learner hears
 
