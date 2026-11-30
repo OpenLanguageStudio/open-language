@@ -2,9 +2,10 @@
 
 A vocabulary pack belongs to a series, words that share one rule of the
 language, and a topics pack to a word field. Both are numbered in the file
-name (``regular-verbs-2``, ``family-1``) and hold ``pack_words`` words, except
-a pack of a series listed under ``closed_sets`` in ``specs.yml``, which holds
-the whole set, however many that is.
+name (``regular-verbs-2``, ``family-1``). A series pack holds ``pack_words``
+words and a topics pack about that many, nouns and verbs together, and a pack
+of a series listed under ``closed_sets`` in ``specs.yml`` holds the whole set,
+however many that is. Counts are for the reviewer: they warn, never fail.
 
 A series pack's title gives its ranks, from the pack number: pack 1 is
 "Top 10", pack 2 "11 to 20". A topics pack's title may end in its number,
@@ -56,33 +57,33 @@ def ranks(number: int, size: int) -> str:
 
 
 def check_size(rep, words: int | None, spec: dict, path: Path):
-    """The word table holds ``min_pack_words`` to ``max_pack_words`` words.
+    """A pack holds about ``pack_words`` words, as a warning for the reviewer.
 
-    A pack of other than ``pack_words`` words is a warning for the reviewer.
-    A closed set holds the whole set: it is held only to the maximum.
+    A category with ``pack_words_range`` warns outside that range, any other
+    warns at any count but ``pack_words``. A closed set holds the whole set,
+    so its count is not checked.
 
     Args:
         rep: The page's report.
-        words: The rows of the word table, or None when the page has none.
+        words: The words of the word tables, or None when the page has none.
         spec: The category's entry in ``specs.yml``.
         path: The pack's file.
     """
-    if words is None:
+    if words is None or is_closed_set(path, spec):
         return
-    lo, hi = spec["min_pack_words"], spec["max_pack_words"]
-    if is_closed_set(path, spec):
-        if words > hi:
-            rep.error(
-                f"word list has {words} words (a closed set carries at most {hi})"
+    size = spec["pack_words"]
+    span = spec.get("pack_words_range")
+    if span:
+        lo, hi = span
+        if not lo <= words <= hi:
+            rep.warn(
+                f"word list has {words} words: a pack holds about {size} "
+                f"({lo} to {hi}), nouns and verbs together"
             )
         return
-    if not lo <= words <= hi:
-        rep.error(f"word list has {words} words (a pack carries {lo} to {hi})")
-        return
-    size = spec.get("pack_words")
-    if size and words != size:
+    if words != size:
         rep.warn(
-            f"word list has {words} words: a pack holds exactly {size}, and words "
+            f"word list has {words} words: a pack holds {size}, and words "
             "from beyond the level's word list may fill it"
         )
 

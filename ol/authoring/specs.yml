@@ -54,15 +54,22 @@
 #   no_opening_paragraph: the opening is the lead alone, with no opening
 #     paragraph after it
 #   lead_words / lead_max_sentences: the lead's limits, in place of the common ones
-#   word_table_columns: [low, high] columns of the table under "The words"; the
-#     first holds the word with its stacked translation, no other uses the stack
-#     role, and The words holds that table and its track, nothing else
+#   word_table_columns: [low, high] columns of a word table under "The words";
+#     the first holds the word with its stacked translation, and every other
+#     column stacks a translation in all its filled cells or in none
+#   word_table_headings: the H3s The words may split into, one table under each
 #   require_target_title: no `target-title:` in the front matter is a warning
 #   ordered: toctree order in the category index is the learning sequence
-#   min_pack_words / max_pack_words: rows in the table under "The words"
-#   pack_words: the rows a pack holds; any other count is a warning
+#   pack_words: the words a pack holds, counted over the tables under "The
+#     words"; any other count is a warning, never an error
+#   pack_words_range: [low, high] in place of an exact count: outside it is a
+#     warning
+#   pair_columns: column headers that hold a second word on each row (an
+#     adjective's opposite), so that row counts two words
 #   closed_sets: series (file names without the running number) learned as a
-#     whole set, which hold every member, so only max_pack_words applies
+#     whole set, which hold every member, so no count applies
+#   min_track_examples: below this many examples a pack's track is warned
+#     about; a pack's track has no maximum
 #   numbered_filename: the file name ends in a running number (at-the-beach-1)
 
 common:
@@ -321,27 +328,33 @@ types:
 
   # Vocabulary packs: one series each, words that share one rule (ADR 4).
   vocabulary:
-    # A pack is a way to read ten words and hear them: the title, a lead of
-    # one sentence, The words with the table and its track, and nothing else.
+    # A pack is a way to read its words and hear them: the title, a lead of
+    # one sentence, The words with the table, Hear it in practice with the
+    # track, and Related articles.
     sections:
       - heading: The words
+      - heading: Hear it in practice
       - heading: Related articles
         count: [0, 1]
     lead_words: [8, 30]
     lead_max_sentences: 1
     no_opening_paragraph: true
-    # The word with its stacked translation, then up to three of its forms.
+    # The word with its stacked translation, then up to three columns of its
+    # forms, an example sentence or its opposite.
     word_table_columns: [1, 4]
     require_examples_div: false
     require_summary_admonitions: false
     require_common_mistakes: false
     min_audio_examples: 1
+    # A pack's track runs long on purpose: about six lines a verb, 40 to 60
+    # lines in all. Below this it is warned about; it has no maximum.
+    min_track_examples: 20
     ordered: false
     english_filename: true
-    # A pack holds exactly pack_words words; outside the range is an error.
-    min_pack_words: 10
-    max_pack_words: 20
+    # A series pack holds 10 words; any other count is a warning.
     pack_words: 10
+    # An adjective with its opposite is two words.
+    pair_columns: [Opposite]
     # Closed sets hold the whole set, however many (5, 7, 9), and their
     # titles give no ranks.
     closed_sets:
@@ -351,29 +364,34 @@ types:
     # A series runs on across levels in frequency order (regular-verbs-1, -2).
     numbered_filename: true
 
-  # Topics packs: one word field each, mostly nouns (ADR 4).
+  # Topics packs: one word field each, nouns and verbs learned together (ADR 4).
   topics:
-    # A pack is a way to read ten words and hear them: the title, a lead of
-    # one sentence, The words with the table and its track, and nothing else.
+    # The minimal page of a vocabulary pack. The words may split into Nouns
+    # and Verbs, one table under each.
     sections:
       - heading: The words
+      - heading: Hear it in practice
       - heading: Related articles
         count: [0, 1]
+    word_table_headings: [Nouns, Verbs]
     lead_words: [8, 30]
     lead_max_sentences: 1
     no_opening_paragraph: true
-    # The word with its stacked translation, then up to three of its forms.
+    # The word with its stacked translation, then up to three columns of its
+    # forms: a noun's plural, stacked on its own translation, or a verb's past.
     word_table_columns: [1, 4]
     require_examples_div: false
     require_summary_admonitions: false
     require_common_mistakes: false
     min_audio_examples: 1
+    # Topics tracks run 50 lines or more.
+    min_track_examples: 20
     ordered: false
     english_filename: true
-    # A pack holds exactly pack_words words; outside the range is an error.
-    min_pack_words: 10
-    max_pack_words: 20
-    pack_words: 10
+    # About 20 words, nouns and verbs together; outside 15 to 25 is a warning.
+    pack_words: 20
+    pack_words_range: [15, 25]
+    pair_columns: [Opposite]
     # Packs are numbered per topic (family-1, family-2) and stand alone.
     numbered_filename: true
 

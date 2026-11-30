@@ -1,10 +1,12 @@
-<!-- TEMPLATE: topics article (one pack of a word field: mostly nouns that
-     share a theme and come up together, such as plate, fork and knife)
+<!-- TEMPLATE: topics article (one pack of a word field: about 20 nouns and
+     verbs that come up together, such as die Familie, heiraten, besuchen,
+     taught by association. The verb packs teach the verbs' forms.)
      Decision: docs/adr/0004-topics-category-and-vocabulary-series.md
-     The title names the field, never a scene: "Family 1", "Food and drink 1".
+     The title names the field, never a scene: "Family", "Food and drink 1".
      A scene title such as "At the beach" belongs to a situation article.
-     A pack holds exactly 10 words. When the level's words run out, fill it
-     with the most frequent words of the field beyond the level's word list.
+     A pack holds about 20 words, nouns and verbs together: outside 15 to 25
+     is a warning. When the level's words run out, fill it with the most
+     frequent words of the field beyond the level's word list.
      Packs stand alone and are read in any order.
      FILE NAME: English kebab-case with the pack number: family-1, family-2.
      The shape and every limit are in docs/reference/page-standard.md.
@@ -37,14 +39,27 @@ using the main phrasing from keywords. No opening paragraph follows it.}}
 
 ## The words
 
-| {{WORD_HEADER: e.g. "Wort"}} | {{FORM_HEADER: e.g. "Plural"}} |
+### Nouns
+
+| Singular | Plural |
 |---|---|
-| {stack}`{{word}} \| {{translation}}` | {{form: for a noun its plural}} |
-<!-- One table of exactly 10 words, the words that come up together next to
-     each other. The first column holds the word, a noun with its article, and
-     its translation beneath it, written with the stack role, and only the first
-     column carries a translation. Up to three more columns hold the word's
-     forms, each under a header. No Notes column. -->
+| {stack}`{{noun with its article}} \| {{translation}}` | {stack}`{{plural with its article}} \| {{translation}}` |
+
+### Verbs
+
+| Infinitiv | Perfekt | Präteritum |
+|---|---|---|
+| {stack}`{{verb}} \| {{translation}}` | {{Perfekt}} | {{Präteritum}} |
+<!-- The words holds Nouns and Verbs, one table under each, and nothing
+     else. A field with only nouns may leave out Verbs. Nouns: both cells in
+     the language taught with the translation stacked under it (die Familie
+     "the family", die Familien "the families"). A form that does not exist
+     leaves its cell empty (die Eltern has no everyday singular). Verbs: the
+     word stacked on its translation, then its forms with no translation;
+     no Präsens column, since the verb packs teach the present. Headers are
+     plain. No Notes column. -->
+
+## Hear it in practice
 
 :::{audio-examples}
 :track: {{level_lc}}/topics/{{track-name}}
@@ -54,10 +69,12 @@ using the main phrasing from keywords. No opening paragraph follows it.}}
 {{Native sentence 1}}
 : {{English translation 1}}
 :::
-<!-- The track stands directly under the table, inside The words, and The words
-     holds nothing else. Every word of the pack appears in a sentence. The page
-     has no other section: no Summary, no Key points. The block writes the track
-     this page names (see templates/audio-examples-block.md). -->
+<!-- The track and nothing else. It runs 50 lines or more, about three
+     minutes (the published cut is shorter), and its sentences combine the
+     field's words: Jeden Sommer besuche ich meine Eltern. Every word of the
+     pack appears. Under 20 lines is a warning. The page has no other
+     section: no Summary, no Key points. The block writes the track this page
+     names (see templates/audio-examples-block.md). -->
 
 ## Related articles
 

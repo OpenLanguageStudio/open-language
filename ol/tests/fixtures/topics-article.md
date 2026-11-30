@@ -1,28 +1,47 @@
 ---
 myst:
   html_meta:
-    description: "German family words: parents, children and grandparents, each with its article and plural."
-    keywords: "german, a1, topics, family words in german"
+    description: "German family words: the people in a family and the verbs that go with them."
+    keywords: "german, a1, topics, family"
 ---
 (a1-topics-family-1)=
 # Family 1
 
-Ten family words in German, from the parents and the children to the grandparents.
+Twenty words for the people in a family and what they do together.
 
 ## The words
 
-| Word | Plural |
+### Nouns
+
+| Singular | Plural |
 |---|---|
-| {stack}`die Familie \| family` | die Familien |
-| {stack}`die Mutter \| mother` | die Mütter |
-| {stack}`der Vater \| father` | die Väter |
-| {stack}`die Eltern \| parents` | die Eltern |
-| {stack}`das Kind \| child` | die Kinder |
-| {stack}`der Sohn \| son` | die Söhne |
-| {stack}`die Tochter \| daughter` | die Töchter |
-| {stack}`der Bruder \| brother` | die Brüder |
-| {stack}`die Schwester \| sister` | die Schwestern |
-| {stack}`die Großmutter \| grandmother` | die Großmütter |
+| {stack}`die Familie \| the family` | {stack}`die Familien \| the families` |
+|  | {stack}`die Eltern \| the parents` |
+| {stack}`der Vater \| the father` | {stack}`die Väter \| the fathers` |
+| {stack}`die Mutter \| the mother` | {stack}`die Mütter \| the mothers` |
+| {stack}`das Kind \| the child` | {stack}`die Kinder \| the children` |
+| {stack}`der Sohn \| the son` | {stack}`die Söhne \| the sons` |
+| {stack}`die Tochter \| the daughter` | {stack}`die Töchter \| the daughters` |
+| {stack}`der Bruder \| the brother` | {stack}`die Brüder \| the brothers` |
+| {stack}`die Schwester \| the sister` | {stack}`die Schwestern \| the sisters` |
+|  | {stack}`die Geschwister \| the siblings` |
+| {stack}`der Onkel \| the uncle` | {stack}`die Onkel \| the uncles` |
+| {stack}`die Tante \| the aunt` | {stack}`die Tanten \| the aunts` |
+| {stack}`der Großvater \| the grandfather` | {stack}`die Großväter \| the grandfathers` |
+| {stack}`die Großmutter \| the grandmother` | {stack}`die Großmütter \| the grandmothers` |
+
+### Verbs
+
+| Infinitiv | Perfekt | Präteritum |
+|---|---|---|
+| {stack}`wohnen \| to live (somewhere)` | hat gewohnt | wohnte |
+| {stack}`leben \| to live` | hat gelebt | lebte |
+| {stack}`lieben \| to love` | hat geliebt | liebte |
+| {stack}`heiraten \| to marry` | hat geheiratet | heiratete |
+| {stack}`besuchen \| to visit` | hat besucht | besuchte |
+| {stack}`helfen \| to help` | hat geholfen | half |
+
+## Hear it in practice
 
 :::{audio-examples}
 :track: a1/topics/family-1
@@ -30,39 +49,63 @@ Ten family words in German, from the parents and the children to the grandparent
 :title: Familie 1
 :title-en: Family 1
 
-Meine Familie ist klein.
-: My family is small.
+Meine Familie wohnt in Berlin.
+: My family lives in Berlin.
 
-Meine Mutter heißt Maria.
-: My mother is called Maria.
+Meine Eltern leben in Polen.
+: My parents live in Poland.
 
-Mein Vater arbeitet viel.
-: My father works a lot.
+Mein Vater heißt Jan.
+: My father's name is Jan.
 
-Meine Eltern wohnen in Freiburg.
-: My parents live in Freiburg.
+Meine Mutter liebt ihren Garten.
+: My mother loves her garden.
 
-Das Kind spielt im Garten.
-: The child is playing in the garden.
+Wir haben zwei Kinder.
+: We have two children.
 
-Der Sohn ist zehn Jahre alt.
-: The son is ten years old.
+Mein Sohn spielt Fußball.
+: My son plays football.
 
-Die Tochter lernt Englisch.
-: The daughter is learning English.
+Meine Tochter lernt Englisch.
+: My daughter is learning English.
 
-Mein Bruder heißt Lukas.
-: My brother is called Lukas.
+Mein Bruder wohnt in Hamburg.
+: My brother lives in Hamburg.
 
-Ich habe keine Schwester.
-: I have no sister.
+Meine Schwester hat letztes Jahr geheiratet.
+: My sister got married last year.
 
-Meine Großmutter kocht gern.
-: My grandmother likes cooking.
+Hast du Geschwister?
+: Do you have siblings?
 
-Die Kinder sind laut.
-: The children are loud.
+Mein Onkel hilft mir mit dem Auto.
+: My uncle helps me with the car.
 
-Wir haben zwei Töchter.
-: We have two daughters.
+Meine Tante besucht uns am Sonntag.
+: My aunt visits us on Sunday.
+
+Mein Großvater hat in einem Dorf gelebt.
+: My grandfather lived in a village.
+
+Die Kinder lieben ihre Großmutter.
+: The children love their grandmother.
+
+Jeden Sommer besuche ich meine Eltern.
+: Every summer I visit my parents.
+
+Die Väter warten vor der Schule.
+: The fathers wait outside the school.
+
+Viele Mütter arbeiten heute.
+: Many mothers work today.
+
+Meine Brüder helfen mir.
+: My brothers help me.
+
+Meine Tanten wohnen in Wien.
+: My aunts live in Vienna.
+
+Ich liebe meine Familie.
+: I love my family.
 :::

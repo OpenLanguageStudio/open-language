@@ -22,7 +22,7 @@ PATHS = {
     "grammar": "a1/grammar/articles/bestimmter-artikel.md",
     "how-to": "a1/how-to/greetings.md",
     "writing": "a1/writing/email-formal-1.md",
-    "vocabulary": "a1/vocabulary/at-the-beach-1.md",
+    "vocabulary": "a1/vocabulary/regular-verbs-1.md",
     "situations": "a1/situations/at-a-party.md",
     "topics": "a1/topics/family-1.md",
 }
@@ -483,90 +483,125 @@ WRITING = {
         "not a section of a writing article",
     ),
 }
+HEADER = "| Infinitiv | Perfekt | Präteritum |\n|---|---|---|"
 VOCABULARY = {
     "no word section": (
         lambda s: s.replace("## The words", "## Words", 1),
         "the section '## The words'",
     ),
+    "no Hear it in practice": (
+        lambda s: s.replace("## Hear it in practice\n", "", 1),
+        "the section '## Hear it in practice'",
+    ),
     "English column": (
-        lambda s: s.replace("| Word | Plural |", "| German | English |", 1),
+        lambda s: s.replace("| Infinitiv | Perfekt |", "| Infinitiv | English |", 1),
         "'English' is a column for the translation",
     ),
     "five columns": (
         lambda s: s.replace(
-            "| Word | Plural |\n|---|---|",
-            "| Word | Plural | A | B | C |\n|---|---|---|---|---|",
+            HEADER,
+            "| Infinitiv | Perfekt | Präteritum | A | B |\n|---|---|---|---|---|",
             1,
         ),
         "5 columns (maximum 4)",
     ),
     "second table": (
         lambda s: s.replace(
-            "\n:::{audio-examples}",
-            "\n| Word | Plural |\n|---|---|\n\n:::{audio-examples}",
+            "\n## Hear it in practice",
+            "\n| Word | Plural |\n|---|---|\n\n## Hear it in practice",
             1,
         ),
-        "holds one table",
+        "holds one word table and nothing else",
     ),
     "word without the stack role": (
-        lambda s: s.replace("{stack}`der Strand \\| beach`", "der Strand, beach", 1),
+        lambda s: s.replace("{stack}`machen \\| to do, to make`", "machen", 1),
         "is not written with the stack role",
     ),
-    "stack role in a later column": (
+    "a column stacked in some cells only": (
         lambda s: s.replace(
-            "| die Strände |", "| {stack}`die Strände \\| beaches` |", 1
+            "| hat gemacht |", "| {stack}`hat gemacht \\| has done` |", 1
         ),
-        "only the first column carries the translation",
+        "column 'Perfekt' stacks a translation in some cells and not in others",
+    ),
+    "a row with no word": (
+        lambda s: s.replace("| {stack}`machen \\| to do, to make` |", "|  |", 1),
+        "a row has no word",
     ),
     "empty later header cell": (
-        lambda s: s.replace("| Word | Plural |", "| Word |  |", 1),
+        lambda s: s.replace("| Infinitiv | Perfekt |", "| Infinitiv |  |", 1),
         "a column has an empty header cell",
-    ),
-    "too few words": (
-        lambda s: s.replace("| {stack}`der Ball \\| ball` | die Bälle |\n", "", 1),
-        "9 words",
     ),
     "opening paragraph": (
         lambda s: s.replace(
             "\n## The words",
-            "\nEvery noun here is learned with its article.\n\n## The words",
+            "\nEvery verb here keeps its vowel.\n\n## The words",
             1,
         ),
         "no opening paragraph follows it",
     ),
     "summary": (
-        lambda s: s + "\n## Summary\n\nThe beach words are nouns.\n",
+        lambda s: s + "\n## Summary\n\nThe verbs are regular.\n",
         "not a section of a vocabulary article",
     ),
     "other section": (
         lambda s: s.replace(
-            "\n:::{audio-examples}",
-            "\n## Words that look alike\n\nText.\n\n:::{audio-examples}",
+            "\n## Hear it in practice",
+            "\n## Words that look alike\n\nText.\n\n## Hear it in practice",
             1,
         ),
         "not a section of a vocabulary article",
     ),
-    "track in Hear it in practice": (
-        lambda s: s.replace(
-            "\n:::{audio-examples}",
-            "\n## Hear it in practice\n\n:::{audio-examples}",
-            1,
-        ),
-        "directly under it, its track",
+    "track in The words": (
+        lambda s: s.replace("## Hear it in practice\n", "", 1),
+        "holds one word table and nothing else",
     ),
-    "text between the table and the track": (
+    "text in Hear it in practice": (
         lambda s: s.replace(
-            "\n:::{audio-examples}", "\nText.\n\n:::{audio-examples}", 1
+            "## Hear it in practice\n", "## Hear it in practice\n\nListen.\n", 1
         ),
-        "directly under it, its track",
+        "'Hear it in practice' holds the pack's track and nothing else",
     ),
-    "H3 anywhere": (
-        lambda s: s.replace("## The words\n", "## The words\n\n### Nouns\n", 1),
+    "text between the heading and the table": (
+        lambda s: s.replace("## The words\n", "## The words\n\nText.\n", 1),
+        "holds one word table and nothing else",
+    ),
+    "H3 in a vocabulary pack": (
+        lambda s: s.replace("## The words\n", "## The words\n\n### Verbs\n", 1),
         "has no H3 there",
     ),
     "empty first header cell": (
-        lambda s: s.replace("| Word | Plural |", "|  | Plural |", 1),
+        lambda s: s.replace("| Infinitiv | Perfekt |", "|  | Perfekt |", 1),
         "first header cell is empty",
+    ),
+}
+TOPICS = {
+    "an H3 not in the template": (
+        lambda s: s.replace("### Verbs\n", "### Doing things\n", 1),
+        "H3 'Doing things' under 'The words': its H3s are Nouns, Verbs",
+    ),
+    "the same H3 twice": (
+        lambda s: s.replace("### Verbs\n", "### Nouns\n", 1),
+        "'The words' repeats an H3",
+    ),
+    "a table above the H3s": (
+        lambda s: s.replace(
+            "## The words\n",
+            "## The words\n\n| Word | Plural |\n|---|---|\n| a | b |\n",
+            1,
+        ),
+        "holds its H3s and nothing above them",
+    ),
+    "two tables under one H3": (
+        lambda s: s.replace(
+            "\n### Verbs",
+            "\n| Word | Plural |\n|---|---|\n| {stack}`a \\| b` | c |\n\n### Verbs",
+            1,
+        ),
+        "'Nouns' holds one word table and nothing else",
+    ),
+    "a plural without its translation": (
+        lambda s: s.replace("{stack}`die Väter \\| the fathers`", "die Väter", 1),
+        "column 'Plural' stacks a translation in some cells and not in others",
     ),
 }
 
@@ -577,14 +612,16 @@ VOCABULARY = {
         *(("how-to", case) for case in HOW_TO),
         *(("writing", case) for case in WRITING),
         *(("vocabulary", case) for case in VOCABULARY),
+        *(("topics", case) for case in TOPICS),
     ],
-    ids=[*HOW_TO, *WRITING, *VOCABULARY],
+    ids=[*HOW_TO, *WRITING, *VOCABULARY, *TOPICS],
 )
 def test_broken_article_is_red(tmp_path, category, case):
     breaker, expected = {
         "how-to": HOW_TO,
         "writing": WRITING,
         "vocabulary": VOCABULARY,
+        "topics": TOPICS,
     }[category][case]
     source = fixture(category)
     broken = breaker(source)
@@ -732,11 +769,11 @@ def test_other_sections_past_the_limit_warn(tmp_path):
     ("change", "expected"),
     [
         (
-            ("people carry there.", "people carry there. Each has its plural."),
+            ("present form.", "present form. Each has its past."),
             "2 sentences",
         ),
         (
-            ("people carry there.", "people carry " + "word " * 30 + "there."),
+            ("present form.", "present " + "word " * 30 + "form."),
             "(aim for 8 to 30)",
         ),
     ],

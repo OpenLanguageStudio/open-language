@@ -52,8 +52,8 @@ ADR 2.
 _Avoid_: scenario, role play (for the article).
 
 **Pack**:
-An article of the `vocabulary` or `topics` category: a table of exactly 10
-words and a track that uses every one. Its file name ends in its pack number,
+An article of the `vocabulary` or `topics` category: a table of its words (10
+in a series, about 20 in a topic) and a long track that uses every one. Its file name ends in its pack number,
 such as `regular-verbs-2` or `family-1`. See ADR 4.
 _Avoid_: word list, lesson (for the article).
 
@@ -68,8 +68,8 @@ member, however many, and its title gives no ranks. The closed sets are listed
 under `closed_sets` in `specs.yml`.
 
 **Topic**:
-A word field, mainly nouns that come up together, taught as `topics` packs
-numbered per topic: "Family 1". A topic names a field, never a scene.
+A word field, nouns and verbs that come up together, taught as `topics` packs
+of about 20 words, numbered per topic: "Family". A topic names a field, never a scene.
 _Avoid_: theme pack, situation (for the field).
 
 **Menu**:

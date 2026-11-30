@@ -24,10 +24,9 @@ Usage:
   `max_prerequisites` Prerequisites links, no Related articles link to another article of the same
   subcategory (its index links them all), and, in a flat category directory,
   none to the article's toctree neighbour (the build links neighbours).
-  Vocabulary and topics packs hold `min_pack_words` to `max_pack_words` words
-  in their word list, a pack of other than `pack_words` is warned about unless
-  its series is a `closed_sets` one, and writing, vocabulary and topics file
-  names end in a running number.
+  A vocabulary or topics pack of other than about `pack_words` words is
+  warned about unless its series is a `closed_sets` one, and writing,
+  vocabulary and topics file names end in a running number.
 - The components (docs/reference/components.md): only the listed directives
   and roles, each on the pages it belongs to, the limits on notices, badges,
   tabs and card grids, and no collapsible. See
@@ -240,6 +239,14 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
                 )
         return
     if block.mode == "dialogue":
+        return
+    if ctype in packs.PACK_CATEGORIES:
+        floor = SPECS["types"][ctype]["min_track_examples"]
+        if len(block.examples) < floor:
+            rep.warn(
+                f"{where}: {len(block.examples)} examples (a pack's track runs "
+                f"long, {floor} or more: about six lines a verb)"
+            )
         return
     lo, hi = limits["min_audio_examples"], limits["max_audio_examples"]
     if not lo <= len(block.examples) <= hi:
@@ -954,8 +961,8 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     ):
         rep.error("Summary lacks ':::{admonition} Common mistakes' block")
 
-    if "min_pack_words" in spec:
-        packs.check_size(rep, standard.word_table_rows(found), spec, path)
+    if "pack_words" in spec:
+        packs.check_size(rep, standard.word_table_words(found, spec), spec, path)
 
     # english filename rule
     if spec.get("english_filename") and re.search(r"[äöüß]", path.stem):
