@@ -4,6 +4,7 @@ myst:
     description: "German family words: parents, children and grandparents, each with its article and plural."
     keywords: "german, a1, topics, family words in german"
 ---
+(a1-topics-family-1)=
 # Family 1
 
 Ten family words in German, from the parents and the children to the grandparents.

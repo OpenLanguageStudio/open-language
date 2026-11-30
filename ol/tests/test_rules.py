@@ -82,7 +82,7 @@ def test_a_bend_hides_the_rule_and_is_listed(tmp_path):
     assert [m for lvl, m in found if lvl == "ERROR"] == []
     assert (
         "INFO",
-        "line 19: OL-W26 bent: the quoted title keeps its dash",
+        "line 20: OL-W26 bent: the quoted title keeps its dash",
     ) in found
 
 
@@ -101,7 +101,7 @@ def test_a_bend_of_an_undefined_rule_is_an_error(tmp_path):
         "<!-- OL-W99 bent: no such rule -->\nAlways learn a noun",
         1,
     )
-    assert "line 19: bends OL-W99, which no writing rules file defines" in errors(
+    assert "line 20: bends OL-W99, which no writing rules file defines" in errors(
         tmp_path, "grammar", text
     )
 
@@ -110,7 +110,7 @@ def test_a_bend_with_no_reason_is_an_error(tmp_path):
     text = fixture("grammar").replace(
         "Always learn a noun", "<!-- OL-W26 bent: -->\nAlways learn a noun", 1
     )
-    assert "line 19: the bend of OL-W26 gives no reason" in errors(
+    assert "line 20: the bend of OL-W26 gives no reason" in errors(
         tmp_path, "grammar", text
     )
 
@@ -174,7 +174,7 @@ def test_register_tabs_out_of_order_cite_the_language_rule(tmp_path):
     assert [
         e for e in register_errors(tmp_path, text, LABELS) if "register tabs" in e
     ] == [
-        "DE-W1: line 40: the register tabs are labelled 'Informal (du)', "
+        "DE-W1: line 41: the register tabs are labelled 'Informal (du)', "
         "'Formal (Sie)': label them 'Formal (Sie)', 'Informal (du)', in that order"
     ]
 

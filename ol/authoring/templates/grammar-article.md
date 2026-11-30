@@ -3,16 +3,16 @@
      The shape and every limit are in docs/reference/page-standard.md.
      Replace all {{PLACEHOLDERS}}; DELETE every template comment: no HTML
      comments may survive in the docs file (they leak into built HTML).
-     FRONT MATTER: 'related:' lists page paths without .md, from the root with
-     a leading / or relative to this folder. The build draws them as the last
-     section, grouped by kind: write no '## Related articles' section. Only
-     pages the reader would not reach by the next-page link, and no other
-     article of this subcategory. 'skills:' names one or two skill ids of the
+     LABEL: the line above the H1 is the page's label, its path with hyphens:
+     a1/grammar/cases/dativ.md is (a1-grammar-cases-dativ)=. It never changes.
+     Every link to a page names its label: [the dative](#a1-grammar-cases-dativ).
+     RELATED ARTICLES: the last section lists by label the pages the reader
+     would not reach by the next-page link, and no other article of this
+     subcategory. FRONT MATTER: 'skills:' names one or two skill ids of the
      level page. 'tags:' comes from track-tags.yml. Leave a key out when the
      repository does not use it yet.
 -->
 ---
-related: ["{{/level/category/page: a page to read next, without .md}}"]
 skills: ["{{skill-id: an id from the level page's skills, one or two}}"]
 tags: ["{{tag: from track-tags.yml}}"]
 myst:
@@ -25,6 +25,7 @@ myst:
     author: "{{TITLE_FIELD_FROM_OPEN_LANGUAGE_YML}}"
 ---
 
+({{label}})=
 # {{ENGLISH_TITLE}}
 <!-- English, sentence case, five words or fewer: "Definite articles".
      No level, no category, no number. NO blockquote subtitle. -->
@@ -32,9 +33,10 @@ myst:
 {{LEAD: one or two sentences, 20 to 50 words: what the page covers in plain
 words, using the main phrasing from keywords at least once.}}
 
-{{EXPLANATION: 40 to 120 words: the one idea of the page in plain language.
-Write every technical term in it as {term}`term`. Lead and explanation together
-are 180 words or fewer.}}
+{{OPENING PARAGRAPH: 120 words or fewer: the one idea of the page in plain
+language. Write every technical term in it as {term}`term`. Lead and opening
+paragraph together aim for 180 words or fewer. One ol-examples box may follow
+it, before the first H2.}}
 <!-- Do NOT address the reader. Write about the grammar, not about the reader
      or the page: "The dative marks to whom something happens", not "The dative
      lets you say to whom something happens". Direct "you" belongs in
@@ -43,10 +45,10 @@ are 180 words or fewer.}}
 :::{admonition} Prerequisites
 :class: note
 Before reading this article, make sure you are comfortable with:
-- [{{Link text: the page's subject}}]({{/level/grammar/subcat/file.md}})
+- [{{Link text: the page's subject}}]({{#label}})
 <!-- Every link has its own text: never [](...). A link to a
      page of another level is followed by that level as a badge:
-     - [The passive](/b1/grammar/passiv.md) {level}`B1` -->
+     - [The passive](#b1-grammar-passiv) {level}`B1` -->
 :::
 <!-- CONDITIONAL: at most 3 links, true dependencies only. When in doubt, OMIT
      and use Related articles instead. -->
@@ -54,7 +56,10 @@ Before reading this article, make sure you are comfortable with:
 ## {{FORM_SECTION: the question it answers, e.g. "The forms: *der*, *die*, *das*"}}
 <!-- One to three H2s on how the structure is built, then one to three on when
      and why it is used, then an optional one on the structure learners confuse
-     it with. Five at most in all. A heading is 8 words or fewer, has no number
+     it with. Aim for five at most in all. Any section may take a subtitle in
+     the language taught, straight under its heading:
+     :::{subtitle} W-Fragen
+     ::: A heading is 8 words or fewer, has no number
      and no closing punctuation, and puts words in the language taught in
      italics. Split one H2 with H3s only for parallel forms. -->
 
@@ -90,7 +95,8 @@ Before reading this article, make sure you are comfortable with:
 
 - *{{Wrong sentence with \* marking the error}}* → {{Correct form in bold}}. ({{one-line why}})
 :::
-<!-- REQUIRED, in the last body section: the mistakes actually made at this level. -->
+<!-- OPTIONAL: the mistakes actually made at this level, in the last body
+     section or in the Summary. -->
 
 ## Hear it in practice
 
@@ -110,8 +116,8 @@ Before reading this article, make sure you are comfortable with:
      instead close the section it practises, as that section's last block.
      The block writes the track this page names (see
      templates/audio-examples-block.md): ordered plain-text pairs, best first,
-     over-author ~12-18. No H3s here, and no heading repeats a track's title:
-     the block draws its own. -->
+     over-author ~12-18. No H3s here. A track may instead close any H2 or H3
+     section it practises. -->
 
 ## Summary
 
@@ -121,4 +127,10 @@ Before reading this article, make sure you are comfortable with:
 - {{key point 1}}
 - {{key point 2}}
 - {{key point 3}}
+:::
+
+## Related articles
+
+:::{related-articles}
+{{label: a page to read next, one on each line}}
 :::

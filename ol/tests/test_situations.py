@@ -51,14 +51,18 @@ BROKEN = {
     ),
     "an opening paragraph": (
         lambda s: s.replace(
-            ":::{how-to-links}", "Roman says hello first.\n\n:::{how-to-links}", 1
+            "## Hear it in practice",
+            "Roman says hello first.\n\n## Hear it in practice",
+            1,
         ),
         "a situation sets its scene in the lead alone",
     ),
     "a how-to box with a body": (
         lambda s: s.replace(
-            ":::{how-to-links}\n:::",
-            ":::{how-to-links}\n- [](/a1/how-to/introduce-yourself.md)\n:::",
+            "## Hear it in practice",
+            ":::{how-to-links}\n- [](#a1-how-to-introduce-yourself)\n:::\n\n"
+            "## Hear it in practice",
+            1,
         ),
         "the how-to-links box takes no options and no body",
     ),
@@ -216,6 +220,9 @@ def test_a_situation_without_the_box_passes(tmp_path):
     assert errors(tmp_path, "situations", bare) == []
 
 
+RELATED_SECTION = "\n## Related articles\n\n:::{related-articles}\n:::\n"
+
+
 def retired(tmp_path, text: str, category: str = "how-to") -> list[tuple[str, str]]:
     return report(tmp_path, category, text).items
 
@@ -228,17 +235,19 @@ def test_a_box_on_a_page_without_related_warns(tmp_path):
 @pytest.mark.parametrize(
     ("category", "text"),
     [
-        ("how-to", lambda: with_box()),
+        ("how-to", lambda: with_box() + RELATED_SECTION),
         (
             "situations",
-            lambda: fixture("situations").replace("how-to:", "related: []\nhow-to:", 1),
+            lambda: fixture("situations").replace(
+                "## Hear it in practice",
+                ":::{how-to-links}\n:::\n\n## Hear it in practice",
+                1,
+            ),
         ),
     ],
 )
 def test_a_box_on_a_page_with_related_is_red(tmp_path, category, text):
     page = text()
-    if category == "how-to":
-        page = page.replace("---\n", "---\nrelated: []\n", 1)
     items = retired(tmp_path, page, category)
     assert any(lvl == "ERROR" and "box is retired" in m for lvl, m in items), items
 

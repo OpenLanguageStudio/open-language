@@ -1,12 +1,15 @@
 """Links in the text to pages that do not exist yet, drawn as plain text.
 
-A writer links to the article a sentence needs even before it is written (see
-``ol.authoring.wanted``). The build draws such a link's text as plain text,
-``<span class="ol-wanted">``, instead of failing on it, and logs it. ``ol
-wanted`` lists every wanted page with the pages that link to it.
+A writer links to the article a sentence needs even before it is written, by
+the label that page will have (see ``ol.authoring.wanted``). The build draws
+such a link's text as plain text, ``<span class="ol-wanted">``, instead of
+failing on it, and logs it. ``ol wanted`` lists every wanted page with the
+pages that link to it.
 
 Two missing links are warnings, so a strict build fails on them: one close to
-a page that exists, which is a typo, and one with no text of its own.
+a label that exists, which is a typo, and one with no text of its own. A path
+link to a page that does not exist is drawn the same way, for a page not yet
+moved to labels.
 """
 
 from __future__ import annotations
@@ -16,7 +19,8 @@ from sphinx import addnodes
 from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util import logging
 
-from ol.authoring.wanted import near_page, page_link, words_of
+from ol.authoring.labels import PAGE_LABEL, near_label
+from ol.authoring.wanted import near_page, page_link, words_of, words_of_label
 
 logger = logging.getLogger(__name__)
 
@@ -31,27 +35,36 @@ class DrawWanted(SphinxPostTransform):
 
     def run(self, **kwargs) -> None:
         """Draw every link to a page that is not in the build as its text."""
+        labels = self.env.get_domain("std").labels
         for ref in list(self.document.findall(addnodes.pending_xref)):
             if ref.get("reftype") != "myst" or ref.get("refdomain"):
                 # MyST has already matched the link to a page that exists.
                 continue
-            page = page_link(ref.get("refdoc", self.env.docname), ref["reftarget"])
-            if page is None or page in self.env.found_docs:
-                continue
-            near = near_page(page, self.env.found_docs)
+            target = ref["reftarget"]
+            if PAGE_LABEL.fullmatch(target):
+                if target in labels:
+                    continue
+                name, near = target, near_label(target, labels)
+                words = words_of_label(target)
+            else:
+                page = page_link(ref.get("refdoc", self.env.docname), target)
+                if page is None or page in self.env.found_docs:
+                    continue
+                name, near = page, near_page(page, self.env.found_docs)
+                words = words_of(page)
             if near:
                 logger.warning(
-                    "broken link to %s, did you mean %s?", page, near, location=ref
+                    "broken link to %s, did you mean %s?", name, near, location=ref
                 )
             elif not ref.astext().strip():
                 logger.warning(
                     "the link to %s, a page not written yet, has no text: give it "
                     "its own words",
-                    page,
+                    name,
                     location=ref,
                 )
             else:
-                logger.info("wanted page %s", page, location=ref)
+                logger.info("wanted page %s", name, location=ref)
             drawn = nodes.inline(classes=[CLASS])
             held = ref.children
             if len(held) == 1 and "xref" in held[0].get("classes", []):
@@ -59,7 +72,7 @@ class DrawWanted(SphinxPostTransform):
             if ref.astext().strip():
                 drawn.extend(child.deepcopy() for child in held)
             else:
-                drawn += nodes.Text(words_of(page))
+                drawn += nodes.Text(words)
             ref.replace_self(drawn)
 
 

@@ -1,3 +1,4 @@
+import re
 from html import escape
 
 from docutils import nodes
@@ -11,20 +12,126 @@ from ol.levels import LEVEL_COLOURS
 logger = logging.getLogger(__name__)
 
 SEPARATOR = " | "
+NOTE = re.compile(r"^(.*?)\s*<([^<>]+)>$", re.S)
+"""A marked word with its note: ``möchte <conjugated, second place>``."""
+NOTE_CLASS = "ol-mark-note"
+TAUGHT_CLASS = "ol-taught"
+"""Words in the language taught, inside English prose."""
+
+
+class marked(nodes.inline):
+    """A word a marking role colours, with the note that says why, if it has one.
+
+    The note is kept as the ``note`` attribute, not as text, so a sentence read
+    from the page holds the word alone.
+    """
+
+
+def visit_marked_html(self, node: marked) -> None:
+    """Open the mark: a span, or a button that shows its note in a popover."""
+    classes = " ".join(node["classes"])
+    note = node.get("note")
+    if not note:
+        self.body.append(f'<span class="{classes}">')
+        return
+    count = getattr(self, "_ol_note_count", 0) + 1
+    self._ol_note_count = count
+    node["note_id"] = f"ol-note-{count}"
+    self.body.append(
+        f'<button type="button" class="{classes} ol-mark--noted" '
+        f'popovertarget="{node["note_id"]}">'
+    )
+
+
+def depart_marked_html(self, node: marked) -> None:
+    """Close the mark, and put its note after it as a popover."""
+    note = node.get("note")
+    if not note:
+        self.body.append("</span>")
+        return
+    self.body.append(
+        f'</button><span id="{node["note_id"]}" class="{NOTE_CLASS}" popover>'
+        f"{escape(note)}</span>"
+    )
+
+
+def visit_marked_latex(self, node: marked) -> None:
+    """Open the role's LaTeX command."""
+    self.body.append(rf"\{node['latex_command']}{{")
+
+
+def depart_marked_latex(self, node: marked) -> None:
+    """Close the command, and give the note as a footnote."""
+    note = node.get("note")
+    self.body.append("}")
+    if note:
+        self.body.append(rf"\footnote{{{self.encode(note)}}}")
+
+
+def visit_marked_text(self, node: marked) -> None:
+    """Every other builder draws the word alone."""
+
+
+def depart_marked_text(self, node: marked) -> None:
+    """Every other builder draws the word alone."""
 
 
 def make_colored_role(color, latex_command):
+    """Make a marking role, which colours a word and may give a note on it.
+
+    ``{verb}`möchte``` colours the word. ``{verb}`möchte <conjugated, second
+    place>``` also gives a note: clicking or tapping the word shows it in a
+    popover, and the word is a button, so a keyboard reaches it.
+
+    Args:
+        color: The role's name, which is also its colour's class.
+        latex_command: The LaTeX command that colours the word.
+
+    Returns:
+        The role function.
+    """
+
     # Signature and mutable defaults are fixed by the docutils role API.
     def role(name, rawtext, text, lineno, inliner, options={}, content=[]):  # noqa: B006
-        if inliner.document.settings.env.app.builder.format == "latex":
-            node = nodes.raw("", rf"\{latex_command}{{{text}}}", format="latex")
-        else:
-            # Namespaced, plus the bare role name for backwards compatibility.
-            # Role names like `mo`, `te` and `article` are short enough to
-            # collide with a theme or a utility class in a shared namespace.
-            node = nodes.inline(
-                text, text, classes=["ol-mark", f"ol-mark--{color}", color]
-            )
+        found = NOTE.match(text)
+        word, note = (found[1], " ".join(found[2].split())) if found else (text, "")
+        # Namespaced, plus the bare role name for backwards compatibility.
+        # Role names like `mo`, `te` and `article` are short enough to
+        # collide with a theme or a utility class in a shared namespace.
+        node = marked(
+            word,
+            word,
+            classes=["ol-mark", f"ol-mark--{color}", color],
+            latex_command=latex_command,
+        )
+        if note:
+            node["note"] = note
+        return [node], []
+
+    return role
+
+
+def make_taught_role(code):
+    """Make the role for words in the language taught inside English prose.
+
+    The role is named by the language's code, ``{de}`Soll ich …?```, and draws
+    the words in italics, with the language as ``lang``::
+
+        <span class="ol-taught" lang="de">Soll ich …?</span>
+
+    A translator of the English prose leaves these words as they are.
+
+    Args:
+        code: The language code.
+
+    Returns:
+        The role function.
+    """
+
+    # Signature and mutable defaults are fixed by the docutils role API.
+    def role(name, rawtext, text, lineno, inliner, options={}, content=[]):  # noqa: B006
+        # docutils writes a "language-" class as the element's lang.
+        node = nodes.inline(text, text, classes=[TAUGHT_CLASS, f"language-{code}"])
         return [node], []
 
     return role
@@ -140,6 +247,21 @@ def setup(app):
             )
 
     app.connect("builder-inited", register_custom_roles)
+    app.add_node(
+        marked,
+        html=(visit_marked_html, depart_marked_html),
+        latex=(visit_marked_latex, depart_marked_latex),
+        text=(visit_marked_text, depart_marked_text),
+        man=(visit_marked_text, depart_marked_text),
+        texinfo=(visit_marked_text, depart_marked_text),
+    )
+
+    def register_taught_role(app):
+        code = language_code()
+        if code:
+            roles.register_local_role(code, make_taught_role(code))
+
+    app.connect("builder-inited", register_taught_role)
     app.connect(
         "builder-inited",
         lambda app: app.add_role("stack", make_stack_role(language_code())),

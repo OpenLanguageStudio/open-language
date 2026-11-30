@@ -52,11 +52,20 @@ from pathlib import Path
 
 import yaml
 
-from ol.authoring import packs, related, rules, situations, skills, standard, tags
-from ol.authoring.components import Page, check_components
+from ol.authoring import (
+    labels,
+    packs,
+    related,
+    rules,
+    situations,
+    skills,
+    standard,
+    tags,
+)
+from ol.authoring.components import Page, check_components, unfenced_lines
 from ol.authoring.glossary import check_terminology
 from ol.authoring.specs_data import SPECS
-from ol.authoring.wanted import near_page, page_links, workspace_pages
+from ol.authoring.wanted import page_links
 from ol.blocks import Block, BlockFormatError, BlockReader, Refusal
 from ol.levels import LEVELS
 from ol.workspace import find_workspace, page_path
@@ -240,16 +249,56 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
         )
 
 
+def check_label(rep: Report, body: str, path: Path, workspace: Path | None, offset=0):
+    """The page has one label, above its title, that no other page has.
+
+    Args:
+        rep: The page's report.
+        body: The page's Markdown, without its front matter.
+        path: The page's file.
+        workspace: The language repository's root.
+        offset: Lines above ``body`` in the file.
+    """
+    if not workspace or page_path(path, workspace) is None:
+        return
+    found = labels.page_label(body)
+    if found is None:
+        wanted = labels.label_of(page_name(path, workspace))
+        rep.error(
+            f"the page has no label: put '({wanted})=' on the line above its title, "
+            "its path when it is first written, and never change it"
+        )
+        return
+    line, label = found
+    if not labels.LABEL.fullmatch(label):
+        rep.error(
+            f"line {line + offset}: label '{label}' is lower-case letters and digits "
+            "joined by hyphens"
+        )
+    others = [
+        name
+        for name in labels.label_index(workspace).get(label, [])
+        if name != page_name(path, workspace)
+    ]
+    if others:
+        rep.error(
+            f"line {line + offset}: label '{label}' is also the label of "
+            f"{', '.join(others)}: every page has its own"
+        )
+
+
 def check_doc_links(
     rep: Report, body: str, path: Path, workspace: Path | None, offset: int = 0
 ):
     """Check each link in the text that names a page.
 
-    A link to a page not written yet is a wanted page: it fails nothing, and
-    ``ol wanted`` lists them all for review. Every link carries its own text,
-    so a link with none is warned about, and is an error when its page does
-    not exist, since the build would have no title to write. A missing page
-    close to one that exists is a broken link.
+    A page is linked by its label, ``[the dative](#a1-grammar-cases-dativ)``,
+    never by its path. A link to a label no page has yet, in the shape of a
+    page's path, is a wanted page: it fails nothing, and ``ol wanted`` lists
+    them all for review. Every link carries its own text, so a link with none
+    is warned about, and is an error when its page does not exist, since the
+    build would have no title to write. A missing label close to one that
+    exists is a broken link.
 
     Args:
         rep: The page's report.
@@ -261,32 +310,51 @@ def check_doc_links(
     if not workspace:
         return
     docname = page_name(path, workspace)
-    pages: set[str] | None = None
+    index = labels.label_index(workspace)
+    own = {label for label, names in index.items() if docname in names}
     for line, text, page in page_links(body, docname, offset):
-        if (workspace / f"{page}.md").is_file():
-            if not text.strip():
-                rep.warn(
-                    f"line {line}: the link to {page} has no text: give every "
-                    "link its own words, as in [the dative](...)",
-                    rule="OL-W17",
-                )
-            continue
-        if pages is None:
-            pages = workspace_pages(workspace)
-        near = near_page(page, pages)
-        if near:
-            rep.error(f"line {line}: broken link to {page}, did you mean {near}?")
-        elif not text.strip():
+        known = [label for label, names in index.items() if page in names]
+        if known:
             rep.error(
-                f"line {line}: the link to {page}, a page not written yet, has no "
-                "text: give it its own words, which show as plain text until "
-                "the page exists",
-                rule="OL-W17",
+                f"line {line}: a link by path to {page}: link a page by its label, "
+                f"[{text or '...'}](#{known[0]}), which stays when the page moves"
             )
         else:
-            rep.info(
-                f"line {line}: wanted page {page}: it does not exist yet", rule="OL-W3"
+            rep.error(
+                f"line {line}: a link by path to {page}, which does not exist: link "
+                f"a page not written yet by the label it will have, "
+                f"[{text or '...'}](#{labels.label_of(page)})"
             )
+    for line_no, line in unfenced_lines(body, offset):
+        for m in labels.LABEL_LINK.finditer(line):
+            text, label = m[1], m[2]
+            if label in index:
+                if not text.strip():
+                    rep.warn(
+                        f"line {line_no}: the link to {label} has no text: give "
+                        "every link its own words, as in [the dative](#...)",
+                        rule="OL-W17",
+                    )
+                continue
+            if label in own or not labels.PAGE_LABEL.fullmatch(label):
+                continue
+            near = labels.near_label(label, index)
+            if near:
+                rep.error(
+                    f"line {line_no}: broken link to {label}, did you mean {near}?"
+                )
+            elif not text.strip():
+                rep.error(
+                    f"line {line_no}: the link to {label}, a page not written yet, "
+                    "has no text: give it its own words, which show as plain text "
+                    "until the page exists",
+                    rule="OL-W17",
+                )
+            else:
+                rep.info(
+                    f"line {line_no}: wanted page {label}: no page has this label yet",
+                    rule="OL-W3",
+                )
 
 
 TARGET_TITLE = "target-title"
@@ -436,7 +504,6 @@ EXTERNAL_SECTION = re.compile(
 CATEGORY_PREFIX = re.compile(rf"({'|'.join(CATEGORIES)})\s*[:\u2013-]", re.I)
 NUMBERED_HEADING = re.compile(r"\d+[.)]\s")
 PREREQUISITES = re.compile(r"^:::\{admonition\} Prerequisites\n(.*?)^:::", re.M | re.S)
-RELATED_SECTION = re.compile(r"^## Related articles\s*\n(.*?)(?=^## |\Z)", re.M | re.S)
 AUDIO_SECTION = re.compile(r"(#{2,3}) Hear it in practice\s*$")
 
 
@@ -490,56 +557,49 @@ def toctree_entries(body: str) -> list[str] | None:
 
 
 def related_links(
-    body: str, fm: dict | None, path: Path, workspace: Path | None
+    body: str, path: Path, workspace: Path | None, offset: int = 0
 ) -> list[tuple[str, Path]]:
-    """Each page a page relates to, as written and as a file.
+    """Each page a page lists under Related articles, as written and as a file.
 
-    The links under a hand-written Related articles section and the entries of
-    ``related:`` in the front matter are read alike.
+    Args:
+        body: The page's Markdown, without its front matter.
+        path: The page's file.
+        workspace: The language repository's root.
+        offset: Lines above ``body`` in the file.
+
+    Returns:
+        Each label with the file of the page that has it.
     """
+    if not workspace:
+        return []
+    index = labels.label_index(workspace)
     links = []
-    section = RELATED_SECTION.search(body)
-    if section:
-        for link in re.findall(r"\]\(([^)#\s]+\.md)", section.group(1)):
-            if not link.startswith("/"):
-                links.append((link, path.parent / link))
-            elif workspace:
-                links.append((link, workspace / link.lstrip("/")))
-    if workspace:
-        docname = page_name(path, workspace)
-        for entry in related.entries(fm):
-            if not entry.endswith(".md"):
-                links.append(
-                    (entry, workspace / f"{related.resolve(docname, entry)}.md")
-                )
+    for _line, label in related.directive_entries(body, offset):
+        for name in index.get(label, [])[:1]:
+            links.append((label, workspace / f"{name}.md"))
     return links
 
 
 def check_related_sources(
-    rep: Report, body: str, fm: dict | None, path: Path, workspace: Path | None
+    rep: Report,
+    body: str,
+    fm: dict | None,
+    path: Path,
+    workspace: Path | None,
+    offset: int = 0,
 ):
-    """Related links come from the front matter, and never from both places.
+    """Related articles are listed by label in the directive, never in front matter.
 
     Args:
         rep: The page's report.
-        body: The page's Markdown.
+        body: The page's Markdown, without its front matter.
         fm: The page's front matter.
         path: The page's file.
         workspace: The language repository's root.
+        offset: Lines above ``body`` in the file.
     """
-    related.check_entries(rep, fm, page_name(path, workspace), workspace)
-    written = RELATED_SECTION.search(body) is not None
-    if written and fm and related.KEY in fm:
-        rep.error(
-            "both 'related:' in the front matter and a '## Related articles' "
-            "section: keep the front matter and remove the section"
-        )
-    elif written:
-        rep.warn(
-            "'## Related articles' is written by hand: move its links into "
-            "'related:' in the front matter and remove the section",
-            rule="OL-W32",
-        )
+    index = labels.label_index(workspace) if workspace else None
+    related.check_entries(rep, fm, body, page_name(path, workspace), index, offset)
 
 
 def subcategory(path: Path, workspace: Path | None) -> tuple[str, ...] | None:
@@ -839,10 +899,10 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         own[0] if own and own[0] in LEVELS else None,
     )
     fm_dict = fm if isinstance(fm, dict) else None
-    links = related_links(body, fm_dict, path, workspace)
+    links = related_links(body, path, workspace, offset)
     check_related_neighbours(rep, links, path, workspace)
     check_related_subcategory(rep, links, path, workspace)
-    check_related_sources(rep, body, fm_dict, path, workspace)
+    check_related_sources(rep, body, fm_dict, path, workspace, offset)
     check_direct_address(rep, body)
     check_example_blocks(rep, body)
     check_ai_vocabulary(rep, body)
@@ -918,6 +978,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
 
     if common.get("check_doc_links"):
         check_doc_links(rep, body, path, workspace, offset)
+    check_label(rep, body, path, workspace, offset)
 
     return rep
 
@@ -981,6 +1042,7 @@ def validate_index(path: Path, ctype: str | None, workspace: Path | None) -> Rep
         )
     if SPECS["common"].get("check_doc_links"):
         check_doc_links(rep, body, path, workspace, offset)
+    check_label(rep, body, path, workspace, offset)
     return rep
 
 

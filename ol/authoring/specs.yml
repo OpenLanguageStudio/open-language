@@ -23,9 +23,10 @@
 #   - NO hand-numbered headings, NO external-reading or "See also" section
 #     in an article, NO Related articles link to another article of the same
 #     subcategory, or, in a flat category directory, to a toctree neighbour
-#   - front matter `related:` lists page paths without .md that exist, held to the
-#     same two rules; the build draws them as Related articles, and a page never
-#     has both `related:` and a hand-written Related articles section
+#   - `## Related articles` holds only the `related-articles` directive, whose
+#     labels name pages that exist, held to the same two rules; front matter
+#     `related:` is retired
+#   - every page has a label above its H1, and every page link is by label
 #   - front matter `skills:` names `article_skills` ids of the level page's skills
 #   - front matter `tags:` and every `:tags:` come from the repository's
 #     track-tags.yml when it has one (ol/authoring/tags.py)

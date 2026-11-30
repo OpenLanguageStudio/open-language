@@ -88,6 +88,33 @@ The Markdown file in `ol/authoring/templates/` that an article of a category is
 started from. A template and the rules for its category in `specs.yml` change
 together.
 
+**Label**:
+A page's stable name, written as a MyST target on the line above its title,
+`(a1-grammar-articles-artikel)=`. It is the page's path when first written,
+with hyphens, and never changes when the page moves. Links and Related articles
+name a page by its label.
+_Avoid_: anchor, slug (when the page's label is meant).
+
+**Title**:
+A page's H1, in English.
+
+**Subtitle**:
+A heading's line in the other language, drawn under it: the page title's from
+`target-title:`, an H2's or H3's from the `subtitle` directive.
+
+**Lead**:
+The first paragraph under the title: what the page covers, in one or two
+sentences.
+
+**Opening paragraph**:
+The paragraph after the lead that states the page's one idea. A how-to article
+may leave it out, and a pack has none.
+_Avoid_: explanation paragraph, second paragraph.
+
+**Related articles**:
+The last section of a page: the pages a reader may want next, listed by label in
+the `related-articles` directive and drawn grouped by kind.
+
 ## What a learner hears
 
 **Track**:

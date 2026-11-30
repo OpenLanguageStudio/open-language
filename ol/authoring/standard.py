@@ -11,7 +11,13 @@ import re
 from itertools import pairwise
 from pathlib import Path
 
-from ol.authoring.components import CULTURE_NOTE, FREE_NOTICES, cards, options
+from ol.authoring.components import (
+    CULTURE_NOTE,
+    FREE_NOTICES,
+    cards,
+    options,
+    taught_role,
+)
 from ol.authoring.glossary import check_terms, load_terms, prose
 from ol.authoring.menu import MENU_CATEGORIES
 from ol.authoring.packs import PACK_CATEGORIES, title_without_numbers
@@ -246,6 +252,82 @@ def check_prerequisites_place(rep, opening, found, category=None):
         rep.error(
             f"line {block.line}: Prerequisites go after the lead and the opening "
             "paragraph, before the first H2"
+        )
+
+
+SUBTITLE = "subtitle"
+_RAW_SUBTITLE = re.compile(r"<p\b[^>]*\bol-target-title\b", re.I)
+_ITALICS = re.compile(r"(?<![\\*\w])\*(?!\*)([^*\n]+?)(?<!\\)\*(?![*\w])")
+
+
+def check_subtitles(rep, body: str, blocks: list[Block], offset: int = 0):
+    """A heading's subtitle is the subtitle directive, straight under an H2 or H3.
+
+    Args:
+        rep: The page's report.
+        body: The page's Markdown.
+        blocks: The page's blocks.
+        offset: Lines above ``body`` in the file.
+    """
+    for i, line in enumerate(body.splitlines(), offset + 1):
+        if _RAW_SUBTITLE.search(line):
+            rep.error(
+                f"line {i}: a subtitle written in HTML: write ':::{{subtitle}} "
+                "<text>' and ':::' straight under the heading"
+            )
+    top = set()
+    for i, block in enumerate(blocks):
+        if not block.is_directive(SUBTITLE):
+            continue
+        top.add(id(block))
+        before = blocks[i - 1] if i else None
+        if before is None or before.kind != "heading" or before.level not in (2, 3):
+            rep.error(
+                f"line {block.line}: a subtitle stands straight under an H2 or H3 "
+                "heading: the title's subtitle is 'target-title:' in the front matter"
+            )
+        if not block.arg.strip() or block.text.strip():
+            rep.error(
+                f"line {block.line}: a subtitle is one line, written ':::{{subtitle}} "
+                "<text>', with nothing inside"
+            )
+    for block in walk(blocks):
+        if block.is_directive(SUBTITLE) and id(block) not in top:
+            rep.error(
+                f"line {block.line}: a subtitle stands straight under an H2 or H3 "
+                "heading, never inside another block"
+            )
+
+
+def check_taught_in_prose(rep, blocks: list[Block], code: str | None):
+    """Words in the language taught inside English prose are written with their role.
+
+    An italic phrase in prose whose words all come from the page's examples and
+    none from its English is in the language taught. Written with the role
+    named by the language's code, ``{de}`Soll ich …?```, it is drawn with its
+    language, and a translator of the prose leaves it as it is. This warns.
+
+    Args:
+        rep: The page's report.
+        blocks: The page's blocks.
+        code: The language's code, or None when the repository sets none.
+    """
+    if not code:
+        return
+    taught, english = taught_words(blocks)
+    found = []
+    for _line, text in prose(blocks):
+        for m in _ITALICS.finditer(text):
+            words = [w.lower() for w in _WORD.findall(plain(m[1]))]
+            if words and all(w in taught and w not in english for w in words):
+                found.append(m[1])
+    if found:
+        shown = ", ".join(f"*{phrase}*" for phrase in found[:3])
+        more = f" and {len(found) - 3} more" if len(found) > 3 else ""
+        rep.warn(
+            f"{len(found)} phrases in the language taught are in italics in the "
+            f"prose ({shown}{more}): write each with the {{{code}}} role, as in "
+            f"{{{code}}}`{found[0]}`"
         )
 
 
@@ -641,27 +723,47 @@ def check_track_headings(rep, found):
             )
 
 
-def check_related(rep, found):
-    """Related articles is links only, and comes only when there are some."""
+RELATED = "related-articles"
+
+
+def check_related(rep, blocks, found):
+    """Related articles holds the directive that draws its list, and nothing else.
+
+    The directive lists the pages by label, one on each line. It stands under
+    ``## Related articles`` and nowhere else.
+
+    Args:
+        rep: The page's report.
+        blocks: The page's blocks.
+        found: The article's H2 sections.
+    """
     section = _section(found, "Related articles")
-    if section is None:
-        return
-    lists = [block for block in section.blocks if block.kind == "list"]
-    if not lists:
-        rep.error(
-            f"line {section.line}: 'Related articles' has no links: leave the "
-            "section out"
-        )
-    for block in section.blocks:
-        if block.kind != "list":
-            rep.error(f"line {block.line}: 'Related articles' holds only links")
-    for block in lists:
-        for item in block.items:
-            if not link_targets(item):
+    held = set()
+    if section is not None:
+        directives = [block for block in section.blocks if block.is_directive(RELATED)]
+        held = {id(block) for block in directives}
+        if not directives:
+            rep.error(
+                f"line {section.line}: 'Related articles' holds the pages by label "
+                "in ':::{related-articles}', one label on each line"
+            )
+        elif len(directives) > 1:
+            rep.error(
+                f"line {directives[1].line}: 'Related articles' holds one "
+                ":::{related-articles}"
+            )
+        for block in section.blocks:
+            if not block.is_directive(RELATED):
                 rep.error(
-                    f"line {block.line}: 'Related articles' item without a link: "
-                    f"'{plain(item)[:40]}'"
+                    f"line {block.line}: 'Related articles' holds only "
+                    ":::{related-articles}, which lists the pages by label"
                 )
+    for block in walk(blocks):
+        if block.is_directive(RELATED) and id(block) not in held:
+            rep.error(
+                f"line {block.line}: :::{{related-articles}} stands under "
+                "'## Related articles', after the Summary"
+            )
 
 
 def _notice_kind(block: Block) -> str | None:
@@ -960,6 +1062,8 @@ def check_article(rep, body, fm, ctype, spec, context):
     check_opening(rep, opening, fm, context["language"], context["level"], ctype)
     check_prerequisites_place(rep, opening, found, ctype)
     check_headings(rep, blocks, title)
+    check_subtitles(rep, body, blocks, context["offset"])
+    check_taught_in_prose(rep, blocks, taught_role(context["workspace"]))
     check_h3_places(rep, found, ctype)
     check_tables(rep, blocks, ctype, context["translation_headers"])
     check_prose(rep, blocks)
@@ -973,7 +1077,7 @@ def check_article(rep, body, fm, ctype, spec, context):
     check_hear_it(rep, found)
     if spec.get("tracks_in_sections"):
         check_section_tracks(rep, found)
-    check_related(rep, found)
+    check_related(rep, blocks, found)
     check_retired_boxes(rep, blocks, fm)
     CATEGORY_CHECKS[ctype](rep, found)
     if ctype == "situations":
@@ -1286,6 +1390,16 @@ def _page(target: str) -> str:
     return target.lstrip("./").removesuffix(".md")
 
 
+def _glossary_label(workspace: Path) -> str:
+    """The glossary page's label, or the one it will have."""
+    from ol.authoring.labels import label_index, label_of
+
+    for label, names in label_index(workspace).items():
+        if "terminology" in names:
+            return label
+    return label_of("terminology")
+
+
 def check_introduction(rep, body, workspace: Path, offset=0):
     """The Introduction page, part by part."""
     limits = SPECS["introduction_page"]
@@ -1337,10 +1451,14 @@ def check_introduction(rep, body, workspace: Path, offset=0):
         items = _bullets(rep, section, low, high, limits["page_max_words"])
         if any(not link_targets(item) for item in items):
             rep.error(f"line {section.line}: every 'Where to start' bullet has a link")
-        if items and "terminology" not in [_page(t) for t in link_targets(items[-1])]:
+        glossary = _glossary_label(workspace)
+        last = link_targets(items[-1]) if items else []
+        if items and not any(
+            _page(t) == "terminology" or t == f"#{glossary}" for t in last
+        ):
             rep.error(
                 f"line {section.line}: the last 'Where to start' bullet links to "
-                "the glossary, terminology.md"
+                f"the glossary, [...](#{glossary})"
             )
     total = sum(word_count(plain(text)) for _, text in prose(blocks))
     if total > limits["page_max_words"]:

@@ -4,16 +4,16 @@
      (email-formal-1). English headings only.
      The shape and every limit are in docs/reference/page-standard.md.
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
-     FRONT MATTER: 'related:' lists page paths without .md, from the root with
-     a leading / or relative to this folder. The build draws them as the last
-     section, grouped by kind: write no '## Related articles' section. Only
-     pages the reader would not reach by the next-page link, and no other
-     article of this subcategory. 'skills:' names one or two skill ids of the
+     LABEL: the line above the H1 is the page's label, its path with hyphens:
+     a1/grammar/cases/dativ.md is (a1-grammar-cases-dativ)=. It never changes.
+     Every link to a page names its label: [the dative](#a1-grammar-cases-dativ).
+     RELATED ARTICLES: the last section lists by label the pages the reader
+     would not reach by the next-page link, and no other article of this
+     subcategory. FRONT MATTER: 'skills:' names one or two skill ids of the
      level page. 'tags:' comes from track-tags.yml. Leave a key out when the
      repository does not use it yet.
 -->
 ---
-related: ["{{/level/category/page: a page to read next, without .md}}"]
 skills: ["{{skill-id: an id from the level page's skills, one or two}}"]
 tags: ["{{tag: from track-tags.yml}}"]
 myst:
@@ -24,21 +24,22 @@ myst:
     author: "{{TITLE_FIELD_FROM_OPEN_LANGUAGE_YML}}"
 ---
 
+({{label}})=
 # {{ENGLISH_TITLE: e.g. "Replying to an invitation"}}
 
 {{LEAD: one or two sentences, 20 to 50 words: what the text type is, using the
 main phrasing from keywords at least once.}}
 
-{{EXPLANATION: 40 to 120 words: when the text is needed and the register it is
+{{OPENING PARAGRAPH: 120 words or fewer: when the text is needed and the register it is
 written in. Write every technical term in it as {term}`term`.}}
 
 :::{admonition} Prerequisites
 :class: note
 Before reading this article, make sure you are comfortable with:
-- [{{Link text: the page's subject}}]({{/path.md}})
+- [{{Link text: the page's subject}}]({{#label}})
 <!-- Every link has its own text: never [](...). A link to a
      page of another level is followed by that level as a badge:
-     - [The passive](/b1/grammar/passiv.md) {level}`B1` -->
+     - [The passive](#b1-grammar-passiv) {level}`B1` -->
 :::
 <!-- CONDITIONAL: at most 3 links, omit unless genuinely required. -->
 
@@ -91,4 +92,10 @@ Before reading this article, make sure you are comfortable with:
 :class: caution
 
 - {{typical error in this genre}} → {{fix}}
+:::
+
+## Related articles
+
+:::{related-articles}
+{{label: a page to read next, one on each line}}
 :::

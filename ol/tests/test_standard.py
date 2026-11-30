@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from ol.authoring.labels import label_of
 from ol.authoring.page import parse, plain, sections, sentences, word_count
 from ol.authoring.specs_data import SPECS
 from ol.authoring.validate import TEMPLATES_DIR, validate_file
@@ -48,7 +49,7 @@ def repository(root: Path) -> Path:
     for target in LINK_TARGETS:
         page = root / target
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text("# Page\n", encoding="utf-8")
+        page.write_text(f"({label_of(target[:-3])})=\n# Page\n", encoding="utf-8")
     return root
 
 
@@ -212,13 +213,13 @@ GRAMMAR = {
     ),
     "empty related articles": (
         lambda s: s[: s.index("## Related articles")] + "## Related articles\n",
-        "has no links",
+        "one label on each line",
     ),
     "prose in related articles": (
         lambda s: s.replace(
             "## Related articles\n\n", "## Related articles\n\nSome words.\n\n", 1
         ),
-        "holds only links",
+        "holds only :::{related-articles}",
     ),
     "common mistakes in an earlier section": (
         lambda s: s.replace(
@@ -761,7 +762,7 @@ def test_without_the_opening_paragraph_prerequisites_follow_the_lead(tmp_path):
     explanation = next(p for p in text.split("\n\n") if p.startswith("A German"))
     prerequisites = (
         ":::{admonition} Prerequisites\n:class: note\n"
-        "- [](/a1/how-to/introduce-yourself.md)\n:::"
+        "- [](#a1-how-to-introduce-yourself)\n:::"
     )
     text = text.replace(explanation, prerequisites, 1)
     assert errors(tmp_path, "how-to", text) == []
@@ -829,22 +830,21 @@ def test_a_culture_note_is_red_elsewhere(tmp_path, category, anchor):
 def test_a_common_mistake_may_end_with_a_link_to_the_article(tmp_path):
     text = fixture("grammar").replace(
         "\n:::\n\n## Hear it in practice",
-        " (learn more: [](/a1/grammar/cases/akkusativ.md))\n:::\n\n"
-        "## Hear it in practice",
+        " (learn more: [](#a1-grammar-cases-akkusativ))\n:::\n\n## Hear it in practice",
         1,
     )
-    assert "(learn more: [](/a1/grammar/cases/akkusativ.md))" in text
+    assert "(learn more: [](#a1-grammar-cases-akkusativ))" in text
     assert errors(tmp_path, "grammar", text) == []
 
 
 def test_a_common_mistake_may_link_to_a_wanted_page(tmp_path):
     text = fixture("grammar").replace(
         "\n:::\n\n## Hear it in practice",
-        " (learn more in [The dative](/a1/grammar/cases/dativ.md))\n:::\n\n"
+        " (learn more in [The dative](#a1-grammar-cases-dativ))\n:::\n\n"
         "## Hear it in practice",
         1,
     )
-    assert "cases/dativ.md" in text
+    assert "#a1-grammar-cases-dativ" in text
     assert errors(tmp_path, "grammar", text) == []
 
 
@@ -1188,15 +1188,15 @@ INTRODUCTION_PAGE = {
         "'Categories' has a card for each category the first level has",
     ),
     "one place to start": (
-        lambda s: s.replace("- New to the language: [A1](a1/index.md).\n", "", 1),
+        lambda s: s.replace("- New to the language: [A1](#a1-index).\n", "", 1),
         "'Where to start' has 1 bullets",
     ),
     "a place to start without a link": (
-        lambda s: s.replace("- New to the language: [A1](a1/index.md).", "- New.", 1),
+        lambda s: s.replace("- New to the language: [A1](#a1-index).", "- New.", 1),
         "has a link",
     ),
     "glossary is not last": (
-        lambda s: s.replace("[the glossary](terminology.md)", "[A1](a1/index.md)", 1),
+        lambda s: s.replace("[the glossary](#terminology-page)", "[A1](#a1-index)", 1),
         "links to the glossary",
     ),
     "page too long": (

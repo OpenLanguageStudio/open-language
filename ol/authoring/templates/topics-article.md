@@ -9,16 +9,16 @@
      FILE NAME: English kebab-case with the pack number: family-1, family-2.
      The shape and every limit are in docs/reference/page-standard.md.
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
-     FRONT MATTER: 'related:' lists page paths without .md, from the root with
-     a leading / or relative to this folder. The build draws them as the last
-     section, grouped by kind: write no '## Related articles' section. Only
-     pages the reader would not reach by the next-page link, and no other
-     article of this subcategory. 'skills:' names one or two skill ids of the
+     LABEL: the line above the H1 is the page's label, its path with hyphens:
+     a1/grammar/cases/dativ.md is (a1-grammar-cases-dativ)=. It never changes.
+     Every link to a page names its label: [the dative](#a1-grammar-cases-dativ).
+     RELATED ARTICLES: the last section lists by label the pages the reader
+     would not reach by the next-page link, and no other article of this
+     subcategory. FRONT MATTER: 'skills:' names one or two skill ids of the
      level page. 'tags:' comes from track-tags.yml. Leave a key out when the
      repository does not use it yet.
 -->
 ---
-related: ["{{/level/category/page: a page to read next, without .md}}"]
 skills: ["{{skill-id: an id from the level page's skills, one or two}}"]
 tags: ["{{tag: from track-tags.yml}}"]
 myst:
@@ -29,10 +29,11 @@ myst:
     author: "{{TITLE_FIELD_FROM_OPEN_LANGUAGE_YML}}"
 ---
 
+({{label}})=
 # {{FIELD: e.g. "Family"}} {{PACK_NUMBER: as in the file name}}
 
 {{LEAD: one sentence, 8 to 30 words, saying what the pack is: the field,
-using the main phrasing from keywords. No explanation paragraph follows it.}}
+using the main phrasing from keywords. No opening paragraph follows it.}}
 
 ## The words
 
@@ -57,3 +58,9 @@ using the main phrasing from keywords. No explanation paragraph follows it.}}
      holds nothing else. Every word of the pack appears in a sentence. The page
      has no other section: no Summary, no Key points. The block writes the track
      this page names (see templates/audio-examples-block.md). -->
+
+## Related articles
+
+:::{related-articles}
+{{label: a page to read next, one on each line}}
+:::

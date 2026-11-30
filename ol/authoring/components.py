@@ -56,6 +56,8 @@ DIRECTIVES = {
     "grid-item-card",
     "toctree",
     "glossary",
+    "subtitle",
+    "related-articles",
 }
 """Every directive a page may use. Some are limited to some pages."""
 ROLES = {"stack", "term", "level", "bdg-light"}
@@ -155,8 +157,20 @@ class Page:
         return "/".join(parts) if parts else None
 
     def level_of(self, link: str) -> str | None:
-        """The level of the page a link goes to."""
-        name = self.name(link)
+        """The level of the page a link goes to, by its path or its label."""
+        if link.startswith("#"):
+            from ol.authoring.labels import PAGE_LABEL, label_index
+
+            label = link[1:]
+            names = label_index(self.workspace).get(label) if self.workspace else None
+            if names:
+                name = names[0]
+            elif PAGE_LABEL.fullmatch(label):
+                name = label.split("-", 1)[0]
+            else:
+                return None
+        else:
+            name = self.name(link)
         first = name.split("/")[0] if name else None
         return first if first in LEVELS else None
 
@@ -223,6 +237,26 @@ def marking_roles(workspace: Path | None) -> set[str]:
     return set()
 
 
+def taught_role(workspace: Path | None) -> str | None:
+    """The role for words in the language taught: the language's code, ``de``.
+
+    Args:
+        workspace: The language repository's root.
+
+    Returns:
+        The role's name, or None when the repository sets no ``language_code``.
+    """
+    config = workspace / "open-language.yml" if workspace else None
+    if config is None or not config.is_file():
+        return None
+    try:
+        data = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError:
+        return None
+    code = data.get("language_code") if isinstance(data, dict) else None
+    return code if isinstance(code, str) and code else None
+
+
 def unfenced_lines(body: str, offset: int = 0):
     """Yield (line number, text) for every line outside a plain code block.
 
@@ -256,6 +290,8 @@ def check_markup(rep, body: str, page: Page, offset: int = 0):
         offset: Lines above ``body`` in the file.
     """
     allowed = ROLES | marking_roles(page.workspace)
+    if code := taught_role(page.workspace):
+        allowed.add(code)
     if page.kind in INTERFACE_PAGES:
         allowed |= INTERFACE_ROLES
     registers = set(LIMITS["registers"])
@@ -492,8 +528,6 @@ def _check_links(rep, page: Page, line: int, where: str, items: list[str]):
     for item in items:
         for m in _LINK.finditer(item):
             link = m[2]
-            if page.target(link) is None:
-                continue
             linked = page.level_of(link)
             badge = re.match(r"\s*\{level\}`", item[m.end() :])
             if linked and page.level and linked != page.level and not badge:

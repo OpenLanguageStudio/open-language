@@ -4,11 +4,12 @@
      The shape and every limit are in docs/reference/page-standard.md.
      Replace {{PLACEHOLDERS}}; DELETE every template comment: no HTML comments
      may survive in the docs file.
-     FRONT MATTER: 'related:' lists page paths without .md, from the root with
-     a leading / or relative to this folder. The build draws them as the last
-     section, grouped by kind: write no '## Related articles' section. Only
-     pages the reader would not reach by the next-page link, and no other
-     article of this subcategory. 'skills:' names one or two skill ids of the
+     LABEL: the line above the H1 is the page's label, its path with hyphens:
+     a1/grammar/cases/dativ.md is (a1-grammar-cases-dativ)=. It never changes.
+     Every link to a page names its label: [the dative](#a1-grammar-cases-dativ).
+     RELATED ARTICLES: the last section lists by label the pages the reader
+     would not reach by the next-page link, and no other article of this
+     subcategory. FRONT MATTER: 'skills:' names one or two skill ids of the
      level page. 'tags:' comes from track-tags.yml. Leave a key out when the
      repository does not use it yet.
      'target-title:' is the goal in the language taught, one line. The build
@@ -18,7 +19,6 @@
 -->
 ---
 target-title: "{{NATIVE_TITLE: the goal in the language taught}}"
-related: ["{{/level/category/page: a page to read next, without .md}}"]
 skills: ["{{skill-id: an id from the level page's skills, one or two}}"]
 tags: ["{{tag: from track-tags.yml}}"]
 myst:
@@ -31,6 +31,7 @@ myst:
     author: "{{TITLE_FIELD_FROM_OPEN_LANGUAGE_YML}}"
 ---
 
+({{label}})=
 # {{ENGLISH_TITLE}}
 <!-- English, sentence case, five words or fewer. No level, no category, no
      number. The title finishes the phrase "How to ...", so it opens on a verb
@@ -40,7 +41,7 @@ myst:
 {{LEAD: one or two sentences, 20 to 50 words: what the page covers in plain
 words, using the main phrasing from keywords at least once.}}
 
-{{OPTIONAL SECOND PARAGRAPH: 40 to 120 words: the one idea that organises the
+{{OPTIONAL OPENING PARAGRAPH: 120 words or fewer: the one idea that organises the
 page, such as "formal or informal decides the questions". It never previews the
 sections below: explanation sits at the top of the section it explains. Link a
 technical term to the article that covers it, or write it as {term}`term` when
@@ -59,10 +60,10 @@ Delete it when the lead is enough.}}
 :::{admonition} Prerequisites
 :class: note
 Before reading this article, make sure you are comfortable with:
-- [{{Link text: the page's subject}}]({{/level/grammar/subcat/file.md}})
+- [{{Link text: the page's subject}}]({{#label}})
 <!-- Every link has its own text: never [](...). A link to a
      page of another level is followed by that level as a badge:
-     - [The passive](/b1/grammar/passiv.md) {level}`B1` -->
+     - [The passive](#b1-grammar-passiv) {level}`B1` -->
 :::
 <!-- CONDITIONAL: at most 3 links, and only when the goal truly cannot be
      used without that grammar (e.g. Polite Requests needs Konjunktiv II).
@@ -175,7 +176,13 @@ body, at most 3 on the page.}}
 :class: caution
 
 - *{{Wrong}}* → {{Right}}. ({{why}})
-- *{{Wrong}}* → {{Right}}. ({{why}}, learn more in [{{Link text}}]({{/level/grammar/page.md}}))
+- *{{Wrong}}* → {{Right}}. ({{why}}, learn more in [{{Link text}}]({{#label}}))
 :::
 <!-- Only mistakes that learners with the reader's language really make.
      A mistake another article explains ends with a link to it. -->
+
+## Related articles
+
+:::{related-articles}
+{{label: a page to read next, one on each line}}
+:::

@@ -4,6 +4,7 @@ myst:
     description: "German beach vocabulary: the sand, the sea and a day out."
     keywords: "german, a1, vocabulary, beach words in german"
 ---
+(a1-vocabulary-at-the-beach)=
 # At the beach
 
 Ten beach words in German: the sand, the sea and the things people carry there.

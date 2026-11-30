@@ -210,7 +210,8 @@ class BlockReader:
     NAMED_LINE: ClassVar[re.Pattern] = re.compile(r"([-a-z0-9_]+):(?:\s+(.*))?")
     # Example text reaches speech verbatim, so role markup and code are refused.
     BANNED: ClassVar[tuple[str, ...]] = ("`", "{", "}")
-    ROLE: ClassVar[re.Pattern] = re.compile(r"\{[a-z-]+\}`([^`]*)`")
+    ROLE: ClassVar[re.Pattern] = re.compile(r"\{[a-z-]+\}`([^`<]*?)(?:\s*<[^<>`]*>)?`")
+    """A role, keeping its text and leaving out the note a marked word may carry."""
     markdown: ClassVar[MarkdownIt] = MarkdownIt("commonmark").use(colon_fence_plugin)
 
     def read(

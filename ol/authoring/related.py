@@ -1,20 +1,29 @@
-"""The related articles an article lists in its front matter.
+"""The related articles an article lists in its Related articles section.
 
-An article names the pages a reader may want next under ``related:``::
+An article names the pages a reader may want next by their labels, in the
+``related-articles`` directive, the one thing its ``## Related articles``
+section holds::
 
-    related: [/a1/grammar/verbs/sein-und-haben, choose-between-du-and-sie]
+    ## Related articles
 
-Each entry is a page path without ``.md``, relative to the page's folder or,
-with a leading ``/``, from the root of the language repository. The build draws
-the list as the last section of the page, grouped by kind of page.
+    :::{related-articles}
+    a1-grammar-verbs-sein-und-haben
+    a1-how-to-choose-between-du-and-sie
+    :::
+
+The build draws the list grouped by kind of page. The ``related:`` key in the
+front matter, which held page paths, is retired: ``ol migrate`` moves it here.
 """
 
 from __future__ import annotations
 
 import posixpath
-from pathlib import Path
+import re
 
 KEY = "related"
+"""The retired front matter key."""
+DIRECTIVE = "related-articles"
+_OPEN = re.compile(r"^:::\{related-articles\}\s*$")
 
 
 def resolve(docname: str, entry: str) -> str:
@@ -32,50 +41,64 @@ def resolve(docname: str, entry: str) -> str:
     return posixpath.normpath(posixpath.join(posixpath.dirname(docname), entry))
 
 
-def problem(value) -> str | None:
-    """Why a ``related:`` value is not a list of page paths, or None when it is."""
-    if not isinstance(value, list) or not all(
-        isinstance(item, str) and item.strip() for item in value
-    ):
-        return (
-            "front matter 'related:' is a list of page paths, such as /a1/how-to/greet"
-        )
-    return None
+def directive_entries(body: str, offset: int = 0) -> list[tuple[int, str]]:
+    """The labels each ``related-articles`` directive of a page lists.
+
+    Args:
+        body: The page's Markdown, without its front matter.
+        offset: Lines above ``body`` in the file.
+
+    Returns:
+        Each label with its line, in page order.
+    """
+    found = []
+    inside = False
+    for number, line in enumerate(body.splitlines(), offset + 1):
+        if not inside:
+            inside = bool(_OPEN.match(line))
+        elif line.strip() == ":::":
+            inside = False
+        elif line.strip() and not line.strip().startswith(":"):
+            found.append((number, line.strip()))
+    return found
 
 
-def entries(fm: dict | None) -> list[str]:
-    """The entries of a page's ``related:`` list, or nothing when it is not sound."""
-    if not fm or KEY not in fm or problem(fm[KEY]):
-        return []
-    return [item.strip() for item in fm[KEY]]
-
-
-def check_entries(rep, fm: dict | None, docname: str, workspace: Path | None):
-    """Each entry is a page path, without ``.md``, naming another page that exists.
+def check_entries(
+    rep,
+    fm: dict | None,
+    body: str,
+    docname: str,
+    index: dict[str, list[str]] | None,
+    offset: int = 0,
+):
+    """Each entry is the label of another page that exists, and front matter has none.
 
     Args:
         rep: The page's report.
         fm: The page's front matter.
+        body: The page's Markdown, without its front matter.
         docname: The page's name.
-        workspace: The language repository's root.
+        index: The repository's labels, each with its pages, or None outside one.
+        offset: Lines above ``body`` in the file.
     """
-    if not fm or KEY not in fm:
+    if fm and KEY in fm:
+        rep.error(
+            "front matter 'related:' is retired: list the pages by their labels "
+            "in ':::{related-articles}' under '## Related articles' (ol migrate "
+            "moves them)"
+        )
+    if index is None:
         return
-    if why := problem(fm[KEY]):
-        rep.error(why)
-        return
-    for entry in entries(fm):
-        if entry.endswith(".md"):
+    seen = set()
+    for line, label in directive_entries(body, offset):
+        names = index.get(label)
+        if label in seen:
+            rep.error(f"line {line}: '{label}' is listed twice under Related articles")
+        seen.add(label)
+        if not names:
             rep.error(
-                f"front matter 'related:' entry '{entry}' ends in .md: write the "
-                "page path without it"
+                f"line {line}: Related articles lists '{label}', which is the label "
+                "of no page"
             )
-            continue
-        target = resolve(docname, entry)
-        if target == docname:
-            rep.error(f"front matter 'related:' entry '{entry}' is the page itself")
-        elif workspace and not (workspace / f"{target}.md").is_file():
-            rep.error(
-                f"front matter 'related:' entry '{entry}' names no page "
-                f"({target}.md does not exist)"
-            )
+        elif docname in names:
+            rep.error(f"line {line}: Related articles lists the page itself")

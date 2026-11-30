@@ -6,12 +6,10 @@ myst:
     description: "Meeting someone at a party in German: names, where people are from, and what they do."
     keywords: "german, a1, situations, at a party, meeting someone at a party"
 ---
+(a1-situations-at-a-party)=
 # At a party
 
 Lina is new in Freiburg and goes to a colleague's birthday party. At a party where she knows nobody, she meets Roman, who knows nobody either.
-
-:::{how-to-links}
-:::
 
 ## Hear it in practice
 
@@ -44,4 +42,6 @@ lina: Ich auch, seit einer Woche.
 
 ## Related articles
 
-- [](/a1/grammar/cases/nominativ.md)
+:::{related-articles}
+a1-grammar-cases-nominativ
+:::

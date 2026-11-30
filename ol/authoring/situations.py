@@ -164,7 +164,9 @@ def check_retired_boxes(rep, blocks: list[Block], fm: dict | None):
         blocks: The page's blocks.
         fm: The page's front matter.
     """
-    has_related = bool(fm) and "related" in fm
+    has_related = (bool(fm) and "related" in fm) or any(
+        block.is_directive("related-articles") for block in walk(blocks)
+    )
     for name in (SITUATIONS_BOX, HOW_TO_BOX):
         for block in _boxes(blocks, name):
             message = (

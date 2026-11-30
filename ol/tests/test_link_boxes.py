@@ -46,7 +46,7 @@ class Build:
             page.parent.mkdir(parents=True, exist_ok=True)
             page.write_text(text, encoding="utf-8")
         self.warnings = StringIO()
-        Sphinx(
+        self.app = Sphinx(
             str(self.src),
             str(self.src),
             str(self.out / builder),
@@ -55,7 +55,8 @@ class Build:
             status=None,
             warning=self.warnings,
             freshenv=self.fresh,
-        ).build()
+        )
+        self.app.build()
         self.fresh = False
         return self
 

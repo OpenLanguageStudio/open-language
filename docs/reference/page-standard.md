@@ -33,44 +33,73 @@ An article is these parts, in this order. The six category sections below fill i
 | # | Part | Rule | Check |
 |---|---|---|---|
 | 1 | Front matter | `html_meta.description` of 160 characters or fewer, written as the search snippet. `keywords` lists the phrasings a learner would type, and each is said in a sentence of the page, not only in a table cell (OL-W29). | V |
-| 2 | Title (H1) | One per page. English, sentence case, five words or fewer, no level, no category, no number. A vocabulary or topics pack's title carries only its ranks or its pack number (see Vocabulary and Topics). `target-title:` in the front matter names the goal in the language taught, and the build draws it straight under the H1 as a subtitle (see Front matter keys). | V (count, prefix, number), R (case) |
-| 3 | Lead paragraph | The first paragraph under the title. One or two sentences (20 to 50 words). Says what the page covers in plain words, and uses the main learner phrasing at least once. A vocabulary or topics pack's lead is one sentence of 8 to 30 words. | V |
-| 4 | Explanation paragraph | The second paragraph. States the one idea of the page in plain language (40 to 120 words). It never previews the sections below. Every technical term in it is linked, here or in the lead, so a term is not linked twice two paragraphs apart. Optional in how-to. A vocabulary or topics pack has none. | V |
-| 5 | Prerequisites | Optional admonition after the two opening paragraphs, before the first H2. At most 3 links, true dependencies only, each a list item whose link has its own text, `- [The accusative](/a1/grammar/cases/akkusativ.md)`. | V |
-| 6 | Body sections | The category's own sections (see below). In grammar, how-to, vocabulary and topics a body section may end in the track that practises it. | V |
+| 2 | Title (H1) | One per page, with the page's label on the line above it (see Labels). English, sentence case, five words or fewer, no level, no category, no number. A vocabulary or topics pack's title carries only its ranks or its pack number (see Vocabulary and Topics). `target-title:` in the front matter names the goal in the language taught, and the build draws it straight under the H1 as the title's subtitle (see Front matter keys). | V (label, count, prefix, number), R (case) |
+| 3 | Lead | The first paragraph under the title. One or two sentences, aiming for 20 to 50 words. Says what the page covers in plain words, and uses the main learner phrasing at least once. A vocabulary or topics pack's lead is one sentence, aiming for 8 to 30 words. | V (warning outside the counts) |
+| 4 | Opening paragraph | The paragraph after the lead. States the one idea of the page in plain language, in 120 words or fewer, and has no minimum. It never previews the sections below. Every technical term in it is linked, here or in the lead, so a term is not linked twice two paragraphs apart. One `:::{ol-examples}` box may follow it, and a paragraph after the box continues it. Optional in how-to. A vocabulary or topics pack has none. | V (warning over the count) |
+| 5 | Prerequisites | Optional admonition after the lead and the opening paragraph, before the first H2. At most 3 links, true dependencies only, each a list item whose link has its own text, `- [The accusative](#a1-grammar-cases-akkusativ)`. | V |
+| 6 | Body sections | The category's own sections (see below). In grammar, how-to, vocabulary and topics a track may close any H2 or H3 section: one or more audio blocks as the last blocks of the section (OL-W9). | V |
 | 7 | Hear it in practice | `## Hear it in practice` with the audio block, after the body and before the summary. Required only when no body section ends in a track. A vocabulary or topics pack has none. | V |
-| 8 | Summary | `## Summary`, as the template for the category shows. A vocabulary or topics pack has none. | V |
-| 9 | Related articles | Drawn by the build from `related:` in the front matter (see Front matter keys), as the last section of the page. The page has no `## Related articles` section of its own. | V, B |
+| 8 | Summary | `## Summary`, as the template for the category shows. It holds Key points and may hold other notices, at most one of each kind. A vocabulary or topics pack has none. | V |
+| 9 | Related articles | `## Related articles`, the last section, holding only the `related-articles` directive (see Related articles). It is named in the page's contents like any section. | V, B |
 
-Parts 3 and 4 together stay at 180 words or fewer, so the first screen on a phone shows what the page is and why it matters, then the first heading.
+The lead, the opening paragraph and the examples box between them aim for 180 words or fewer, so the first screen on a phone shows what the page is and why it matters, then the first heading. Going over is a warning.
 
 ### Front matter keys
 
 Besides `html_meta`, an article's front matter holds:
 
-- `related:` lists the pages a reader may want next, as page paths without `.md`, relative to the page's folder or from the root with a leading `/`: `related: [/a1/grammar/verbs/sein-und-haben, choose-between-du-and-sie]`. Each entry names a page that exists and is not the page itself. [V] An entry that names no page, ends in `.md` or is not a string stops the build. [B]
 - `target-title:` is the goal or topic in the language taught, one line of text: `target-title: Sich vorstellen`. The build draws it straight under the H1, as `<p class="ol-target-title" lang="de">`. It is a subtitle, not a heading, so no contents list names it. Every how-to article has one, and a how-to article without it is warned about. Any other article may have one. A value that is not one line of text fails. [V, B] No sentence of the page names the goal in the language taught instead, such as "German calls it *sich vorstellen*". [R]
 - `tags:` lists the tags of the article's tracks, each from the repository's `track-tags.yml` (see Tags).
 - `skills:` names one or two skills of the level page, by id: `skills: [a1-meet-people]`. Each id is a skill listed in `skills:` on the article's level page, `<level>/index.md`. A list of more than two, or an id the level page does not list, fails. An article with no `skills:` is warned about until its level is migrated. [V]
 
+`related:` is retired: the pages a reader may want next are listed in the page, under Related articles. A page that still holds it fails, and the build stops. `ol migrate` moves the entries. [V, B]
+
+### Labels
+
+Every page has a label, the stable name other pages link it by. It is a MyST target on the line above the title:
+
+```markdown
+(a1-grammar-articles-artikel)=
+# Definite and indefinite articles
+```
+
+- The label is the page's path when the page is first written, with `/` as `-`: `a1/grammar/articles/artikel` is `a1-grammar-articles-artikel`. A page at the top of the repository adds `-page`, so `terminology` is `terminology-page` and the label is never also a page name. It is lower-case letters and digits joined by hyphens. [V]
+- A label never changes, not even when the page moves: every link to the page keeps working. [R]
+- No two pages share a label. [V]
+- A page without a label fails, and the message gives the label it should have. `ol migrate` adds a label to every page that has none. [V]
+
 ### Related articles
 
-The build draws the page's `related:` entries as the last section, `## Related articles`, one group for each kind of page. The groups follow the category order, how to, situations, grammar, writing, vocabulary and topics, and a page that belongs to no category stands last under "More". Within a group the links keep the order of `related:`, and a page listed twice is linked once. Each link shows the target's title, and a page of another level is followed by that level as a level badge.
+Related articles is the last section of the page, after the Summary. It is the page's own H2, so the contents of the page name it, and it holds the `related-articles` directive and nothing else. The directive lists the pages by label, one on each line:
 
-- Only links the reader would not reach by the next-page link belong in `related:`. In a subcategory, a directory below a category such as `a1/grammar/articles/`, an article relates to no other article of that subcategory: the directory already relates them and the subcategory index links them all. Links outside the subcategory are fine. In a flat category directory, such as `b1/grammar/` or `a1/how-to/`, sharing the directory says nothing about two topics being related, so only the toctree neighbours are left out. [V]
-- The links the Situations and How to boxes drew are folded into the section: a how-to article links every situation whose `how-to:` front matter names it, and a situation links the how-to articles its own `how-to:` names. Both boxes are retired. A page with `related:` that still holds a box fails, and a page without `related:` is warned about. [V]
-- The section is drawn when the page has no hand-written `## Related articles` and at least one link. A page with both `related:` and a hand-written section fails and the build warns. A page with only the hand-written section is warned about until its links move into `related:`. [V, B]
+```markdown
+## Related articles
+
+:::{related-articles}
+a1-grammar-verbs-sein-und-haben
+a1-how-to-choose-between-du-and-sie
+:::
+```
+
+The build draws the list in the directive's place, one group for each kind of page. The groups follow the category order, how to, situations, grammar, writing, vocabulary and topics, and a page that belongs to no category stands last under "More". Within a group the links keep the directive's order. Each link shows the target's title, and a page of another level is followed by that level as a level badge.
+
+- Every label is the label of another page, and none is listed twice. [V] A label no page has, or the page's own, stops the build. [B]
+- The directive stands only in Related articles, and the section holds nothing else. [V]
+- Only links the reader would not reach by the next-page link belong in Related articles. In a subcategory, a directory below a category such as `a1/grammar/articles/`, an article relates to no other article of that subcategory: the directory already relates them and the subcategory index links them all. Links outside the subcategory are fine. In a flat category directory, such as `b1/grammar/` or `a1/how-to/`, sharing the directory says nothing about two topics being related, so only the toctree neighbours are left out. [V]
+- The links the Situations and How to boxes drew are folded into the section: a how-to article links every situation whose `how-to:` front matter names it, and a situation links the how-to articles its own `how-to:` names. The directive may be empty on such a page: the build draws the folded links. Both boxes are retired. A page with the directive that still holds a box fails, and a page without it is warned about. [V]
+- A page with folded links and no Related articles section of its own gets the section drawn as its last, though the page's contents do not name it. `ol migrate` gives such a page the section.
 
 ### Links in the text
 
-A link in a sentence, at the point where the reader needs it, is the main way pages connect. `related:` stays short: a few close neighbours.
+A link in a sentence, at the point where the reader needs it, is the main way pages connect. Related articles stays short: a few close neighbours.
 
-- Every link has its own text: `[the dative](/a1/grammar/cases/dativ.md)`. A link with empty text, `[](…)`, to a page that exists is warned about. To a page that does not exist it is an error. [V, B]
-- A link may name a page that does not exist yet, with the path the page should have. It is a wanted page. The source never changes: the link is an ordinary link, the build draws its text as plain text in `<span class="ol-wanted">` until the page exists, and the first build after the page is written draws a live link, with no edit to the linking page. It fails nothing. `ol validate` reports it as information, `ol wanted` lists every wanted page with the pages that link to it (`--format json` for a machine), and `ol check` prints the same list in its own section. [V, B]
-- A missing page close to one that exists is a broken link, not a wanted page, and is an error in `ol validate` and the build: "broken link, did you mean …?". Close means a page in the same directory whose file name is one letter away (two for a name of six letters or more), or a page of the same file name in another directory. [V, B]
-- A link names a page when its path ends in `.md`, or has no file suffix and holds a `/`. [V]
+- A link names a page by its label: `[the dative](#a1-grammar-cases-dativ)`. A link by path, such as `[the dative](/a1/grammar/cases/dativ.md)`, fails, and the message gives the label to use. `ol migrate` converts every path link. [V]
+- Every link has its own text. A link with empty text, `[](#label)`, to a page that exists is warned about. To a page that does not exist it is an error. [V, B]
+- A link may name a page that does not exist yet, by the label it will have: its intended path, joined by hyphens. It is a wanted page. The source never changes: the link is an ordinary link, the build draws its text as plain text in `<span class="ol-wanted">` until a page with that label exists, and the first build after that draws a live link, with no edit to the linking page. It fails nothing. `ol validate` reports it as information, `ol wanted` lists every wanted label with the pages that link to it (`--format json` for a machine), and `ol check` prints the same list in its own section. [V, B]
+- A label is wanted only when it has the shape of a page's path: a level, a category, then the name, such as `a1-grammar-cases-dativ`. A link to an anchor of another shape goes somewhere on the same page.
+- A missing label close to one that exists is a broken link, not a wanted page, and is an error in `ol validate` and the build: "broken link, did you mean …?". Close means one letter away for a label of five letters or fewer, two for a longer one. [V, B]
 - A link to a wanted page is for depth only: the page teaches its goal fully without it. Reviewers triage every wanted link before merge: they accept it, and the page is queued for writing, or the writer drops the link. Every wanted link left on the main branch is a page that has been commissioned. [R]
-- `related:` is not text: an entry there that names no page still stops the build. [B]
+- Related articles is not text: a label there that names no page still stops the build. [B]
 
 ### Tags
 
@@ -86,9 +115,9 @@ Without the file, tags are not checked.
 ### Headings
 
 - Only H1, H2 and H3 exist. There is no H4. [V]
-- An H3 appears only where the category's template names one: under `## Example: ...` in writing, to split one H2 into parallel forms in grammar, for group names under `## Key phrases` in how-to, and for the versions of a scene under `## Hear it in practice` in situations. An article has at most 6 H3, these included. [V]
-- No heading repeats a track's title, its `:title:` or its `:title-en:`. The audio block draws its own title, and a track's title never appears in the sidebar. [V]
-- An article has at most 7 H2. A page that needs more is two pages. [V]
+- An H3 appears only where the category's template names one: under `## Example: ...` in writing, to split one H2 into parallel forms in grammar, for group names under `## Key phrases` in how-to, and for the versions of a scene under `## Hear it in practice` in situations. An article aims for 6 H3 at most, these included. [V: warning over the count]
+- An article aims for 7 H2 at most. A page that needs more is usually two pages. [V: warning over the count]
+- An H2 or H3 may have a subtitle in the other language, the `subtitle` directive straight under the heading (see Components). [V]
 - A heading is 8 words or fewer, has no number and no closing punctuation, and does not address the reader. German words in a heading are in italics. [V]
 - A heading never repeats the heading of its parent. [V]
 
@@ -132,8 +161,8 @@ A notice is read as a break from the text. The fewer there are, the more each on
 
 - The free notices are `note`, `tip`, `important` and `warning`, each with its one meaning: `note` explains, `tip` helps a form stick, `important` is the rule a learner must not miss, `warning` names a trap. [V: kind] [R: meaning]
 - A titled notice is one of three, each with its class: Prerequisites (`note`), Common mistakes (`caution`) and Key points (`note`). No other title. [V]
-- A common mistake that another article explains ends with a link to it: "(learn more in [W-questions](/a1/grammar/questions/w-questions.md))". The link may name a wanted page. [R]
-- An article has at most 3 free notices, at most 1 in each H2 section, and at most 1 `important`. [V]
+- A common mistake that another article explains ends with a link to it: "(learn more in [W-questions](#a1-grammar-questions-w-questions))". The link may name a wanted page. [R]
+- An article aims for 3 free notices at most, and 1 `important` at most. A section may hold several. [V: warning over the counts]
 - A free notice holds 60 words or fewer. [V]
 - No notice holds another. [V]
 - A culture note is the `culture-note` directive, with the fixed title "Culture note" and a colour of its own. It may stand anywhere in the body of a how-to, grammar or writing article, holds 80 words or fewer, and an article has at most 3. It does not count toward the free notices. A `## Culture note` heading is warned about: write the note as the directive. [V] It is short and concrete, about how people live with the language. [R]
@@ -167,14 +196,14 @@ Where a page genuinely differs, add up to the limit shown for "other sections" b
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | Opening paragraphs | Lead and explanation, as in the frame. |
+| 1 | Opening | The lead and the opening paragraph, as in the frame. An examples box may follow the opening paragraph. |
 | 2 | Form sections | One to three H2s on how the structure is built. Names say the question, such as *The forms: der, die, das*. |
 | 3 | Use sections | One to three H2s on when and why it is used. |
 | 4 | Contrast | Optional H2 on how it differs from the structure learners confuse it with. |
-| 5 | Common mistakes | An admonition in the last body section, at least one. |
+| 5 | Common mistakes | Optional. An admonition in the Summary or in the last body section, never in an earlier section. |
 | 6 | Closing | Hear it in practice when no section ends in a track, Summary, Related articles. |
 
-Form, use and contrast sections together do not exceed 5 H2s. Inline examples sit in `:::{ol-examples}`, which names its one presenter with `:presenters:`, at most 3 pairs per section.
+Form, use and contrast sections together aim for 5 H2s at most; more is a warning. There is no Cheat sheet section. Inline examples sit in `:::{ol-examples}`, which names its one presenter with `:presenters:`, at most 3 pairs per section.
 
 ### How to
 
@@ -182,7 +211,7 @@ The H1 finishes the phrase "How to ...", so it opens on a verb in its base form:
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | Opening paragraphs | The lead, then optionally a second paragraph that states the one idea that organises the page (on *Introduce yourself*: formal or informal decides the questions). It never previews later sections. |
+| 1 | Opening | The lead, then optionally an opening paragraph that states the one idea that organises the page (on *Introduce yourself*: formal or informal decides the questions). It never previews later sections. |
 | 2 | `## When to use it` | The situations the goal arises in. Once a situation article names the page in its `how-to:` front matter, the situations are listed under Related articles and the section is removed. [V] |
 | 3 | `## Key phrases` | The phrases, grouped by situation with H3 group names. Two columns at most. |
 | 4 | Other sections | Zero to three H2s, such as how the phrases change with register. Each ends in its track where it has one: a page with a formal and an informal track gives each its own section and closes it with its track. |
@@ -197,8 +226,8 @@ One everyday scene, heard. A situation article shows a how-to goal reached and t
 | Order | Section | Rule |
 |---|---|---|
 | 1 | Front matter `how-to:` | One to three links to how-to articles at the article's level or below, in the form `/a1/how-to/introduce-yourself.md`. [V] |
-| 2 | Lead | One or two sentences, 20 to 50 words, setting the scene: who, where, what is happening. There is no explanation paragraph. [V] |
-| 3 | Related articles | The how-to articles named in `how-to:` are linked under Related articles. The retired `:::{how-to-links}` box is allowed straight after the lead and is warned about. [V] |
+| 2 | Lead | One or two sentences, aiming for 20 to 50 words, setting the scene: who, where, what is happening. There is no opening paragraph. [V] |
+| 3 | Related articles | The how-to articles named in `how-to:` are linked under Related articles, at the end of the page. The retired `:::{how-to-links}` box is allowed straight after the lead and is warned about. [V] |
 | 4 | `## Hear it in practice` | One `dialogue`, `correspondence` or `passage` block, or two for two versions of one scene, each under its own H3. A dialogue has 6 to 20 lines. [V] |
 | 5 | `## What to listen for` | Two to four bullets of 30 words or fewer, each pointing at one line of the scene. [V] |
 | 6 | Closing | Related articles, optional. |
@@ -209,7 +238,7 @@ A situation article has no tables, no examples boxes, no Key points and no Commo
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | Opening paragraphs | Lead and explanation: what the text type is and when it is needed. |
+| 1 | Opening | The lead and the opening paragraph: what the text type is and when it is needed. |
 | 2 | `## Example: <Situation>` | The model text, a note of 60 words or fewer on why it works, and `### Hear it in practice`. One or two examples. The model text has 60 words or more. |
 | 3 | `## Building blocks` | The phrases that frame the register. |
 | 4 | Closing | Summary, Related articles. |
@@ -218,13 +247,13 @@ A situation article has no tables, no examples boxes, no Key points and no Commo
 
 One pack of a series: words that share one rule of the language, in frequency order (ADR 4). A series continues across levels. The H1 is the series and its ranks, from the pack number in the file name: `regular-verbs-1` is **Regular verbs: Top 10** and `regular-verbs-2` is **Regular verbs: 11 to 20**. The ranks are joined by "to". A closed set listed under `closed_sets` in `specs.yml` gives no ranks: **Dative prepositions**, then **Dative prepositions 2**. Any other number in the title is an error. [V]
 
-A pack is a way to read ten words and hear them, so its page is minimal: the title and its subtitle, a lead of one sentence, `## The words` with the table and its track, and the related articles. It has no explanation paragraph, no other section, no Hear it in practice, no Summary and no key points. [V]
+A pack is a way to read ten words and hear them, so its page is minimal: the title and its subtitle, a lead of one sentence, `## The words` with the table and its track, and the related articles. It has no opening paragraph, no other section, no Hear it in practice, no Summary and no key points. [V]
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | Lead | One sentence of 8 to 30 words saying what the pack is: for a series, its rule. "The ten most common regular verbs: verbs that keep the same vowel in every form of the present tense." Every pack of a series repeats it, so it stays short. No explanation paragraph follows it. [V] |
+| 1 | Lead | One sentence of 8 to 30 words saying what the pack is: for a series, its rule. "The ten most common regular verbs: verbs that keep the same vowel in every form of the present tense." Every pack of a series repeats it, so it stays short. No opening paragraph follows it. [V] |
 | 2 | `## The words` | One table of exactly 10 words: fewer or more is a warning, under 10 or over 20 an error. A closed set holds the whole set, at most 20. One to four columns: the first holds the word with its translation stacked, and only the first carries a translation. The others hold the word's forms, each under a header, with no Notes column. A verb series uses the textbook layout, `Infinitiv \| Präsens \| Präteritum \| Perfekt`: *nehmen*, *nimmt*, *nahm*, *hat genommen*. The track stands directly under the table, and the section holds nothing else. Every word appears in the track, and every line makes the rule heard: a verb's lines give its present forms and its past. [V] |
-| 3 | Related articles | Drawn from `related:`, as on every article. |
+| 3 | Related articles | The directive's list, as on every article. |
 
 ### Topics
 
@@ -234,9 +263,9 @@ A topics pack has the minimal page of a vocabulary pack: title, a lead of one se
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | Lead | One sentence of 8 to 30 words naming the field. No explanation paragraph follows it. [V] |
+| 1 | Lead | One sentence of 8 to 30 words naming the field. No opening paragraph follows it. [V] |
 | 2 | `## The words` | One table of exactly 10 words: fewer or more is a warning, under 10 or over 20 an error. One to four columns: the word with its translation stacked first, then its forms, such as a noun's plural, each under a header, with no Notes column. The track stands directly under the table, and every word appears in it in a sentence. [V] |
-| 3 | Related articles | Drawn from `related:`, as on every article. |
+| 3 | Related articles | The directive's list, as on every article. |
 
 A pack that runs short of words at its level is filled from beyond the level's word list, with the most frequent words that fit. [R]
 
@@ -305,7 +334,7 @@ A change meets the Open Language standard when `ol check` passes. It runs, in or
 
 1. `ol validate` for every V rule, against the baseline in `.ol-validate-baseline`, which only shrinks. The wanted pages are listed after it, for review, and fail nothing.
 2. The menu step for every M rule. Its errors are never baselined.
-3. `ol docs` with warnings as errors, for the B rules: unresolved terms and `related:` entries. A link in the text to a page that does not exist yet is a wanted page, and fails nothing.
+3. `ol docs` with warnings as errors, for the B rules: unresolved terms and Related articles labels. A link in the text to a page that does not exist yet is a wanted page, and fails nothing.
 4. A render check that opens every built page at 360 pixels and fails if a page scrolls sideways. A table or code block scrolling inside its own box does not count.
 
 The R rules are the review rubric. A pull request description lists the rubric questions answered, and the reviewer ticks them. A change to a rule is a change to this page and to `specs.yml` in the same pull request.

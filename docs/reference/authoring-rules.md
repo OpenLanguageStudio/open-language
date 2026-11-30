@@ -112,11 +112,22 @@ On a level page, write the skills once under `skills:` in the front matter, each
 
 ## Related articles
 
-List related pages under `related:` in the front matter, as page paths without `.md`: relative to the page's folder, or from the root with a leading `/`. Write `related: [/a1/grammar/verbs/sein-und-haben, choose-between-du-and-sie]`. The build draws them as the last section, `## Related articles`, grouped by kind of page. Do not write the section, and write no `:::{situations}` or `:::{how-to-links}` box: the links they drew are drawn there too. A how-to article keeps `## When to use it` until a situation names it, and then the situations replace the section. An entry that names no page stops the build.
+End the page with `## Related articles`, holding only the `related-articles` directive, which lists the pages by label, one on each line:
 
-Keep `related:` short: a few close neighbours. The main way pages connect is a link in the text, at the point where the reader needs it, and every link has its own text: `[the dative](/a1/grammar/cases/dativ.md)`, never `[](…)`.
+```markdown
+## Related articles
 
-Write as if every article the page needs exists. When something needs its own explanation, link to the article that should hold it, with an ordinary link and the path it should have (`<level>/<category>/<file-name>.md`). It is a wanted page:
+:::{related-articles}
+a1-grammar-verbs-sein-und-haben
+a1-how-to-choose-between-du-and-sie
+:::
+```
+
+The build draws the list grouped by kind of page. Write no `:::{situations}` or `:::{how-to-links}` box: the links they drew are drawn there too, and the directive may be empty on a page that has only those. `related:` in the front matter is retired. A how-to article keeps `## When to use it` until a situation names it, and then the situations replace the section. A label that names no page stops the build.
+
+Keep Related articles short: a few close neighbours. The main way pages connect is a link in the text, at the point where the reader needs it, and every link has its own text: `[the dative](#a1-grammar-cases-dativ)`, never `[](…)`.
+
+Write as if every article the page needs exists. When something needs its own explanation, link to the article that should hold it, with an ordinary link to the label it will have: its intended path with hyphens, `#<level>-<category>-<file-name>`. It is a wanted page:
 
 - The source never changes. Add no marker or TODO. Until the page exists the build shows the link's text as plain text, and the first build after the page is written turns it into a live link, with no edit to the linking page.
 - A wanted link fails nothing, but a missing page close to one that exists is a broken link, an error with "did you mean …?". Check the path against the pages that exist before you write it.

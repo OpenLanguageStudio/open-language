@@ -22,7 +22,7 @@ _PARSER.use(colon_fence_plugin).use(deflist_plugin)
 
 _DIRECTIVE = re.compile(r"\{([a-z-]+)\}\s*(.*)")
 _OPTION = re.compile(r"^:[a-z-]+:")
-_NOT_PROSE = {"audio-examples", "toctree", "glossary", "code-block"}
+_NOT_PROSE = {"audio-examples", "toctree", "glossary", "code-block", "related-articles"}
 
 ROLE = re.compile(r"\{([a-z-]+)\}`([^`]*)`")
 EXPLICIT_TARGET = re.compile(r"^(.*?)\s*<([^<>]+)>$", re.S)
@@ -141,6 +141,10 @@ def _directive(token: Token, line: int) -> Block:
     return block
 
 
+_TARGET = re.compile(r"\([^()\s]+\)=")
+"""A MyST target on a line of its own, such as ``(a1-grammar-dativ)=``."""
+
+
 def parse(body: str, offset: int = 0) -> list[Block]:
     """Read a page's Markdown into its top-level blocks.
 
@@ -163,7 +167,10 @@ def parse(body: str, offset: int = 0) -> list[Block]:
             blocks.append(Block("heading", line, _inline(tokens[i + 1]), level=level))
             end = _consume(tokens, i)
         elif token.type == "paragraph_open":
-            blocks.append(Block("paragraph", line, _inline(tokens[i + 1])))
+            text = _inline(tokens[i + 1])
+            if not _TARGET.fullmatch(text.strip()):
+                # A MyST target, such as a page's label, is not a paragraph.
+                blocks.append(Block("paragraph", line, text))
             end = _consume(tokens, i)
         elif token.type == "table_open":
             end = _consume(tokens, i)

@@ -136,9 +136,7 @@ def test_related_articles_group_topics_after_vocabulary(tmp_path):
     done = course(
         tmp_path,
         a1__topics__family_1="# Family\n\nText.\n",
-        a1__extra=page(
-            "[/a1/topics/family-1, /a1/vocabulary/food-1, /a1/how-to/thank]"
-        ),
+        a1__extra=page("a1-topics-family-1", "a1-vocabulary-food-1", "a1-how-to-thank"),
     )
     assert kinds(done, "a1/extra") == ["How to", "Vocabulary", "Topics"]
 
