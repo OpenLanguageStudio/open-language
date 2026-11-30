@@ -35,26 +35,23 @@ myst:
 
 # {{SERIES: e.g. "Regular verbs"}}: {{RANKS: "Top 10" for pack 1, "11 to 20" for pack 2}}
 
-{{LEAD: one or two sentences, 20 to 50 words: the series and its rule, using
-the main phrasing from keywords at least once.}}
-
-{{EXPLANATION: 40 to 120 words: the rule these words share, and what the
-track makes the learner hear. Write every technical term in it as
-{term}`term`.}}
+{{LEAD: one sentence, 8 to 30 words, saying what the pack is: the series
+and its rule, using the main phrasing from keywords. Every pack of the series
+repeats it, so keep it short: "The ten most common regular verbs: verbs that
+keep the same vowel in every form of the present tense." No explanation
+paragraph follows it.}}
 
 ## The words
 
-| Word | Notes |
-|---|---|
-| {stack}`{{word}} \| {{translation}}` | {{the forms the rule needs: for a verb its changed present form and its past}} |
-<!-- One table of exactly 10 words, in frequency order. Two columns: the stack
-     role shows the translation beneath the word. -->
-
-## {{OTHER_SECTION_HEADING_ENGLISH: e.g. "Words that look alike"}}
-
-{{OPTIONAL: zero to two sections of this kind.}}
-
-## Hear it in practice
+| {{WORD_HEADER: e.g. "Infinitiv"}} | {{FORM_HEADER: e.g. "Präsens"}} | {{FORM_HEADER: e.g. "Präteritum"}} | {{FORM_HEADER: e.g. "Perfekt"}} |
+|---|---|---|---|
+| {stack}`{{word}} \| {{translation}}` | {{form}} | {{form}} | {{form}} |
+<!-- One table of exactly 10 words, in frequency order. The first column holds
+     the word with its translation beneath it, written with the stack role, and
+     only the first column carries a translation. The other columns, up to
+     three, hold the word's forms, each under a header: for verbs the textbook
+     layout, Infinitiv | Präsens | Präteritum | Perfekt (nehmen | nimmt | nahm |
+     hat genommen). A table may have fewer columns. No Notes column. -->
 
 :::{audio-examples}
 :track: {{level_lc}}/vocabulary/{{track-name}}
@@ -64,12 +61,8 @@ track makes the learner hear. Write every technical term in it as
 {{Native sentence 1}}
 : {{English translation 1}}
 :::
-<!-- REQUIRED only when no body section ends in a track: every word of the
-     pack appears, and every line makes the learner hear the rule. A verb
-     gets a present line or two and a past line. A track may instead close
-     the section it practises. The block writes the track this page names (see
-     templates/audio-examples-block.md). -->
-
-## Summary
-
-{{The rule the pack drills, in a sentence or two.}}
+<!-- The track stands directly under the table, inside The words, and The words
+     holds nothing else. Every word of the pack appears, and every line makes
+     the learner hear the rule. A verb gets a present line or two and a past
+     line. The page has no other section: no Summary, no Key points. The block
+     writes the track this page names (see templates/audio-examples-block.md). -->

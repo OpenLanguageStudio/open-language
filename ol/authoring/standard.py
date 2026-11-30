@@ -89,16 +89,33 @@ def _learner_phrasings(fm, language, level, category) -> list[str]:
 
 
 def _explanation_left_out(opening, category) -> bool:
-    """Whether a category that may leave out the explanation paragraph has."""
-    optional = SPECS["types"].get(category, {}).get("optional_explanation")
+    """Whether the opening has no explanation paragraph, as its category allows.
+
+    A category with ``no_explanation`` never has one. A category with
+    ``optional_explanation`` has none when its second block is no paragraph.
+    """
+    spec = SPECS["types"].get(category, {})
+    if spec.get("no_explanation"):
+        return True
+    optional = spec.get("optional_explanation")
     return bool(optional) and (len(opening) < 2 or opening[1].kind != "paragraph")
+
+
+def _lead_limits(category) -> tuple[int, int, int]:
+    """The lead's lowest and highest word count and its most sentences."""
+    spec = SPECS["types"].get(category, {})
+    low, high = spec.get(
+        "lead_words", (COMMON["lead_min_words"], COMMON["lead_max_words"])
+    )
+    return low, high, spec.get("lead_max_sentences", COMMON["lead_max_sentences"])
 
 
 def check_opening(rep, opening, fm, language, level, category):
     """The lead, the explanation and the optional Prerequisites.
 
     A how-to article may leave out the explanation, the paragraph that states
-    the page's one idea.
+    the page's one idea, and a word pack has none: its lead is one sentence
+    saying what the pack is.
 
     Args:
         rep: The page's report.
@@ -117,16 +134,16 @@ def check_opening(rep, opening, fm, language, level, category):
     lead = opening[0]
     lead_text = plain(lead.text)
     lead_words = word_count(lead_text)
-    if not COMMON["lead_min_words"] <= lead_words <= COMMON["lead_max_words"]:
+    low, high, most = _lead_limits(category)
+    if not low <= lead_words <= high:
         rep.error(
             f"line {lead.line}: lead paragraph is {lead_words} words (it has "
-            f"{COMMON['lead_min_words']} to {COMMON['lead_max_words']})"
+            f"{low} to {high})"
         )
     count = len(sentences(lead_text))
-    if count > COMMON["lead_max_sentences"]:
+    if count > most:
         rep.error(
-            f"line {lead.line}: lead paragraph is {count} sentences (maximum "
-            f"{COMMON['lead_max_sentences']})"
+            f"line {lead.line}: lead paragraph is {count} sentences (maximum {most})"
         )
     phrasings = _learner_phrasings(fm, language, level, category)
     if phrasings and not any(p in lead_text.lower() for p in phrasings):
@@ -163,6 +180,14 @@ def check_opening(rep, opening, fm, language, level, category):
         if block.is_directive("admonition", "Prerequisites"):
             continue
         if category == "how-to" and block.is_directive(SITUATIONS_BOX):
+            continue
+        if block.kind == "paragraph" and SPECS["types"].get(category, {}).get(
+            "no_explanation"
+        ):
+            rep.error(
+                f"line {block.line}: a {category} page opens with its lead alone: "
+                "no explanation paragraph follows it"
+            )
             continue
         also = f" and the {SITUATIONS_BOX} box" if category == "how-to" else ""
         rep.error(
@@ -344,6 +369,8 @@ def check_table(rep, block, ctype, translation_headers):
     limit = COMMON["table_max_columns"]
     if ctype == "grammar":
         limit = COMMON["forms_table_max_columns"]
+    elif ctype in PACK_CATEGORIES:
+        limit = SPECS["types"][ctype]["word_table_columns"][1]
     columns = len(block.header)
     if columns > limit:
         rep.error(f"{where}: {columns} columns (maximum {limit})")
@@ -734,8 +761,14 @@ def check_writing(rep, found):
             )
 
 
-def check_word_pack(rep, found):
-    """The words stand in one two-column table with stacked translations."""
+def check_word_pack(rep, found, ctype):
+    """The words: one table, the word stacked on its translation first, then its track.
+
+    The first column holds each word with its translation under it, written
+    with the stack role, and the columns after it hold the word's forms, with
+    no stack role. The track stands directly under the table, and The words
+    holds nothing else.
+    """
     section = _section(found, "The words")
     if section is None:
         return
@@ -744,11 +777,12 @@ def check_word_pack(rep, found):
         rep.error(
             f"line {section.line}: 'The words' holds one table, found {len(tables)}"
         )
+    low, high = SPECS["types"][ctype]["word_table_columns"]
     for table in tables:
-        if len(table.header) != 2 or plain(table.header[-1]) != "Notes":
+        if not low <= len(table.header) <= high:
             rep.error(
-                f"table (line {table.line}): the word table has two columns, the "
-                "word and Notes"
+                f"table (line {table.line}): the word table has {low} to {high} "
+                f"columns, found {len(table.header)}"
             )
         for row in table.rows:
             if "{stack}`" not in row[0]:
@@ -757,6 +791,23 @@ def check_word_pack(rep, found):
                     "written with the stack role"
                 )
                 break
+        for row in table.rows:
+            if any("{stack}`" in cell for cell in row[1:]):
+                rep.error(
+                    f"table (line {table.line}): only the first column carries "
+                    "the translation, with the stack role: the other columns "
+                    "hold the word's forms"
+                )
+                break
+    kinds = [
+        "table" if block.kind == "table" else "track" if _is_track(block) else "other"
+        for block in section.blocks
+    ]
+    if kinds != ["table", "track"]:
+        rep.error(
+            f"line {section.line}: 'The words' holds the word table and, directly "
+            "under it, its track, and nothing else",
+        )
 
 
 def check_situations(rep, found):
@@ -777,8 +828,8 @@ CATEGORY_CHECKS = {
     "how-to": check_how_to,
     "situations": check_situations,
     "writing": check_writing,
-    "vocabulary": check_word_pack,
-    "topics": check_word_pack,
+    "vocabulary": lambda rep, found: check_word_pack(rep, found, "vocabulary"),
+    "topics": lambda rep, found: check_word_pack(rep, found, "topics"),
 }
 
 

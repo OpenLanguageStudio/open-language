@@ -50,6 +50,11 @@
 #   tracks_in_sections: a body section may end in its track, and Hear it in
 #     practice is needed only when no body section does
 #   optional_explanation: the second opening paragraph may be left out
+#   no_explanation: the opening is the lead alone, with no explanation after it
+#   lead_words / lead_max_sentences: the lead's limits, in place of the common ones
+#   word_table_columns: [low, high] columns of the table under "The words"; the
+#     first holds the word with its stacked translation, no other uses the stack
+#     role, and The words holds that table and its track, nothing else
 #   require_target_title: no `target-title:` in the front matter is a warning
 #   ordered: toctree order in the category index is the learning sequence
 #   min_pack_words / max_pack_words: rows in the table under "The words"
@@ -314,20 +319,21 @@ types:
 
   # Vocabulary packs: one series each, words that share one rule (ADR 4).
   vocabulary:
+    # A pack is a way to read ten words and hear them: the title, a lead of
+    # one sentence, The words with the table and its track, and nothing else.
     sections:
       - heading: The words
-      - other: true
-        count: [0, 2]
-      - heading: Hear it in practice
-        count: [0, 1]
-      - heading: Summary
       - heading: Related articles
         count: [0, 1]
+    lead_words: [8, 30]
+    lead_max_sentences: 1
+    no_explanation: true
+    # The word with its stacked translation, then up to three of its forms.
+    word_table_columns: [1, 4]
     require_examples_div: false
     require_summary_admonitions: false
     require_common_mistakes: false
     min_audio_examples: 1
-    tracks_in_sections: true
     ordered: false
     english_filename: true
     # A pack holds exactly pack_words words; outside the range is an error.
@@ -345,20 +351,21 @@ types:
 
   # Topics packs: one word field each, mostly nouns (ADR 4).
   topics:
+    # A pack is a way to read ten words and hear them: the title, a lead of
+    # one sentence, The words with the table and its track, and nothing else.
     sections:
       - heading: The words
-      - other: true
-        count: [0, 2]
-      - heading: Hear it in practice
-        count: [0, 1]
-      - heading: Summary
       - heading: Related articles
         count: [0, 1]
+    lead_words: [8, 30]
+    lead_max_sentences: 1
+    no_explanation: true
+    # The word with its stacked translation, then up to three of its forms.
+    word_table_columns: [1, 4]
     require_examples_div: false
     require_summary_admonitions: false
     require_common_mistakes: false
     min_audio_examples: 1
-    tracks_in_sections: true
     ordered: false
     english_filename: true
     # A pack holds exactly pack_words words; outside the range is an error.

@@ -6,30 +6,22 @@ myst:
 ---
 # At the beach
 
-This pack gathers beach words in German, from the sand and the sea to the towel and the ice cream.
-
-A day at the sea needs few words, and most of them are nouns learned with their article. The list below runs from the place to the things people carry there. Each word comes with its translation beneath it, and the notes give the plural or a point about its use.
+Ten beach words in German: the sand, the sea and the things people carry there.
 
 ## The words
 
-| Word | Notes |
+| Word | Plural |
 |---|---|
-| {stack}`der Strand \| beach` | Plural *die Strände*. |
-| {stack}`das Meer \| sea` | Plural *die Meere*. |
-| {stack}`die Sonne \| sun` | Rarely plural. |
-| {stack}`der Sand \| sand` | No plural. |
-| {stack}`das Wasser \| water` | No plural in everyday use. |
-| {stack}`der Urlaub \| holiday` | Plural *die Urlaube*. |
-| {stack}`das Eis \| ice cream` | Also means ice. |
-| {stack}`der Hut \| hat` | Plural *die Hüte*. |
-| {stack}`das Handtuch \| towel` | Plural *die Handtücher*. |
-| {stack}`schwimmen \| to swim` | A verb. |
-
-## Words that look alike
-
-*Das Meer* is the sea, and *der See* is a lake.
-
-## Hear it in practice
+| {stack}`der Strand \| beach` | die Strände |
+| {stack}`das Meer \| sea` | die Meere |
+| {stack}`die Sonne \| sun` | die Sonnen |
+| {stack}`der Sand \| sand` | die Sande |
+| {stack}`das Wasser \| water` | die Wasser |
+| {stack}`der Urlaub \| holiday` | die Urlaube |
+| {stack}`das Eis \| ice cream` | die Eis |
+| {stack}`der Hut \| hat` | die Hüte |
+| {stack}`das Handtuch \| towel` | die Handtücher |
+| {stack}`der Ball \| ball` | die Bälle |
 
 :::{audio-examples}
 :track: a1/vocabulary/at-the-beach-1
@@ -64,8 +56,8 @@ Der Hut ist neu.
 Das Handtuch liegt im Sand.
 : The towel is lying in the sand.
 
-Wir schwimmen im Meer.
-: We are swimming in the sea.
+Der Ball ist rot.
+: The ball is red.
 
 Ich liege in der Sonne.
 : I am lying in the sun.
@@ -73,7 +65,3 @@ Ich liege in der Sonne.
 Wir essen ein Eis.
 : We are eating an ice cream.
 :::
-
-## Summary
-
-The beach words are mostly nouns, learned with their article.

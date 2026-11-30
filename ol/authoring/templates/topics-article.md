@@ -31,26 +31,19 @@ myst:
 
 # {{FIELD: e.g. "Family"}} {{PACK_NUMBER: as in the file name}}
 
-{{LEAD: one or two sentences, 20 to 50 words: the field, using the main
-phrasing from keywords at least once.}}
-
-{{EXPLANATION: 40 to 120 words: what the words have in common and where they
-come up together. Write every technical term in it as {term}`term`.}}
+{{LEAD: one sentence, 8 to 30 words, saying what the pack is: the field,
+using the main phrasing from keywords. No explanation paragraph follows it.}}
 
 ## The words
 
-| Word | Notes |
+| {{WORD_HEADER: e.g. "Wort"}} | {{FORM_HEADER: e.g. "Plural"}} |
 |---|---|
-| {stack}`{{word}} \| {{translation}}` | {{for a noun its gender and plural, for any other word its use}} |
+| {stack}`{{word}} \| {{translation}}` | {{form: for a noun its plural}} |
 <!-- One table of exactly 10 words, the words that come up together next to
-     each other. Two columns: the stack role shows the translation beneath
-     the word. -->
-
-## {{OTHER_SECTION_HEADING_ENGLISH: e.g. "Words that look alike"}}
-
-{{OPTIONAL: zero to two sections of this kind.}}
-
-## Hear it in practice
+     each other. The first column holds the word, a noun with its article, and
+     its translation beneath it, written with the stack role, and only the first
+     column carries a translation. Up to three more columns hold the word's
+     forms, each under a header. No Notes column. -->
 
 :::{audio-examples}
 :track: {{level_lc}}/topics/{{track-name}}
@@ -60,11 +53,7 @@ come up together. Write every technical term in it as {term}`term`.}}
 {{Native sentence 1}}
 : {{English translation 1}}
 :::
-<!-- REQUIRED only when no body section ends in a track: every word of the
-     pack appears in a sentence. A track may instead close the section it
-     practises. The block writes the track this page names (see
-     templates/audio-examples-block.md). -->
-
-## Summary
-
-{{What the field comes to, in a sentence or two.}}
+<!-- The track stands directly under the table, inside The words, and The words
+     holds nothing else. Every word of the pack appears in a sentence. The page
+     has no other section: no Summary, no Key points. The block writes the track
+     this page names (see templates/audio-examples-block.md). -->

@@ -6,13 +6,20 @@
 
 ### Added
 
-- A sixth category, `topics` (ADR 4). A topics pack holds the words of one field, mainly nouns, titled by the field and numbered per topic: "Family 1", `family-1`. It has its own template, `topics-article.md`, the same sections and word-table rules as a vocabulary pack, and the sidebar name Topics. A level lists it after vocabulary, and Related articles groups topics pages after vocabulary pages.
+- A sixth category, `topics` (ADR 4). A topics pack holds the words of one field, mainly nouns, titled by the field and numbered per topic: "Family 1", `family-1`. It has its own template, `topics-article.md`, the same page and word-table rules as a vocabulary pack, and the sidebar name Topics. A level lists it after vocabulary, and Related articles groups topics pages after vocabulary pages.
 - A pack of other than 10 words is warned about, in vocabulary and topics. The error for a pack under 10 or over 20 words stays.
 - `closed_sets` under `vocabulary` in `specs.yml` lists the series learned whole: `accusative-prepositions`, `dative-prepositions` and `two-way-prepositions`. A pack of a closed set holds the whole set, so only the maximum of 20 words applies to it, and its title gives no ranks.
 - A pack title may carry its ranks or its pack number. A vocabulary pack gives the ranks its pack number stands for, "Regular verbs: Top 10" for `regular-verbs-1` and "Regular verbs: 11 to 20" for `regular-verbs-2`. A topics pack, and a closed set from its second pack, may end in its pack number. Ranks or a number that do not match the file name fail, and any other number in a title still fails.
 
+### Changed: checks that can fail content that passed 0.19.0 (breaking)
+
+- A vocabulary or topics pack page is minimal (ADR 4): the title, a lead of one sentence, `## The words` and Related articles. The lead is one sentence of 8 to 30 words, in place of one or two of 20 to 50, and an explanation paragraph after it fails. `## Summary` is no longer required, and a Summary, Hear it in practice or any other section fails.
+- `## The words` holds the word table and, directly under it, its track, and nothing else.
+- The word table has one to four columns. The first holds the word with its stacked translation, and a stack role in any other column fails. The other columns hold the word's forms under their own headers, such as `Infinitiv | Präsens | Präteritum | Perfekt`, and the Notes column is no longer required.
+
 ### Changed
 
+- The vocabulary and topics templates, the authoring rules, the page standard and the review rubric describe the minimal pack page.
 - Vocabulary packs are series: words that share one rule of the language, in frequency order, continuing across levels (ADR 4). `vocabulary-article.md`, the authoring rules, the page standard and the review rubric say so. Theme packs move to `topics`.
 - The authoring rules drop "a theme that cannot fill a pack with words at its level waits for a higher level". A pack that runs short is filled from beyond the level's word list.
 

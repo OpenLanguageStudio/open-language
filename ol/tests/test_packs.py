@@ -23,8 +23,8 @@ from ol.cli import app
 
 VOCABULARY_TITLE = "# At the beach\n"
 TOPICS_TITLE = "# Family 1\n"
-VOCABULARY_ROW = "| {stack}`schwimmen \\| to swim` | A verb. |\n"
-TOPICS_ROW = "| {stack}`die Großmutter \\| grandmother` | Plural *die Großmütter*. |\n"
+VOCABULARY_ROW = "| {stack}`der Ball \\| ball` | die Bälle |\n"
+TOPICS_ROW = "| {stack}`die Großmutter \\| grandmother` | die Großmütter |\n"
 
 
 def pack(root: Path, category: str, name: str, text: str):
@@ -270,3 +270,82 @@ def test_ranks_count_from_the_pack_number(number, expected):
 def test_the_series_is_the_file_name_without_its_number():
     assert series(Path("two-way-prepositions-1.md")) == ("two-way-prepositions", 1)
     assert series(Path("family.md")) == ("family", None)
+
+
+VERB_TABLE = """| Infinitiv | Präsens | Präteritum | Perfekt |
+|---|---|---|---|
+""" + "".join(
+    f"| {{stack}}`machen{n} \\| to do` | macht | machte | hat gemacht |\n"
+    for n in range(10)
+)
+
+
+def verb_pack(category: str) -> str:
+    """The fixture with its word table swapped for a four-column table of verb forms."""
+    text = fixture(category)
+    start = text.index("| Word | Plural |")
+    end = text.index("\n\n:::{audio-examples}")
+    return text[:start] + VERB_TABLE.rstrip("\n") + text[end:]
+
+
+class TestPackPage:
+    """A pack is its title, a one-sentence lead, The words and its track."""
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_a_table_of_verb_forms_in_four_columns_passes(self, tmp_path, category):
+        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        report = pack(tmp_path, category, name, verb_pack(category))
+        assert findings(report, "ERROR") == []
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_no_summary_is_needed(self, category):
+        headings = [
+            part.get("heading") for part in SPECS["types"][category]["sections"]
+        ]
+        assert headings == ["The words", "Related articles"]
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_a_summary_fails(self, tmp_path, category):
+        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        text = fixture(category) + "\n## Summary\n\nThe words are nouns.\n"
+        found = findings(pack(tmp_path, category, name, text), "ERROR")
+        assert any(f"not a section of a {category} article" in m for m in found), found
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_an_explanation_after_the_lead_fails(self, tmp_path, category):
+        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        text = fixture(category).replace(
+            "\n## The words",
+            "\nEach word is learned with its article.\n\n## The words",
+            1,
+        )
+        found = findings(pack(tmp_path, category, name, text), "ERROR")
+        assert any("no explanation paragraph follows it" in m for m in found), found
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_a_short_lead_of_one_sentence_passes(self, tmp_path, category):
+        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        lead = next(
+            line for line in fixture(category).splitlines() if line.startswith("Ten ")
+        )
+        assert 8 <= len(lead.split()) < SPECS["common"]["lead_min_words"]
+        assert (
+            findings(pack(tmp_path, category, name, fixture(category)), "ERROR") == []
+        )
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_a_lead_under_eight_words_fails(self, tmp_path, category):
+        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        text = fixture(category)
+        lead = next(line for line in text.splitlines() if line.startswith("Ten "))
+        short = " ".join(lead.split()[:4]) + "."
+        found = findings(
+            pack(tmp_path, category, name, text.replace(lead, short)), "ERROR"
+        )
+        assert any("(it has 8 to 30)" in m for m in found), found
+
+    def test_other_categories_keep_the_common_lead_and_explanation(self):
+        assert SPECS["common"]["lead_min_words"] == 20
+        for category in ("grammar", "how-to", "writing"):
+            spec = SPECS["types"][category]
+            assert "lead_words" not in spec and "no_explanation" not in spec

@@ -43,9 +43,18 @@ Every vocabulary and topics pack holds exactly 10 words. When the words of the l
 
 Only a closed set holds fewer or more, because it holds the whole set (5, 7 or 9 prepositions in German). The series that are closed sets are listed under `closed_sets` in `specs.yml`.
 
+### A pack page is minimal
+
+A pack is a way to read ten words and hear them, so its page holds nothing else. It is the title and its subtitle, a lead of one sentence saying what the pack is, `## The words` and the related articles. A series' lead states its rule, and since every pack of the series repeats it, it stays short. There is no explanation paragraph, no other section, no summary and no key points.
+
+`## The words` holds one table and, directly under it, the track. The table's first column holds the word with its translation stacked, and only that column carries a translation. Up to three more columns hold the word's forms, each under a header, and there is no Notes column. A verb series uses the textbook layout, Infinitiv, Präsens, Präteritum and Perfekt: *nehmen*, *nimmt*, *nahm*, *hat genommen*.
+
+Each other category keeps its own structure.
+
 ## Consequences
 
 - The engine gains the category, the template `topics-article.md`, its rules in `specs.yml` and its name in the menu. The Related articles section groups topics pages after vocabulary.
+- `ol validate` holds a pack to the minimal page: a lead of one sentence, 8 to 30 words, with no explanation after it, `## The words` holding the table of one to four columns and its track and nothing else, and no section but Related articles.
 - `ol validate` warns about a pack of other than 10 words, for a reviewer to look at, and keeps the error for a pack outside 10 to 20. A closed set is held only to the maximum. A pack title may carry its ranks or its pack number and no other number, and a number that does not match the file name is an error.
 - The app imports tracks under `<level>/topics/`, and anything that lists the categories needs the new one.
 - A language repository adds `topics/index.md` to a level when it writes the first topics pack, and lists it in the level's toctree after vocabulary. Theme packs in `vocabulary/` move to `topics/` and are renamed for their field. Packs on a word class are cut into series.

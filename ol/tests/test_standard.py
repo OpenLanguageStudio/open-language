@@ -455,23 +455,21 @@ VOCABULARY = {
         "the section '## The words'",
     ),
     "English column": (
-        lambda s: s.replace("| Word | Notes |", "| German | English |", 1),
+        lambda s: s.replace("| Word | Plural |", "| German | English |", 1),
         "'English' is a column for the translation",
     ),
-    "three columns": (
+    "five columns": (
         lambda s: s.replace(
-            "| Word | Notes |\n|---|---|", "| Word | Notes | Use |\n|---|---|---|", 1
+            "| Word | Plural |\n|---|---|",
+            "| Word | Plural | A | B | C |\n|---|---|---|---|---|",
+            1,
         ),
-        "the word table has two columns",
+        "5 columns (maximum 4)",
     ),
     "second table": (
         lambda s: s.replace(
-            "## Words that look alike",
-            "| Word | Notes |\n|---|---|\n\n## Words that look alike",
-            1,
-        ).replace(
-            "| {stack}`schwimmen \\| to swim` | A verb. |\n",
-            "| {stack}`schwimmen \\| to swim` | A verb. |\n\nText.\n",
+            "\n:::{audio-examples}",
+            "\n| Word | Plural |\n|---|---|\n\n:::{audio-examples}",
             1,
         ),
         "holds one table",
@@ -480,24 +478,70 @@ VOCABULARY = {
         lambda s: s.replace("{stack}`der Strand \\| beach`", "der Strand, beach", 1),
         "is not written with the stack role",
     ),
+    "stack role in a later column": (
+        lambda s: s.replace(
+            "| die Strände |", "| {stack}`die Strände \\| beaches` |", 1
+        ),
+        "only the first column carries the translation",
+    ),
+    "empty later header cell": (
+        lambda s: s.replace("| Word | Plural |", "| Word |  |", 1),
+        "a column has an empty header cell",
+    ),
     "too few words": (
-        lambda s: s.replace("| {stack}`schwimmen \\| to swim` | A verb. |\n", "", 1),
+        lambda s: s.replace("| {stack}`der Ball \\| ball` | die Bälle |\n", "", 1),
         "9 words",
     ),
-    "three other sections": (
+    "two-sentence lead": (
         lambda s: s.replace(
-            "## Words that look alike",
-            "## One\n\nText.\n\n## Two\n\nText.\n\n## Words that look alike",
+            "people carry there.", "people carry there. Each has its plural.", 1
+        ),
+        "lead paragraph is 2 sentences (maximum 1)",
+    ),
+    "long lead": (
+        lambda s: s.replace("people carry there.", f"people carry {WORDS_30}", 1),
+        "(it has 8 to 30)",
+    ),
+    "explanation paragraph": (
+        lambda s: s.replace(
+            "\n## The words",
+            "\nEvery noun here is learned with its article.\n\n## The words",
             1,
         ),
-        "3 'other sections'",
+        "no explanation paragraph follows it",
+    ),
+    "summary": (
+        lambda s: s + "\n## Summary\n\nThe beach words are nouns.\n",
+        "not a section of a vocabulary article",
+    ),
+    "other section": (
+        lambda s: s.replace(
+            "\n:::{audio-examples}",
+            "\n## Words that look alike\n\nText.\n\n:::{audio-examples}",
+            1,
+        ),
+        "not a section of a vocabulary article",
+    ),
+    "track in Hear it in practice": (
+        lambda s: s.replace(
+            "\n:::{audio-examples}",
+            "\n## Hear it in practice\n\n:::{audio-examples}",
+            1,
+        ),
+        "directly under it, its track",
+    ),
+    "text between the table and the track": (
+        lambda s: s.replace(
+            "\n:::{audio-examples}", "\nText.\n\n:::{audio-examples}", 1
+        ),
+        "directly under it, its track",
     ),
     "H3 anywhere": (
-        lambda s: s.replace("## Summary\n", "## Summary\n\n### Points\n", 1),
+        lambda s: s.replace("## The words\n", "## The words\n\n### Nouns\n", 1),
         "has no H3 there",
     ),
     "empty first header cell": (
-        lambda s: s.replace("| Word | Notes |", "|  | Notes |", 1),
+        lambda s: s.replace("| Word | Plural |", "|  | Plural |", 1),
         "first header cell is empty",
     ),
 }
@@ -606,7 +650,6 @@ def tracks_at_section_ends(category: str, heading: str, *tracks: str) -> str:
         ("how-to", "## Formal or casual"),
         ("how-to", "## Key phrases"),
         ("grammar", "## Accusative: *der* becomes *den*"),
-        ("vocabulary", "## The words"),
     ],
 )
 def test_a_track_may_close_a_body_section_instead_of_hear_it_in_practice(
@@ -714,13 +757,16 @@ def test_a_culture_note_may_sit_in_a_grammar_or_writing_article(tmp_path, catego
     assert errors(tmp_path, category, text) == []
 
 
-@pytest.mark.parametrize("category", ["vocabulary", "situations"])
-def test_a_culture_note_is_red_elsewhere(tmp_path, category):
-    text = fixture(category).replace(
-        "\n## Hear it in practice",
-        "\n:::{culture-note}\nA short note.\n:::\n\n## Hear it in practice",
-        1,
-    )
+@pytest.mark.parametrize(
+    ("category", "anchor"),
+    [
+        ("vocabulary", "\n:::{audio-examples}"),
+        ("situations", "\n## Hear it in practice"),
+    ],
+)
+def test_a_culture_note_is_red_elsewhere(tmp_path, category, anchor):
+    note = "\n:::{culture-note}\nA short note.\n:::\n"
+    text = fixture(category).replace(anchor, note + anchor, 1)
     found = errors(tmp_path, category, text)
     assert any("culture-note on this page" in m for m in found), found
 
@@ -753,13 +799,6 @@ def test_track_h3s_count_towards_the_limit(tmp_path):
         parts += [f"### Track {'abcd'[number]}", f"track-{number}"]
     found = errors(tmp_path, "how-to", tracks_section("how-to", *parts))
     assert any("7 H3" in msg for msg in found), found
-
-
-def test_a_vocabulary_article_has_no_h3_under_hear_it_in_practice(tmp_path):
-    found = errors(
-        tmp_path, "vocabulary", tracks_section("vocabulary", "first", "### B", "other")
-    )
-    assert any("has no H3 there" in msg for msg in found), found
 
 
 def test_a_table_of_forms_stays_within_its_limit_only_in_grammar(tmp_path):
