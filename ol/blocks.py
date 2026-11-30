@@ -51,6 +51,13 @@ MODES: dict[str, tuple[int, int | None]] = {
 #: The modes in which the body names who says each example.
 NAMED_MODES: frozenset[str] = frozenset({"dialogue", "correspondence"})
 
+#: The modes an ``ol-examples`` box takes. A box that gives none is ``examples``.
+BOX_MODES: tuple[str, ...] = ("examples", "dialogue")
+#: How many presenters a ``dialogue`` box names.
+BOX_DIALOGUE_PRESENTERS: int = 2
+#: How many lines a ``dialogue`` box has: the fewest and the most.
+BOX_DIALOGUE_LINES: tuple[int, int] = (2, 4)
+
 
 @dataclass(frozen=True)
 class Block:
@@ -671,6 +678,134 @@ class BlockReader:
                 return options, index
             options[match.group(1)] = (match.group(2) or "").strip()
         return options, len(lines)
+
+
+@dataclass(frozen=True)
+class Box:
+    """One ``ol-examples`` box as a page wrote it: its mode, presenters and problems.
+
+    A box in ``examples`` mode, the default, names the one presenter who says
+    every sentence in it. A box in ``dialogue`` mode holds one short exchange:
+    it names its two presenters, and each of its 2 to 4 sentences opens with
+    the slug of the presenter who says it and a colon, as a line of a dialogue
+    track does::
+
+        :::{ol-examples}
+        :mode: dialogue
+        :presenters: emilia, deniz
+        emilia: Welchen Käse möchten Sie?
+        : Which cheese would you like?
+        deniz: Diesen Käse, bitte.
+        : This cheese, please.
+        :::
+
+    Args:
+        mode: The ``:mode:``, ``examples`` when the box gives none.
+        presenters: The ``:presenters:`` slugs, in the order the box lists them.
+        lines: In a dialogue box, its sentences as the box gives them, roles
+            included, each with its translation and the presenter whose slug
+            it opens with, in order. Empty in any other box, and in a dialogue
+            box whose lines cannot be read.
+        problems: What is wrong with the box, each a sentence for an author.
+            Empty for a box that is right.
+    """
+
+    mode: str
+    presenters: tuple[str, ...]
+    lines: tuple[Example, ...]
+    problems: tuple[str, ...]
+
+    @property
+    def speakers(self) -> tuple[str, ...]:
+        """The slug each line of a dialogue box opens with, in order."""
+        return tuple(line.presenter for line in self.lines)
+
+    @classmethod
+    def read(cls, options: Mapping[str, str | None], body: Sequence[str]) -> Box:
+        """Read a box from its options and the lines of its body.
+
+        Args:
+            options: Each option the box carries, by name.
+            body: The lines after the options. Marking roles may stand in a
+                sentence, as in any box.
+
+        Returns:
+            The box, with every problem found.
+        """
+        mode = (options.get("mode") or "").strip() or "examples"
+        raw = options.get("presenters")
+        listed = tuple(slug.strip() for slug in (raw or "").split(",") if slug.strip())
+        if mode not in BOX_MODES:
+            problem = f":mode: is examples or dialogue, not {mode!r}"
+            return cls(mode, listed, (), (problem,))
+        if mode == "examples":
+            return cls(mode, listed, (), tuple(cls.one_presenter(raw)))
+        return cls.dialogue(listed, raw, body)
+
+    @staticmethod
+    def one_presenter(raw: str | None) -> list[str]:
+        """The problems of an ``examples`` box's ``:presenters:``.
+
+        Args:
+            raw: The option's value, or ``None`` when the box has none.
+
+        Returns:
+            One problem when the box does not name one presenter by slug.
+        """
+        if raw is None:
+            return [
+                "no :presenters:. Name the one presenter who says it, as "
+                "':presenters: <slug>' on the line under ':::{ol-examples}'"
+            ]
+        if not BlockReader.SLUG.fullmatch(raw.strip()):
+            return [f":presenters: names one presenter, by slug, not {raw.strip()!r}"]
+        return []
+
+    @classmethod
+    def dialogue(
+        cls, listed: tuple[str, ...], raw: str | None, body: Sequence[str]
+    ) -> Box:
+        """Read a ``dialogue`` box's lines and find its problems.
+
+        Args:
+            listed: The ``:presenters:`` slugs.
+            raw: The option's value, or ``None`` when the box has none.
+            body: The lines after the options.
+
+        Returns:
+            The box, with its lines and the presenter each opens with.
+        """
+        problems = []
+        named_two = len(set(listed)) == len(listed) == BOX_DIALOGUE_PRESENTERS
+        if not named_two or not all(BlockReader.SLUG.fullmatch(s) for s in listed):
+            problems.append(
+                "a dialogue box names its two presenters, by slug, as "
+                f"':presenters: <slug>, <slug>', not {(raw or '').strip()!r}"
+            )
+        try:
+            lines = BlockReader().single_line_examples(
+                [line.strip() for line in body], "dialogue box", named=True
+            )
+        except BlockFormatError as exc:
+            return cls("dialogue", listed, (), (*problems, str(exc)))
+        speakers = [line.presenter for line in lines]
+        fewest, most = BOX_DIALOGUE_LINES
+        if not fewest <= len(lines) <= most:
+            problems.append(
+                f"a dialogue box has {fewest} to {most} lines, not {len(lines)}"
+            )
+        problems += [
+            f"a line is said by {slug!r}, whom :presenters: does not list"
+            for slug in dict.fromkeys(speakers)
+            if slug not in listed
+        ]
+        if named_two:
+            problems += [
+                f"{slug!r} says nothing in the dialogue"
+                for slug in listed
+                if slug not in speakers
+            ]
+        return cls("dialogue", listed, tuple(lines), tuple(problems))
 
 
 class BlockCollection:

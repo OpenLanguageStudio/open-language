@@ -70,7 +70,7 @@ The audio block draws its own title. No heading repeats a track's `:title:` or `
 
 ## Presenters
 
-A page never names a presenter. Every audio block that writes its track names its presenters with `:presenters:`, and every `ol-examples` box names its one presenter the same way.
+A page never names a presenter. Every audio block that writes its track names its presenters with `:presenters:`, and every `ol-examples` box names its one presenter the same way, or its two in a box with `:mode: dialogue`.
 
 Write for the presenters, in every mode, wherever the lesson allows. The language being taught comes first. Within that, the examples fit the life of the presenter who says them: their work, family, town and interests. This matters most in `dialogue`, `passage` and `correspondence`.
 

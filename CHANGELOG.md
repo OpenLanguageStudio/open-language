@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-11-30
+
+### Added
+
+- An inline `ol-examples` box may hold one short dialogue instead of single sentences, where one sentence cannot show the point. `:mode: dialogue` and `:presenters:` with two slugs open it, and each of its 2 to 4 lines starts with its presenter's slug and a colon, as in a `dialogue` track. Marking roles work as in any box. The box carries the class `ol-examples-dialogue` as well, and each line keeps its presenter, so a line plays the recording of the same sentence said by the same presenter in a track on the page.
+- `ol validate` and the build fail a dialogue box that does not name two presenters, has fewer than 2 lines or more than 4, has a line without a listed presenter's slug, or leaves a presenter silent. `:mode:` on an `ol-examples` box takes only `examples` and `dialogue`.
+- `ol.blocks.Box` reads an `ol-examples` box's mode, presenters and lines, and lists its problems.
+
 ## [0.21.0] - 2026-11-30
 
 ### Changed: checks that can fail content that passed 0.20.0 (breaking)

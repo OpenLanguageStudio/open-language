@@ -584,3 +584,88 @@ def test_review_rubric_is_well_formed():
     assert len(ids) == len(set(ids))
     for item in rubric["items"]:
         assert item["question"].strip() and item["fail_when"].strip() and item["area"]
+
+
+FIRST_BOX = (
+    ":::{ol-examples}\n:presenters: emilia\n{article}`Der` Hafen ist groß.\n"
+    ': The harbour is big.\n\n{article}`Die` Brücke heißt „Alsterbrücke".\n'
+    ': The bridge is called "Alsterbrücke".\n\n'
+    "{article}`Die` Schiffe sind im Hafen.\n: The ships are in the harbour.\n:::\n"
+)
+DIALOGUE_BOX = (
+    ":::{ol-examples}\n:mode: dialogue\n:presenters: emilia, deniz\n"
+    "emilia: Wo ist {article}`der` Hafen?\n: Where is the harbour?\n"
+    "deniz: {article}`Der` Hafen ist dort.\n: The harbour is over there.\n:::\n"
+)
+
+
+def with_dialogue(source: str, box: str = DIALOGUE_BOX) -> str:
+    assert FIRST_BOX in source
+    return source.replace(FIRST_BOX, box, 1)
+
+
+def test_a_dialogue_box_passes(tmp_path, source):
+    assert errors(tmp_path, with_dialogue(source)) == []
+
+
+BROKEN_DIALOGUES = {
+    "an unknown mode": (
+        lambda box: box.replace(":mode: dialogue", ":mode: pairs"),
+        ":mode: is examples or dialogue, not 'pairs'",
+    ),
+    "one presenter": (
+        lambda box: box.replace("emilia, deniz", "emilia"),
+        "names its two presenters",
+    ),
+    "three presenters": (
+        lambda box: box.replace("emilia, deniz", "emilia, deniz, max"),
+        "names its two presenters",
+    ),
+    "a line with no speaker": (
+        lambda box: box.replace("deniz: {article}", "{article}"),
+        "opens with its presenter's slug",
+    ),
+    "a speaker not listed": (
+        lambda box: box.replace("deniz: {article}", "max: {article}"),
+        "said by 'max', whom :presenters: does not list",
+    ),
+    "a silent presenter": (
+        lambda box: box.replace("deniz: {article}", "emilia: {article}"),
+        "'deniz' says nothing in the dialogue",
+    ),
+    "one line": (
+        lambda box: box.replace(
+            "deniz: {article}`Der` Hafen ist dort.\n: The harbour is over there.\n",
+            "",
+        ),
+        "has 2 to 4 lines, not 1",
+    ),
+    "five lines": (
+        lambda box: box.replace(
+            ":::\n",
+            "emilia: Danke.\n: Thanks.\ndeniz: Bitte.\n: You're welcome.\n"
+            "emilia: Tschüss.\n: Bye.\n:::\n",
+        ),
+        "has 2 to 4 lines, not 5",
+    ),
+    "a sentence twice": (
+        lambda box: box.replace(
+            "deniz: {article}`Der` Hafen ist dort.", "deniz: Wo ist der Hafen?"
+        ),
+        "gives the sentence 'Wo ist der Hafen?' twice",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", BROKEN_DIALOGUES, ids=list(BROKEN_DIALOGUES))
+def test_broken_dialogue_box_is_red(tmp_path, source, case):
+    breaker, expected = BROKEN_DIALOGUES[case]
+    box = breaker(DIALOGUE_BOX)
+    found = errors(tmp_path, with_dialogue(source, box))
+    assert any(expected in msg for msg in found), found
+
+
+def test_an_examples_box_still_names_one_presenter(tmp_path, source):
+    box = FIRST_BOX.replace(":presenters: emilia", ":presenters: emilia, deniz")
+    found = errors(tmp_path, source.replace(FIRST_BOX, box, 1))
+    assert any("names one presenter" in msg for msg in found), found

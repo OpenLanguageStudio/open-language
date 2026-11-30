@@ -7,6 +7,7 @@ from io import StringIO
 from pathlib import Path
 
 import pytest
+from docutils import nodes
 from sphinx.application import Sphinx
 
 from ol.blocks import Example
@@ -197,6 +198,51 @@ class TestPageExamples:
         self.build(tmp_path)
         html = (tmp_path / "out" / "index.html").read_text(encoding="utf-8")
         assert "Ein Absatz, kein Beispiel." in html
+
+    DIALOGUE = (
+        "# Käse\n\n:::{ol-examples}\n:mode: dialogue\n:presenters: emilia, deniz\n"
+        "emilia: {mark}`Welchen` Käse möchten Sie?\n: Which cheese would you like?\n"
+        "deniz: {mark}`Diesen` Käse, bitte.\n: This cheese, please.\n:::\n"
+    )
+
+    def test_a_dialogue_box_gives_each_line_with_who_says_it(self, tmp_path):
+        assert self.read(tmp_path, self.DIALOGUE) == [
+            Example(
+                "Welchen Käse möchten Sie?", "Which cheese would you like?", "emilia"
+            ),
+            Example("Diesen Käse, bitte.", "This cheese, please.", "deniz"),
+        ]
+        assert "ERROR" not in self.warnings.getvalue()
+
+    def test_a_dialogue_box_is_drawn_with_its_class_and_no_slugs(self, tmp_path):
+        self.build(tmp_path, self.DIALOGUE)
+        html = (tmp_path / "out" / "index.html").read_text(encoding="utf-8")
+        assert '<div class="ol-examples ol-examples-dialogue docutils">' in html
+        assert "emilia:" not in html
+        assert "deniz:" not in html
+        assert re.search(r'<dl class="[^"]*\bol-example-list\b', html)
+
+    def test_a_dialogue_line_that_opens_on_a_role_loses_only_its_slug(self, tmp_path):
+        app = self.build(tmp_path, self.DIALOGUE)
+        doctree = app.env.get_doctree("index")
+        terms = [term.astext() for term in doctree.findall(nodes.term)]
+        assert terms == ["Welchen Käse möchten Sie?", "Diesen Käse, bitte."]
+
+    @pytest.mark.parametrize(
+        ("change", "problem"),
+        [
+            (("emilia, deniz", "emilia"), "names its two presenters"),
+            (("deniz: {mark}", "max: {mark}"), "whom :presenters: does not list"),
+            ((":mode: dialogue", ":mode: passage"), ":mode: is examples or dialogue"),
+        ],
+    )
+    def test_a_dialogue_box_with_a_problem_is_reported_and_names_no_one(
+        self, tmp_path, change, problem
+    ):
+        app = self.build(tmp_path, self.DIALOGUE.replace(*change))
+        assert problem in self.warnings.getvalue()
+        examples = PageExamples.read(app.env.get_doctree("index"))
+        assert not any(example.presenter for example in examples)
 
     def test_the_audio_examples_extension_brings_the_box(self, tmp_path):
         app = self.build(tmp_path, extension="ol.docs.audio_examples")
