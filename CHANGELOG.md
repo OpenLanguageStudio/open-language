@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-11-30
+
+### Changed: checks that can fail content that passed 0.24.0 (breaking)
+
+- The H3s under a topics pack's `## The words` run in the order Nouns, Verbs, Adjectives, and once The words splits into H3s, `### Nouns` comes first. A pack with Verbs above Nouns, or with H3s but no Nouns, fails. A single table with no H3 still passes.
+
+### Changed
+
+- A topics pack may hold a third table, `### Adjectives`, after Nouns and Verbs, where the field needs adjectives: colours, weather, signs such as *geöffnet* and *besetzt*. It takes the adjective pack's shape, `Adjective | Example`, the example a short full sentence with the adjective marked by its role. Its rows count toward the pack's words, so the 15 to 25 band covers every table together. Before, an `### Adjectives` H3 failed with "its H3s are Nouns, Verbs".
+- The topics template, the page standard, the authoring rules and ADR 4 describe the Adjectives table.
+
 ## [0.24.0] - 2026-11-30
 
 ### Changed: checks that can fail content that passed 0.23.0 (breaking)

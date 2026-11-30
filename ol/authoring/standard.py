@@ -1029,8 +1029,9 @@ def check_word_pack(rep, found, ctype):
 
     The words holds one table and nothing else. A category with
     ``word_table_headings`` may split it into those H3s instead, each holding
-    one table, as a topics pack does with Nouns and Verbs. Hear it in practice
-    holds the pack's track and nothing else.
+    one table, as a topics pack does with Nouns, Verbs and Adjectives. The
+    H3s keep the order the spec lists them in, and the first is required.
+    Hear it in practice holds the pack's track and nothing else.
     """
     section = _section(found, "The words")
     if section is not None:
@@ -1056,6 +1057,17 @@ def check_word_pack(rep, found, ctype):
                     )
             if len(set(h3s)) != len(h3s):
                 rep.error(f"line {section.line}: 'The words' repeats an H3")
+            known = [name for name in h3s if name in headings]
+            if known != sorted(known, key=headings.index):
+                rep.error(
+                    f"line {section.line}: the H3s under 'The words' run in the "
+                    f"order {', '.join(headings)}"
+                )
+            if headings and headings[0] not in h3s:
+                rep.error(
+                    f"line {section.line}: 'The words' splits into H3s, so it "
+                    f"starts with '{headings[0]}'"
+                )
             parts = parts[1:]
         for i, part in enumerate(parts):
             where = f"'{h3s[i]}'" if h3s else "'The words'"

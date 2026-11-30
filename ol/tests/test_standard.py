@@ -577,7 +577,7 @@ VOCABULARY = {
 TOPICS = {
     "an H3 not in the template": (
         lambda s: s.replace("### Verbs\n", "### Doing things\n", 1),
-        "H3 'Doing things' under 'The words': its H3s are Nouns, Verbs",
+        "H3 'Doing things' under 'The words': its H3s are Nouns, Verbs, Adjectives",
     ),
     "the same H3 twice": (
         lambda s: s.replace("### Verbs\n", "### Nouns\n", 1),
@@ -590,6 +590,18 @@ TOPICS = {
             1,
         ),
         "holds its H3s and nothing above them",
+    ),
+    "Verbs before Nouns": (
+        lambda s: (
+            s.replace("### Nouns\n", "### Spare\n", 1)
+            .replace("### Verbs\n", "### Nouns\n", 1)
+            .replace("### Spare\n", "### Verbs\n", 1)
+        ),
+        "the H3s under 'The words' run in the order Nouns, Verbs, Adjectives",
+    ),
+    "H3s without Nouns": (
+        lambda s: s.replace("### Nouns\n", "### Adjectives\n", 1),
+        "'The words' splits into H3s, so it starts with 'Nouns'",
     ),
     "two tables under one H3": (
         lambda s: s.replace(
