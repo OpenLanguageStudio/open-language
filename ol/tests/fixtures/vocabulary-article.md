@@ -7,8 +7,6 @@ myst:
 (a1-vocabulary-regular-verbs-1)=
 # Regular verbs: Top 10
 
-Ten of the most common regular verbs, which keep one vowel in every present form.
-
 ## The words
 
 | Infinitiv | Perfekt | Präteritum |

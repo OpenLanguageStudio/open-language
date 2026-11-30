@@ -33,9 +33,8 @@ myst:
 
 ({{label}})=
 # {{FIELD: e.g. "Family"}} {{PACK_NUMBER: as in the file name}}
-
-{{LEAD: one sentence, 8 to 30 words, saying what the pack is: the field,
-using the main phrasing from keywords. No opening paragraph follows it.}}
+<!-- No lead: the title says what the pack is, so the page goes straight
+     from the title to The words, with nothing between them. -->
 
 ## The words
 

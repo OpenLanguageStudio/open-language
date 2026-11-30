@@ -359,7 +359,7 @@ def verb_pack() -> str:
 
 
 class TestPackPage:
-    """A pack is its title, a one-sentence lead, The words, its track and Related articles."""
+    """A pack is its title, The words, its track and Related articles, with no lead."""
 
     def test_a_table_of_verb_forms_in_four_columns_passes(self, tmp_path):
         report = pack(tmp_path, "vocabulary", "irregular-verbs-1", verb_pack())
@@ -429,44 +429,61 @@ class TestPackPage:
         assert any(f"not a section of a {category} article" in m for m in found), found
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_an_opening_paragraph_after_the_lead_fails(self, tmp_path, category):
-        name = NAMES[category]
-        text = fixture(category).replace(
-            "\n## The words",
-            "\nEach word is learned with its article.\n\n## The words",
-            1,
-        )
-        found = findings(pack(tmp_path, category, name, text), "ERROR")
-        assert any("no opening paragraph follows it" in m for m in found), found
-
-    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_a_short_lead_of_one_sentence_passes(self, tmp_path, category):
-        name = NAMES[category]
-        lead = next(
-            line
-            for line in fixture(category).splitlines()
-            if line.startswith(("Ten ", "Twenty "))
-        )
-        assert 8 <= len(lead.split()) < SPECS["common"]["lead_min_words"]
-        assert (
-            findings(pack(tmp_path, category, name, fixture(category)), "ERROR") == []
-        )
-
-    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_a_lead_under_eight_words_warns(self, tmp_path, category):
-        name = NAMES[category]
+    def test_a_pack_goes_straight_from_its_title_to_the_words(self, tmp_path, category):
         text = fixture(category)
-        lead = next(
-            line for line in text.splitlines() if line.startswith(("Ten ", "Twenty "))
+        title = VOCABULARY_TITLE if category == "vocabulary" else TOPICS_TITLE
+        assert f"{title}\n## The words" in text
+        report = pack(tmp_path, category, NAMES[category], text)
+        assert findings(report, "ERROR") == []
+        assert not any("lead" in m for m in findings(report, "WARN"))
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    @pytest.mark.parametrize(
+        "between",
+        [
+            "Ten of the most common regular verbs.",
+            "The words.\n\nEach word is learned with its article.",
+            ":::{admonition} Prerequisites\nThe present tense.\n:::",
+        ],
+        ids=["lead", "two paragraphs", "prerequisites"],
+    )
+    def test_anything_between_the_title_and_the_words_fails(
+        self, tmp_path, category, between
+    ):
+        text = fixture(category).replace(
+            "\n## The words", f"\n{between}\n\n## The words", 1
         )
-        short = " ".join(lead.split()[:4]) + "."
-        found = findings(
-            pack(tmp_path, category, name, text.replace(lead, short)), "WARN"
+        found = findings(pack(tmp_path, category, NAMES[category], text), "ERROR")
+        assert any("nothing stands between them" in m for m in found), found
+        assert not any("lead paragraph" in m for m in found), found
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_a_pack_title_need_not_use_a_keyword_in_prose(self, tmp_path, category):
+        text = fixture(category)
+        report = pack(tmp_path, category, NAMES[category], text)
+        assert not any("html_meta.keywords" in m for m in findings(report, "ERROR"))
+
+    def test_an_adjective_table_holds_an_example_sentence(self, tmp_path):
+        text = fixture("vocabulary")
+        start = text.index("| Infinitiv | Perfekt")
+        end = text.index("\n\n## Hear it in practice")
+        table = "| Adjective | Example |\n|---|---|\n" + "".join(
+            f"| {{stack}}`groß{n} \\| big` | Die Wohnung ist sehr {{adj}}`groß{n}`. |\n"
+            for n in range(10)
         )
-        assert any("(aim for 8 to 30)" in m for m in found), found
+        text = (text[:start] + table.rstrip("\n") + text[end:]).replace(
+            VOCABULARY_TITLE, "# Adjectives: Top 10\n", 1
+        )
+        repository(tmp_path)
+        (tmp_path / "conf.py").write_text('custom_roles = ["adj"]\n', encoding="utf-8")
+        path = tmp_path / "a1" / "vocabulary" / "adjectives-1.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        report = validate_file(path, tmp_path)
+        assert findings(report, "ERROR") == []
+        assert not any("words" in m and "10" in m for m in findings(report, "WARN"))
 
     def test_other_categories_keep_the_common_lead_and_opening_paragraph(self):
         assert SPECS["common"]["lead_min_words"] == 20
-        for category in ("grammar", "how-to", "writing"):
-            spec = SPECS["types"][category]
-            assert "lead_words" not in spec and "no_opening_paragraph" not in spec
+        for category in ("grammar", "how-to", "writing", "situations"):
+            assert "no_lead" not in SPECS["types"][category]

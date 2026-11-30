@@ -41,13 +41,13 @@ A topics pack holds about 20 words of one field, nouns and verbs together, taugh
 
 A series pack holds 10 words, and a topics pack about 20, nouns and verbs together. When the words of the level run out before a pack is full, the pack is filled from beyond the level's word list, with the most frequent words that fit. A theme no longer waits for a higher level.
 
-A closed set holds the whole set, however many (5, 7 or 9 prepositions in German). The series that are closed sets are listed under `closed_sets` in `specs.yml`. An adjective taught with its opposite is two words.
+A closed set holds the whole set, however many (5, 7 or 9 prepositions in German). The series that are closed sets are listed under `closed_sets` in `specs.yml`.
 
 ### A pack page is minimal
 
-A pack is a way to read its words and hear them, so its page holds nothing else. It is the title and its subtitle, a lead of one sentence saying what the pack is, `## The words`, `## Hear it in practice` and the related articles. A series' lead states its rule, and since every pack of the series repeats it, it stays short. There is no explanation paragraph, no other section, no summary and no key points.
+A pack is a way to read its words and hear them, so its page holds nothing else. It is the title and its subtitle, `## The words`, `## Hear it in practice` and the related articles. The title already says what the pack is, so there is no lead: a sentence such as "The next ten most common adjectives." repeats the title and adds nothing. The page goes straight from the title to `## The words`. There is no explanation paragraph, no other section, no summary and no key points.
 
-`## The words` holds the table, and a topics pack splits it into `### Nouns` and `### Verbs`, one table each. The table's first column holds the word with its translation stacked. Up to three more columns hold the word's forms, an example sentence or the word's opposite, each under a plain header, and there is no Notes column. A column of words, such as a noun's plural or an adjective's opposite, stacks its translation too, and a cell is left empty where a form does not exist. A verb table is Infinitiv, Perfekt and Präteritum, *machen*, *hat gemacht*, *machte*, with the perfect first because spoken German uses it most. A series whose point shows in the present, separable and irregular verbs, adds Präsens after the infinitive.
+`## The words` holds the table, and a topics pack splits it into `### Nouns` and `### Verbs`, one table each. The table's first column holds the word with its translation stacked. Up to three more columns hold the word's forms, or an example sentence, each under a plain header, and there is no Notes column. A column of words, such as a noun's plural, stacks its translation too, and a cell is left empty where a form does not exist. A verb table is Infinitiv, Perfekt and Präteritum, *machen*, *hat gemacht*, *machte*, with the perfect first because spoken German uses it most. A series whose point shows in the present, separable and irregular verbs, adds Präsens after the infinitive. An adjective table is Adjective and Example, the example a short full sentence with the adjective marked by its role.
 
 `## Hear it in practice` holds the track, as on every other page. Pack tracks run long on purpose, 40 to 60 lines or more, because the site keeps the whole track and the published cut is shorter.
 
@@ -56,7 +56,7 @@ Each other category keeps its own structure.
 ## Consequences
 
 - The engine gains the category, the template `topics-article.md`, its rules in `specs.yml` and its name in the menu. The Related articles section groups topics pages after vocabulary.
-- `ol validate` holds a pack to the minimal page: a lead of one sentence, 8 to 30 words, with no explanation after it, `## The words` holding the tables of one to four columns and nothing else, `## Hear it in practice` holding the track and nothing else, and no section but Related articles.
+- `ol validate` holds a pack to the minimal page: nothing between the title and `## The words`, `## The words` holding the tables of one to four columns and nothing else, `## Hear it in practice` holding the track and nothing else, and no section but Related articles.
 - Counts are warnings, never errors: `ol validate` warns about a series pack of other than 10 words, a topics pack outside 15 to 25, and a pack track under 20 lines, and a pack track has no maximum. A closed set's count is not checked. A pack title may carry its ranks or its pack number and no other number, and a number that does not match the file name is an error.
 - The app imports tracks under `<level>/topics/`, and anything that lists the categories needs the new one.
 - A language repository adds `topics/index.md` to a level when it writes the first topics pack, and lists it in the level's toctree after vocabulary. Theme packs in `vocabulary/` move to `topics/` and are renamed for their field. Packs on a word class are cut into series.

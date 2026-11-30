@@ -104,7 +104,7 @@ A heading's line in the other language, drawn under it: the page title's from
 
 **Lead**:
 The first paragraph under the title: what the page covers, in one or two
-sentences.
+sentences. A vocabulary or topics pack has none, since its title says what it is.
 
 **Opening paragraph**:
 The paragraph after the lead that states the page's one idea. A how-to article

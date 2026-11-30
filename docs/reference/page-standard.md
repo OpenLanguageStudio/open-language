@@ -34,7 +34,7 @@ An article is these parts, in this order. The six category sections below fill i
 |---|---|---|---|
 | 1 | Front matter | `html_meta.description` of 160 characters or fewer, written as the search snippet. `keywords` lists the phrasings a learner would type, and each is said in a sentence of the page, not only in a table cell (OL-W29). | V |
 | 2 | Title (H1) | One per page, with the page's label on the line above it (see Labels). English, sentence case, five words or fewer, no level, no category, no number. A vocabulary or topics pack's title carries only its ranks or its pack number (see Vocabulary and Topics). `target-title:` in the front matter names the goal in the language taught, and the build draws it straight under the H1 as the title's subtitle (see Front matter keys). | V (label, count, prefix, number), R (case) |
-| 3 | Lead | The first paragraph under the title. One or two sentences, aiming for 20 to 50 words. Says what the page covers in plain words, and uses the main learner phrasing at least once. A vocabulary or topics pack's lead is one sentence, aiming for 8 to 30 words. | V (warning outside the counts) |
+| 3 | Lead | The first paragraph under the title. One or two sentences, aiming for 20 to 50 words. Says what the page covers in plain words, and uses the main learner phrasing at least once. A vocabulary or topics pack has none: its title says what it is. | V (warning outside the counts) |
 | 4 | Opening paragraph | The paragraph after the lead. States the one idea of the page in plain language, in 120 words or fewer, and has no minimum. It never previews the sections below. Every technical term in it is linked, here or in the lead, so a term is not linked twice two paragraphs apart. One `:::{ol-examples}` box may follow it, and a paragraph after the box continues it. Optional in how-to. A vocabulary or topics pack has none. | V (warning over the count) |
 | 5 | Prerequisites | Optional admonition after the lead and the opening paragraph, before the first H2. At most 3 links, true dependencies only, each a list item whose link has its own text, `- [The accusative](#a1-grammar-cases-akkusativ)`. | V |
 | 6 | Body sections | The category's own sections (see below). In grammar and how-to a track may close any H2 or H3 section: one or more audio blocks as the last blocks of the section (OL-W9). | V |
@@ -247,33 +247,31 @@ A situation article has no tables, no examples boxes, no Key points and no Commo
 
 One pack of a series: words that share one rule of the language, in frequency order (ADR 4). A series continues across levels. The H1 is the series and its ranks, from the pack number in the file name: `regular-verbs-1` is **Regular verbs: Top 10** and `regular-verbs-2` is **Regular verbs: 11 to 20**. The ranks are joined by "to". A closed set listed under `closed_sets` in `specs.yml` gives no ranks: **Dative prepositions**, then **Dative prepositions 2**. Any other number in the title is an error. [V]
 
-A pack is a way to read its words and hear them, so its page is minimal: the title and its subtitle, a lead of one sentence, `## The words` with the table, `## Hear it in practice` with the track, and the related articles. It has no opening paragraph, no other section, no Summary and no key points. [V]
+A pack is a way to read its words and hear them, so its page is minimal: the title and its subtitle, `## The words` with the table, `## Hear it in practice` with the track, and the related articles. The title says what the pack is, so the page goes straight from it to `## The words`: it has no lead and no opening paragraph, and anything between the title and `## The words` is an error. It has no other section, no Summary and no key points. [V]
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | Lead | One sentence of 8 to 30 words saying what the pack is: for a series, its rule. "The ten most common regular verbs: verbs that keep the same vowel in every form of the present tense." Every pack of a series repeats it, so it stays short. No opening paragraph follows it. [V] |
-| 2 | `## The words` | One table and nothing else. A series pack holds 10 words, and any other count is a warning. A closed set holds the whole set, however many, and its count is not checked. A row of an adjective and its opposite is two words. One to four columns, each under a plain header with no translation in it. [V] |
-| 3 | `## Hear it in practice` | The track and nothing else. Every word appears in it, and every line makes the rule heard. It runs long on purpose, 40 to 60 lines or more, and the published cut is shorter: under 20 lines is a warning, and there is no maximum. [V] |
-| 4 | Related articles | The directive's list, as on every article. |
+| 1 | `## The words` | One table and nothing else, straight under the title. A series pack holds 10 words, and any other count is a warning. A closed set holds the whole set, however many, and its count is not checked. One to four columns, each under a plain header with no translation in it. [V] |
+| 2 | `## Hear it in practice` | The track and nothing else. Every word appears in it, and every line makes the rule heard. It runs long on purpose, 40 to 60 lines or more, and the published cut is shorter: under 20 lines is a warning, and there is no maximum. [V] |
+| 3 | Related articles | The directive's list, as on every article. |
 
 The word table. The first column holds the word with its translation stacked under it. Every other column either stacks a translation in each of its filled cells or in none: a column of words carries one, a column of forms or examples does not. A cell is left empty where its form does not exist. No Notes column. [V] Headers are in the reader's language, except the verb table's, which are the terms teachers and the grammar pages use. Lex judges each table by the reason behind it, so the layouts below are guidance, not checked header by header. [R]
 
 - **Verbs:** `Infinitiv | Perfekt | Präteritum`: *machen*, *hat gemacht*, *machte*. Perfekt comes first because spoken German uses it most. A series whose point shows in the present puts `Präsens` after the infinitive: separable verbs (*fängt … an*) and irregular verbs (*nimmt*). Regular verbs and verbs that take a case have no Präsens column. A verb track gives about six lines a verb, in pronoun order (*ich*, *du*, *er/sie/es*, a plural form, *ihr*), then the Perfekt: about 60 lines for 10 verbs.
 - **Prepositions:** `Preposition | Example`. The example is a full sentence with the preposition marked by its role: *Der Hund läuft* {prep}`durch` *den Garten.* The track runs 40 to 50 lines or more, in table order.
-- **Adjectives built on opposites:** `Adjective | Opposite`, one pair a row, both words stacked on their translations and every row filled. The track gives about four lines an adjective, after the verb and before a noun. A pack built on meaning, such as words for "big", needs no Opposite column.
+- **Adjectives:** `Adjective | Example`. The example is a short full sentence with the adjective marked by its role: *Die Wohnung ist sehr* {adj}`groß`. The track gives about four lines an adjective, after the verb and before a noun.
 
 ### Topics
 
 One pack of a word field: about 20 nouns and verbs that come up together, taught by association (ADR 4). The verb packs teach the forms. The H1 names the field, never a scene, and may end in the pack number of the file name: `family-1` is **Family** or **Family 1**. A number that differs from the file name's is an error. Packs stand alone. [V, R]
 
-A topics pack has the minimal page of a vocabulary pack: title, a lead of one sentence, `## The words`, `## Hear it in practice` and the related articles. [V]
+A topics pack has the minimal page of a vocabulary pack: the title, `## The words` straight under it, `## Hear it in practice` and the related articles. It has no lead. [V]
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | Lead | One sentence of 8 to 30 words naming the field. No opening paragraph follows it. [V] |
-| 2 | `## The words` | `### Nouns` and `### Verbs`, one table under each and nothing else; a field with one kind of word may give one table with no H3. About 20 words, nouns and verbs together: outside 15 to 25 is a warning. Nouns: `Singular \| Plural`, both cells in the language taught with the translation stacked under it (*die Familie* "the family", *die Familien* "the families"), and a cell left empty where the form does not exist (*die Eltern*). Verbs: `Infinitiv \| Perfekt \| Präteritum`, with no Präsens column. [V] |
-| 3 | `## Hear it in practice` | The track and nothing else: 50 lines or more, about three minutes, whose sentences combine the field's words (*Jeden Sommer besuche ich meine Eltern*). Every word appears in it. Under 20 lines is a warning. [V] |
-| 4 | Related articles | The directive's list, as on every article. |
+| 1 | `## The words` | `### Nouns` and `### Verbs`, one table under each and nothing else; a field with one kind of word may give one table with no H3. About 20 words, nouns and verbs together: outside 15 to 25 is a warning. Nouns: `Singular \| Plural`, both cells in the language taught with the translation stacked under it (*die Familie* "the family", *die Familien* "the families"), and a cell left empty where the form does not exist (*die Eltern*). Verbs: `Infinitiv \| Perfekt \| Präteritum`, with no Präsens column. [V] |
+| 2 | `## Hear it in practice` | The track and nothing else: 50 lines or more, about three minutes, whose sentences combine the field's words (*Jeden Sommer besuche ich meine Eltern*). Every word appears in it. Under 20 lines is a warning. [V] |
+| 3 | Related articles | The directive's list, as on every article. |
 
 A pack that runs short of words at its level is filled from beyond the level's word list, with the most frequent words that fit. [R]
 
