@@ -1,7 +1,8 @@
-"""Topics is a category, and word packs hold 10 words under titles that count (ADR 4).
+"""Topics is a category, and word packs hold their words under titles that count (ADR 4).
 
-The vocabulary and topics fixtures are finished packs of 10 words that pass
-cleanly. Each case changes the file name, the title or the word table and
+The vocabulary fixture is a finished series pack of 10 verbs, and the topics
+fixture a pack of 20 nouns and verbs under Nouns and Verbs. Both pass cleanly.
+Each case changes the file name, the title, the word tables or the track and
 asserts the finding it should raise, or that it raises none.
 """
 
@@ -21,10 +22,12 @@ from ol.authoring.specs_data import SPECS
 from ol.authoring.validate import CATEGORIES, infer_context, validate_file
 from ol.cli import app
 
-VOCABULARY_TITLE = "# At the beach\n"
+VOCABULARY_TITLE = "# Regular verbs: Top 10\n"
 TOPICS_TITLE = "# Family 1\n"
-VOCABULARY_ROW = "| {stack}`der Ball \\| ball` | die Bälle |\n"
-TOPICS_ROW = "| {stack}`die Großmutter \\| grandmother` | die Großmütter |\n"
+VOCABULARY_ROW = "| {stack}`hören \\| to hear` | hat gehört | hörte |\n"
+TOPICS_ROW = "| {stack}`helfen \\| to help` | hat geholfen | half |\n"
+NAMES = {"vocabulary": "regular-verbs-1", "topics": "family-1"}
+SIZES = {"vocabulary": 10, "topics": 20}
 
 
 def pack(root: Path, category: str, name: str, text: str):
@@ -46,19 +49,34 @@ def titled(category: str, title: str) -> str:
 
 
 def rows(category: str, words: int) -> str:
-    """The fixture with its word table cut or grown to ``words`` rows."""
+    """The fixture with its words cut from the end, or grown after its last row."""
     text = fixture(category)
     last = VOCABULARY_ROW if category == "vocabulary" else TOPICS_ROW
-    if words < 10:
+    size = SIZES[category]
+    if words < size:
         lines = text.split("\n")
-        start = lines.index("|---|---|") + 1
-        del lines[start + words : start + 10]
+        word_rows = [i for i, line in enumerate(lines) if line.startswith("| {stack}")]
+        for i in reversed(word_rows[words - size :]):
+            del lines[i]
         return "\n".join(lines)
     extra = "".join(
-        f"| {{stack}}`das Wort{n} \\| word {n}` | Plural *die Wörter*. |\n"
-        for n in range(words - 10)
+        f"| {{stack}}`wort{n} \\| word {n}` | hat gewortet | wortete |\n"
+        for n in range(words - size)
     )
     return text.replace(last, last + extra, 1)
+
+
+def track(category: str, lines: int) -> str:
+    """The fixture with its track cut or grown to ``lines`` examples."""
+    text = fixture(category)
+    start = text.index("\n\n", text.index(":title-en:")) + 2
+    end = text.index(":::\n", start)
+    examples = [e.strip("\n") for e in text[start:end].split("\n\n") if e.strip()]
+    examples = [
+        f"{e.split(chr(10))[0][:-1]} {n}.\n: {e.split(chr(10))[1][2:]}"
+        for n, e in enumerate(examples * 4)
+    ][:lines]
+    return text[:start] + "\n\n".join(examples) + "\n" + text[end:]
 
 
 class TestTheCategory:
@@ -142,60 +160,114 @@ def test_related_articles_group_topics_after_vocabulary(tmp_path):
 
 
 class TestPackSize:
-    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_ten_words_raise_nothing(self, tmp_path, category):
-        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
-        report = pack(tmp_path, category, name, fixture(category))
-        assert not any("word list" in msg for _lvl, msg in report.items)
+    """Counts are for the reviewer: they warn, never fail."""
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    @pytest.mark.parametrize("words", [11, 20])
-    def test_more_than_ten_words_warn_and_do_not_fail(self, tmp_path, category, words):
-        report = pack(tmp_path, category, "words-1", rows(category, words))
+    def test_the_fixture_raises_nothing(self, tmp_path, category):
+        report = pack(tmp_path, category, NAMES[category], fixture(category))
+        assert not any("word list" in msg for _lvl, msg in report.items)
+
+    @pytest.mark.parametrize("words", [5, 9, 11, 25])
+    def test_a_series_pack_of_other_than_ten_warns(self, tmp_path, words):
+        report = pack(
+            tmp_path, "vocabulary", "regular-verbs-1", rows("vocabulary", words)
+        )
         assert any(
-            f"word list has {words} words: a pack holds exactly 10" in msg
+            f"word list has {words} words: a pack holds 10" in msg
             for msg in findings(report, "WARN")
         )
         assert not any("word list" in msg for msg in findings(report, "ERROR"))
 
-    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    @pytest.mark.parametrize("words", [9, 21])
-    def test_a_pack_outside_ten_to_twenty_still_fails(self, tmp_path, category, words):
-        report = pack(tmp_path, category, "words-1", rows(category, words))
-        assert any(
-            f"word list has {words} words (a pack carries 10 to 20)" in msg
-            for msg in findings(report, "ERROR")
-        )
-
-    @pytest.mark.parametrize("words", [5, 7, 9])
-    def test_a_closed_set_holds_the_whole_set(self, tmp_path, words):
-        text = titled("vocabulary", "Dative prepositions")
-        report = pack(tmp_path, "vocabulary", "dative-prepositions-1", text)
+    @pytest.mark.parametrize("words", [15, 25])
+    def test_a_topics_pack_of_fifteen_to_twenty_five_raises_nothing(
+        self, tmp_path, words
+    ):
+        report = pack(tmp_path, "topics", "family-1", rows("topics", words))
         assert not any("word list" in msg for _lvl, msg in report.items)
+
+    @pytest.mark.parametrize("words", [14, 26])
+    def test_a_topics_pack_outside_fifteen_to_twenty_five_warns(self, tmp_path, words):
+        report = pack(tmp_path, "topics", "family-1", rows("topics", words))
+        assert any(
+            f"word list has {words} words: a pack holds about 20 (15 to 25)" in msg
+            for msg in findings(report, "WARN")
+        )
+        assert not any("word list" in msg for msg in findings(report, "ERROR"))
+
+    def test_topics_count_nouns_and_verbs_together(self, tmp_path):
+        text = fixture("topics").replace(TOPICS_ROW, "", 1)
+        report = pack(tmp_path, "topics", "family-1", text)
+        assert not any("word list" in msg for _lvl, msg in report.items)
+        assert "### Nouns" in text and "### Verbs" in text
+
+    @pytest.mark.parametrize("words", [5, 7, 9, 12, 21])
+    def test_a_closed_set_holds_the_whole_set(self, tmp_path, words):
         cut = rows("vocabulary", words).replace(
             VOCABULARY_TITLE, "# Dative prepositions\n"
         )
         report = pack(tmp_path, "vocabulary", "dative-prepositions-1", cut)
         assert not any("word list" in msg for _lvl, msg in report.items)
 
-    def test_a_closed_set_over_twenty_words_fails(self, tmp_path):
-        text = rows("vocabulary", 21).replace(
-            VOCABULARY_TITLE, "# Dative prepositions\n"
-        )
-        report = pack(tmp_path, "vocabulary", "dative-prepositions-1", text)
-        assert any(
-            "word list has 21 words (a closed set carries at most 20)" in msg
-            for msg in findings(report, "ERROR")
-        )
-
     def test_a_closed_set_is_named_in_specs_not_in_code(self):
         assert "dative-prepositions" in SPECS["types"]["vocabulary"]["closed_sets"]
         assert "closed_sets" not in SPECS["types"]["topics"]
 
-    def test_a_topic_named_like_a_closed_set_is_held_to_ten(self, tmp_path):
+    def test_a_topic_named_like_a_closed_set_is_held_to_its_count(self, tmp_path):
         text = rows("topics", 7).replace(TOPICS_TITLE, "# Dative prepositions\n")
         report = pack(tmp_path, "topics", "dative-prepositions-1", text)
-        assert any("word list has 7 words" in msg for msg in findings(report, "ERROR"))
+        assert any("word list has 7 words" in msg for msg in findings(report, "WARN"))
+
+    def test_an_adjective_with_its_opposite_counts_two_words(self, tmp_path):
+        report = pack(tmp_path, "vocabulary", "adjectives-1", ADJECTIVES)
+        assert not any("word list" in msg for _lvl, msg in report.items), report.items
+        one_short = ADJECTIVES.replace(ADJECTIVE_ROW, "", 1)
+        report = pack(tmp_path, "vocabulary", "adjectives-1", one_short)
+        assert any(
+            "word list has 8 words" in msg for msg in findings(report, "WARN")
+        ), report.items
+
+
+class TestPackTrack:
+    """A pack's track runs long: no maximum, and a warning under 20 lines."""
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    @pytest.mark.parametrize("lines", [20, 31, 60])
+    def test_a_long_track_raises_nothing(self, tmp_path, category, lines):
+        report = pack(tmp_path, category, NAMES[category], track(category, lines))
+        assert not any("examples" in msg for _lvl, msg in report.items), report.items
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_a_short_track_warns_and_does_not_fail(self, tmp_path, category):
+        report = pack(tmp_path, category, NAMES[category], track(category, 12))
+        assert any(
+            "12 examples (a pack's track runs long, 20 or more" in msg
+            for msg in findings(report, "WARN")
+        ), report.items
+        assert not any("examples" in msg for msg in findings(report, "ERROR"))
+
+    def test_another_category_keeps_its_track_limits(self):
+        assert SPECS["common"]["max_audio_examples"] == 30
+        assert "min_track_examples" not in SPECS["types"]["grammar"]
+
+
+ADJECTIVE_ROW = "| {stack}`lang \\| long` | {stack}`kurz \\| short` |\n"
+ADJECTIVES = (
+    fixture("vocabulary")
+    .replace(VOCABULARY_TITLE, "# Adjectives: Top 10\n", 1)
+    .replace(
+        fixture("vocabulary")[
+            fixture("vocabulary").index("| Infinitiv") : fixture("vocabulary").index(
+                "\n## Hear it in practice"
+            )
+        ],
+        "| Adjective | Opposite |\n|---|---|\n"
+        "| {stack}`groß \\| big` | {stack}`klein \\| small` |\n"
+        "| {stack}`neu \\| new` | {stack}`alt \\| old` |\n"
+        "| {stack}`gut \\| good` | {stack}`schlecht \\| bad` |\n"
+        "| {stack}`viel \\| much` | {stack}`wenig \\| little` |\n" + ADJECTIVE_ROW,
+        1,
+    )
+)
 
 
 class TestPackTitle:
@@ -270,48 +342,95 @@ def test_the_series_is_the_file_name_without_its_number():
     assert series(Path("family.md")) == ("family", None)
 
 
-VERB_TABLE = """| Infinitiv | Präsens | Präteritum | Perfekt |
+VERB_TABLE = """| Infinitiv | Präsens | Perfekt | Präteritum |
 |---|---|---|---|
 """ + "".join(
-    f"| {{stack}}`machen{n} \\| to do` | macht | machte | hat gemacht |\n"
+    f"| {{stack}}`nehmen{n} \\| to take` | nimmt | hat genommen | nahm |\n"
     for n in range(10)
 )
 
 
-def verb_pack(category: str) -> str:
-    """The fixture with its word table swapped for a four-column table of verb forms."""
-    text = fixture(category)
-    start = text.index("| Word | Plural |")
-    end = text.index("\n\n:::{audio-examples}")
+def verb_pack() -> str:
+    """The vocabulary fixture with a Präsens column, as an irregular series has."""
+    text = fixture("vocabulary")
+    start = text.index("| Infinitiv | Perfekt")
+    end = text.index("\n\n## Hear it in practice")
     return text[:start] + VERB_TABLE.rstrip("\n") + text[end:]
 
 
 class TestPackPage:
-    """A pack is its title, a one-sentence lead, The words and its track."""
+    """A pack is its title, a one-sentence lead, The words, its track and Related articles."""
 
-    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_a_table_of_verb_forms_in_four_columns_passes(self, tmp_path, category):
-        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
-        report = pack(tmp_path, category, name, verb_pack(category))
+    def test_a_table_of_verb_forms_in_four_columns_passes(self, tmp_path):
+        report = pack(tmp_path, "vocabulary", "irregular-verbs-1", verb_pack())
         assert findings(report, "ERROR") == []
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_no_summary_is_needed(self, category):
+    def test_the_sections_are_the_words_hear_it_and_related_articles(self, category):
         headings = [
             part.get("heading") for part in SPECS["types"][category]["sections"]
         ]
-        assert headings == ["The words", "Related articles"]
+        assert headings == ["The words", "Hear it in practice", "Related articles"]
+
+    def test_a_preposition_table_holds_an_example_sentence(self, tmp_path):
+        text = fixture("vocabulary")
+        start = text.index("| Infinitiv | Perfekt")
+        end = text.index("\n\n## Hear it in practice")
+        table = (
+            "| Preposition | Example |\n|---|---|\n"
+            "| {stack}`durch \\| through` | Der Hund läuft {akk}`durch` den Garten. |\n"
+            "| {stack}`für \\| for` | Die Blumen sind {akk}`für` dich. |"
+        )
+        text = (text[:start] + table + text[end:]).replace(
+            VOCABULARY_TITLE, "# Accusative prepositions\n", 1
+        )
+        report = pack(tmp_path, "vocabulary", "accusative-prepositions-1", text)
+        assert findings(report, "ERROR") == []
+
+    def test_a_noun_with_no_singular_leaves_its_cell_empty(self, tmp_path):
+        text = fixture("topics")
+        assert "|  | {stack}`die Eltern" in text
+        assert findings(pack(tmp_path, "topics", "family-1", text), "ERROR") == []
+
+    def test_topics_may_hold_one_table_without_h3s(self, tmp_path):
+        text = fixture("topics")
+        start = text.index("\n### Verbs")
+        end = text.index("\n## Hear it in practice")
+        text = (text[:start] + text[end:]).replace("### Nouns\n\n", "", 1)
+        report = pack(tmp_path, "topics", "family-1", text)
+        assert findings(report, "ERROR") == []
+
+    def test_hear_it_in_practice_in_a_heading_is_english(self, tmp_path):
+        text = fixture("vocabulary").replace(
+            "Sie hat ja gesagt.\n", "Wir sind in Berlin.\n", 1
+        )
+        found = findings(pack(tmp_path, "vocabulary", "regular-verbs-1", text), "ERROR")
+        assert not any("in heading" in m for m in found), found
+
+    def test_a_word_of_the_language_taught_in_any_other_heading_still_fails(
+        self, tmp_path
+    ):
+        text = fixture("grammar")
+        heading = next(line for line in text.splitlines() if line.startswith("## "))
+        word = next(w for w in ("der", "den", "das", "die") if f"{w} " in text.lower())
+        changed = text.replace(heading, f"{heading} {word}", 1)
+        repository(tmp_path)
+        path = tmp_path / "a1/grammar/articles/bestimmter-artikel.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(changed, encoding="utf-8")
+        found = findings(validate_file(path, tmp_path), "ERROR")
+        assert any(f"the word '{word}' in heading" in m for m in found), found
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
     def test_a_summary_fails(self, tmp_path, category):
-        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        name = NAMES[category]
         text = fixture(category) + "\n## Summary\n\nThe words are nouns.\n"
         found = findings(pack(tmp_path, category, name, text), "ERROR")
         assert any(f"not a section of a {category} article" in m for m in found), found
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
     def test_an_opening_paragraph_after_the_lead_fails(self, tmp_path, category):
-        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        name = NAMES[category]
         text = fixture(category).replace(
             "\n## The words",
             "\nEach word is learned with its article.\n\n## The words",
@@ -322,9 +441,11 @@ class TestPackPage:
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
     def test_a_short_lead_of_one_sentence_passes(self, tmp_path, category):
-        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        name = NAMES[category]
         lead = next(
-            line for line in fixture(category).splitlines() if line.startswith("Ten ")
+            line
+            for line in fixture(category).splitlines()
+            if line.startswith(("Ten ", "Twenty "))
         )
         assert 8 <= len(lead.split()) < SPECS["common"]["lead_min_words"]
         assert (
@@ -333,9 +454,11 @@ class TestPackPage:
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
     def test_a_lead_under_eight_words_warns(self, tmp_path, category):
-        name = "at-the-beach-1" if category == "vocabulary" else "family-1"
+        name = NAMES[category]
         text = fixture(category)
-        lead = next(line for line in text.splitlines() if line.startswith("Ten "))
+        lead = next(
+            line for line in text.splitlines() if line.startswith(("Ten ", "Twenty "))
+        )
         short = " ".join(lead.split()[:4]) + "."
         found = findings(
             pack(tmp_path, category, name, text.replace(lead, short)), "WARN"

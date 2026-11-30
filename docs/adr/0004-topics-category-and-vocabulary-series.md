@@ -1,6 +1,6 @@
 # 4. Topics, a sixth category, and vocabulary in series
 
-- **Status:** Accepted, 2026-11-29.
+- **Status:** Accepted, 2026-11-29. Amended 2026-11-30: topics hold nouns and verbs, pack tracks run long, and a pack has Hear it in practice.
 
 ## Context
 
@@ -28,33 +28,35 @@ A vocabulary pack belongs to a series: a list of words that share one rule of th
 - The file name is the series and the pack number, never the ranks: `regular-verbs-1`, `regular-verbs-2`. A title can be cut again later without moving the page.
 - A closed set, such as the dative prepositions, is learned whole. Its pack holds the whole set and its title gives no ranks: **Dative prepositions**. If a higher level adds members, the next pack is **Dative prepositions 2**.
 - A word may appear in many series, because each series drills something different about it. It never appears twice in one series.
-- A verb pack teaches the whole verb. Each verb's lines in the track give its present forms and its past: the perfect with its helper, or the simple past for the verbs speakers use it with (in German *sein*, *haben* and the modal verbs). A verb track runs about three lines a verb, so about 30 lines, and may run past the 60 to 80 seconds of other tracks.
+- A verb pack teaches the whole verb, past included, so there is no separate series for the perfect. A verb track runs about six lines a verb, in pronoun order (in German *ich*, *du*, *er/sie/es*, a plural form, *ihr*), then the perfect: about 60 lines for 10 verbs.
 
 ### Topics are word fields
 
-A topics pack holds the words of one field: mainly nouns, grouped by theme and, within it, by the words that come up together (plate, fork and knife). A verb or adjective that belongs to one field may go in its topic.
+A topics pack holds about 20 words of one field, nouns and verbs together, taught by association: *die Familie*, *die Eltern*, *heiraten*, *besuchen*. The words come up together, and the track's sentences combine them (*Jeden Sommer besuche ich meine Eltern*). Topics do not teach conjugation: the verb packs teach the forms.
 
-- The title names the field, never a scene: **Family 1**, **Food and drink 1**. A scene title such as **At the beach** belongs to a situation article.
+- The title names the field, never a scene: **Family**, **Food and drink 1**. A scene title such as **At the beach** belongs to a situation article.
 - Packs are numbered per topic, `family-1`, `family-2`, and each stands alone. They are read in any order.
 
-### Every pack holds 10 words
+### How many words a pack holds
 
-Every vocabulary and topics pack holds exactly 10 words. When the words of the level run out before a pack is full, the pack is filled from beyond the level's word list, with the most frequent words that fit. A theme no longer waits for a higher level.
+A series pack holds 10 words, and a topics pack about 20, nouns and verbs together. When the words of the level run out before a pack is full, the pack is filled from beyond the level's word list, with the most frequent words that fit. A theme no longer waits for a higher level.
 
-Only a closed set holds fewer or more, because it holds the whole set (5, 7 or 9 prepositions in German). The series that are closed sets are listed under `closed_sets` in `specs.yml`.
+A closed set holds the whole set, however many (5, 7 or 9 prepositions in German). The series that are closed sets are listed under `closed_sets` in `specs.yml`. An adjective taught with its opposite is two words.
 
 ### A pack page is minimal
 
-A pack is a way to read ten words and hear them, so its page holds nothing else. It is the title and its subtitle, a lead of one sentence saying what the pack is, `## The words` and the related articles. A series' lead states its rule, and since every pack of the series repeats it, it stays short. There is no explanation paragraph, no other section, no summary and no key points.
+A pack is a way to read its words and hear them, so its page holds nothing else. It is the title and its subtitle, a lead of one sentence saying what the pack is, `## The words`, `## Hear it in practice` and the related articles. A series' lead states its rule, and since every pack of the series repeats it, it stays short. There is no explanation paragraph, no other section, no summary and no key points.
 
-`## The words` holds one table and, directly under it, the track. The table's first column holds the word with its translation stacked, and only that column carries a translation. Up to three more columns hold the word's forms, each under a header, and there is no Notes column. A verb series uses the textbook layout, Infinitiv, Präsens, Präteritum and Perfekt: *nehmen*, *nimmt*, *nahm*, *hat genommen*.
+`## The words` holds the table, and a topics pack splits it into `### Nouns` and `### Verbs`, one table each. The table's first column holds the word with its translation stacked. Up to three more columns hold the word's forms, an example sentence or the word's opposite, each under a plain header, and there is no Notes column. A column of words, such as a noun's plural or an adjective's opposite, stacks its translation too, and a cell is left empty where a form does not exist. A verb table is Infinitiv, Perfekt and Präteritum, *machen*, *hat gemacht*, *machte*, with the perfect first because spoken German uses it most. A series whose point shows in the present, separable and irregular verbs, adds Präsens after the infinitive.
+
+`## Hear it in practice` holds the track, as on every other page. Pack tracks run long on purpose, 40 to 60 lines or more, because the site keeps the whole track and the published cut is shorter.
 
 Each other category keeps its own structure.
 
 ## Consequences
 
 - The engine gains the category, the template `topics-article.md`, its rules in `specs.yml` and its name in the menu. The Related articles section groups topics pages after vocabulary.
-- `ol validate` holds a pack to the minimal page: a lead of one sentence, 8 to 30 words, with no explanation after it, `## The words` holding the table of one to four columns and its track and nothing else, and no section but Related articles.
-- `ol validate` warns about a pack of other than 10 words, for a reviewer to look at, and keeps the error for a pack outside 10 to 20. A closed set is held only to the maximum. A pack title may carry its ranks or its pack number and no other number, and a number that does not match the file name is an error.
+- `ol validate` holds a pack to the minimal page: a lead of one sentence, 8 to 30 words, with no explanation after it, `## The words` holding the tables of one to four columns and nothing else, `## Hear it in practice` holding the track and nothing else, and no section but Related articles.
+- Counts are warnings, never errors: `ol validate` warns about a series pack of other than 10 words, a topics pack outside 15 to 25, and a pack track under 20 lines, and a pack track has no maximum. A closed set's count is not checked. A pack title may carry its ranks or its pack number and no other number, and a number that does not match the file name is an error.
 - The app imports tracks under `<level>/topics/`, and anything that lists the categories needs the new one.
 - A language repository adds `topics/index.md` to a level when it writes the first topics pack, and lists it in the level's toctree after vocabulary. Theme packs in `vocabulary/` move to `topics/` and are renamed for their field. Packs on a word class are cut into series.

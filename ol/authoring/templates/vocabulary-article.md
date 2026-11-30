@@ -1,16 +1,17 @@
 <!-- TEMPLATE: vocabulary article (one pack of a series: words that share one
      rule of the language, such as regular verbs or dative prepositions)
      Decision: docs/adr/0004-topics-category-and-vocabulary-series.md
-     A pack holds exactly 10 words, in frequency order, and a series runs on
-     across levels: the A2 pack continues where A1 stops. When the level's
-     words run out, fill the pack with the most frequent words beyond the
-     level's word list that follow the rule. A word may be in many series,
-     never twice in one. A closed set (a set of prepositions) holds the whole
-     set and its title gives no ranks: "Dative prepositions".
+     A pack holds 10 words, in frequency order, and a series runs on across
+     levels: the A2 pack continues where A1 stops. When the level's words run
+     out, fill the pack with the most frequent words beyond the level's word
+     list that follow the rule. A word may be in many series, never twice in
+     one. A closed set (a set of prepositions) holds the whole set, however
+     many, and its title gives no ranks: "Accusative prepositions". A row of
+     an adjective and its opposite is two words.
      FILE NAME: English kebab-case, the series and the pack number, never the
      ranks: regular-verbs-1, regular-verbs-2.
-     VERB PACKS teach the whole verb: each verb's lines give present forms and
-     the past, so the track runs about three lines a verb.
+     VERB PACKS teach the whole verb, past included: the track runs about six
+     lines a verb, so about 60 lines for 10 verbs.
      The shape and every limit are in docs/reference/page-standard.md.
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
      LABEL: the line above the H1 is the page's label, its path with hyphens:
@@ -44,15 +45,29 @@ paragraph follows it.}}
 
 ## The words
 
-| {{WORD_HEADER: e.g. "Infinitiv"}} | {{FORM_HEADER: e.g. "Präsens"}} | {{FORM_HEADER: e.g. "Präteritum"}} | {{FORM_HEADER: e.g. "Perfekt"}} |
-|---|---|---|---|
-| {stack}`{{word}} \| {{translation}}` | {{form}} | {{form}} | {{form}} |
-<!-- One table of exactly 10 words, in frequency order. The first column holds
-     the word with its translation beneath it, written with the stack role, and
-     only the first column carries a translation. The other columns, up to
-     three, hold the word's forms, each under a header: for verbs the textbook
-     layout, Infinitiv | Präsens | Präteritum | Perfekt (nehmen | nimmt | nahm |
-     hat genommen). A table may have fewer columns. No Notes column. -->
+| {{WORD_HEADER: e.g. "Infinitiv"}} | {{FORM_HEADER: e.g. "Perfekt"}} | {{FORM_HEADER: e.g. "Präteritum"}} |
+|---|---|---|
+| {stack}`{{word}} \| {{translation}}` | {{form}} | {{form}} |
+<!-- One table of 10 words, in frequency order, and nothing else in the
+     section. The first column holds the word with its translation beneath
+     it, written with the stack role. Up to three more columns, each under a
+     plain header with no translation in it:
+     - VERBS: Infinitiv | Perfekt | Präteritum (machen | hat gemacht |
+       machte), Perfekt first because spoken German uses it most. A series
+       whose point shows in the present (irregular, separable verbs) puts
+       Präsens after Infinitiv (nehmen | nimmt | hat genommen | nahm).
+       Verb headers are the terms the grammar pages use; every other table's
+       headers are in the reader's language.
+     - PREPOSITIONS: Preposition | Example, the example a full sentence with
+       the preposition marked by its role: Der Hund läuft {prep}`durch` den
+       Garten.
+     - ADJECTIVES built on opposites: Adjective | Opposite, one pair a row,
+       both words stacked on their translations, and every row filled.
+     A column of words stacks a translation in every cell, a column of forms
+     or examples in none. A cell is left empty where its form does not exist.
+     No Notes column. -->
+
+## Hear it in practice
 
 :::{audio-examples}
 :track: {{level_lc}}/vocabulary/{{track-name}}
@@ -62,11 +77,15 @@ paragraph follows it.}}
 {{Native sentence 1}}
 : {{English translation 1}}
 :::
-<!-- The track stands directly under the table, inside The words, and The words
-     holds nothing else. Every word of the pack appears, and every line makes
-     the learner hear the rule. A verb gets a present line or two and a past
-     line. The page has no other section: no Summary, no Key points. The block
-     writes the track this page names (see templates/audio-examples-block.md). -->
+<!-- The track and nothing else. It runs long on purpose, 40 to 60 lines or
+     more (the published cut is shorter): a verb gets about six lines in
+     pronoun order, ich, du, er/sie/es, a plural form, ihr, then the
+     Perfekt; a preposition 40 to 50 lines in table order; an adjective about
+     four lines, after the verb and before a noun. Every word of the pack
+     appears and every line makes the rule heard. Under 20 lines is a
+     warning. The page has no other section: no Summary, no Key points. The
+     block writes the track this page names (see
+     templates/audio-examples-block.md). -->
 
 ## Related articles
 

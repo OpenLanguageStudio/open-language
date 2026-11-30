@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-11-30
+
+### Changed: checks that can fail content that passed 0.22.0 (breaking)
+
+- A vocabulary or topics pack's sections are `## The words`, `## Hear it in practice` and `## Related articles`. The words holds the word table and nothing else, and Hear it in practice holds the track and nothing else. A pack whose track stands under its table in The words fails.
+- A column of a word table stacks a translation in every filled cell or in none. A column that stacks some cells and not others fails.
+
+### Changed
+
+- A topics pack may split The words into `### Nouns` and `### Verbs`, one table under each.
+- Pack counts are warnings, never errors. A series pack of other than 10 words is warned about, and a topics pack outside 15 to 25, nouns and verbs together. A closed set's count is not checked. A row with an `Opposite` column is two words.
+- A pack's track has no maximum. Under 20 lines is a warning. The 12 to 30 count of other tracks is unchanged.
+- A word table may stack a translation in a column after the first: a noun's plural, an adjective's opposite. A cell is left empty where a form does not exist, and a column may hold an example sentence with a marking role.
+- A heading the templates name, such as Hear it in practice, is never read as the language taught, so its "in" no longer asks for italics.
+- The vocabulary and topics templates, the page standard, the authoring rules and ADR 4 give the agreed layouts: verbs as `Infinitiv | Perfekt | Präteritum`, with Präsens after the infinitive only for separable and irregular verbs, nouns as `Singular | Plural`, prepositions as `Preposition | Example` and adjectives as `Adjective | Opposite`. Topics are about 20 nouns and verbs taught by association, and verb tracks run about six lines a verb.
+
 ## [0.22.0] - 2026-11-30
 
 ### Added

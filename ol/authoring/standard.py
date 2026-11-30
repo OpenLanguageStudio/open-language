@@ -46,6 +46,22 @@ from ol.levels import LEVELS
 
 COMMON = SPECS["common"]
 CLOSING = ("Hear it in practice", "Summary", "Related articles")
+TEMPLATE_HEADINGS = frozenset(
+    {
+        part["heading"]
+        for spec in SPECS["types"].values()
+        for part in spec.get("sections", ())
+        if "heading" in part
+    }
+    | {
+        heading
+        for spec in SPECS["types"].values()
+        for heading in spec.get("word_table_headings", ())
+    }
+    | set(CLOSING)
+)
+"""Headings the templates name. They are English, whatever words they share
+with the language taught ("in" in Hear it in practice)."""
 """The sections that close an article, after its body."""
 CULTURE_NOTE_HEADING = "Culture note"
 SIDEBAR_KEY = "html_theme.sidebar_secondary.remove"
@@ -436,6 +452,8 @@ def check_headings(rep, blocks, parent_title):
         if text.lower() == parent.lower():
             rep.error(f"{where}: heading '{text}' repeats the heading above it")
         parents[block.level] = text
+        if text in TEMPLATE_HEADINGS:
+            continue
         unmarked = _EMPHASIS.sub(" ", block.text)
         for word in _WORD.findall(plain(unmarked)):
             if word.lower() in taught and word.lower() not in english:
@@ -461,6 +479,8 @@ def _h3_allowed(section: Section, ctype: str) -> bool:
         return section.title.startswith("Example: ")
     if ctype == "situations":
         return section.title == "Hear it in practice"
+    if "word_table_headings" in SPECS["types"].get(ctype, {}):
+        return section.title == "The words"
     return False
 
 
@@ -964,52 +984,100 @@ def check_writing(rep, found):
             )
 
 
-def check_word_pack(rep, found, ctype):
-    """The words: one table, the word stacked on its translation first, then its track.
+def _check_word_table(rep, table, ctype):
+    """One word table: its columns, and which of them carry a translation.
 
-    The first column holds each word with its translation under it, written
-    with the stack role, and the columns after it hold the word's forms, with
-    no stack role. The track stands directly under the table, and The words
-    holds nothing else.
+    The first column holds the word with its translation stacked under it.
+    Every other column either stacks a translation in each of its filled
+    cells, as a noun's plural or an adjective's opposite does, or in none, as
+    a verb's forms or an example sentence do. A cell is left empty where its
+    form does not exist, and a row with no word in its first column has one
+    in another.
+    """
+    where = f"table (line {table.line})"
+    low, high = SPECS["types"][ctype]["word_table_columns"]
+    if not low <= len(table.header) <= high:
+        rep.error(
+            f"{where}: the word table has {low} to {high} columns, found "
+            f"{len(table.header)}"
+        )
+    for row in table.rows:
+        first = row[0] if row else ""
+        if not first.strip():
+            if not any("{stack}`" in cell for cell in row[1:]):
+                rep.error(
+                    f"{where}: a row has no word: leave the first cell empty "
+                    "only where the word has no such form, with the word and "
+                    "its translation in another cell"
+                )
+                break
+            continue
+        if "{stack}`" not in first:
+            rep.error(
+                f"{where}: '{plain(first)[:30]}' is not written with the stack role"
+            )
+            break
+    for i, name in enumerate(table.header[1:], start=1):
+        filled = [row[i] for row in table.rows if i < len(row) and row[i].strip()]
+        stacked = sum("{stack}`" in cell for cell in filled)
+        if 0 < stacked < len(filled):
+            rep.error(
+                f"{where}: column '{plain(name)}' stacks a translation in some "
+                "cells and not in others: a column of words carries one in every "
+                "cell, a column of forms or examples in none"
+            )
+
+
+def check_word_pack(rep, found, ctype):
+    """The words holds the word tables, and Hear it in practice the track.
+
+    The words holds one table and nothing else. A category with
+    ``word_table_headings`` may split it into those H3s instead, each holding
+    one table, as a topics pack does with Nouns and Verbs. Hear it in practice
+    holds the pack's track and nothing else.
     """
     section = _section(found, "The words")
-    if section is None:
-        return
-    tables = [block for block in section.blocks if block.kind == "table"]
-    if len(tables) != 1:
-        rep.error(
-            f"line {section.line}: 'The words' holds one table, found {len(tables)}"
-        )
-    low, high = SPECS["types"][ctype]["word_table_columns"]
-    for table in tables:
-        if not low <= len(table.header) <= high:
-            rep.error(
-                f"table (line {table.line}): the word table has {low} to {high} "
-                f"columns, found {len(table.header)}"
-            )
-        for row in table.rows:
-            if "{stack}`" not in row[0]:
+    if section is not None:
+        headings = SPECS["types"][ctype].get("word_table_headings", [])
+        h3s = [
+            plain(block.text)
+            for block in section.blocks
+            if block.kind == "heading" and block.level == 3
+        ]
+        parts = _parts(section)
+        if h3s:
+            if parts[0]:
                 rep.error(
-                    f"table (line {table.line}): '{plain(row[0])[:30]}' is not "
-                    "written with the stack role"
+                    f"line {section.line}: 'The words' holds its H3s and nothing "
+                    "above them"
                 )
-                break
-        for row in table.rows:
-            if any("{stack}`" in cell for cell in row[1:]):
+            for name in h3s:
+                if name not in headings:
+                    allowed = ", ".join(headings)
+                    rep.error(
+                        f"line {section.line}: H3 '{name}' under 'The words': "
+                        f"its H3s are {allowed}"
+                    )
+            if len(set(h3s)) != len(h3s):
+                rep.error(f"line {section.line}: 'The words' repeats an H3")
+            parts = parts[1:]
+        for i, part in enumerate(parts):
+            where = f"'{h3s[i]}'" if h3s else "'The words'"
+            kinds = ["table" if block.kind == "table" else "other" for block in part]
+            if kinds != ["table"]:
                 rep.error(
-                    f"table (line {table.line}): only the first column carries "
-                    "the translation, with the stack role: the other columns "
-                    "hold the word's forms"
+                    f"line {section.line}: {where} holds one word table and "
+                    f"nothing else, found {kinds.count('table')} table(s)"
+                    + (" and other blocks" if "other" in kinds else "")
                 )
-                break
-    kinds = [
-        "table" if block.kind == "table" else "track" if _is_track(block) else "other"
-        for block in section.blocks
-    ]
-    if kinds != ["table", "track"]:
+        for block in section.walk():
+            if block.kind == "table":
+                _check_word_table(rep, block, ctype)
+    heard = _section(found, "Hear it in practice")
+    if heard is not None and any(not _is_track(block) for block in heard.blocks):
         rep.error(
-            f"line {section.line}: 'The words' holds the word table and, directly "
-            "under it, its track, and nothing else",
+            f"line {heard.line}: 'Hear it in practice' holds the pack's track and "
+            "nothing else"
         )
 
 
@@ -1019,11 +1087,22 @@ def check_situations(rep, found):
     check_situation(rep, found)
 
 
-def word_table_rows(found) -> int | None:
-    """The rows of the word table, or None when the page has none."""
+def word_table_words(found, spec) -> int | None:
+    """The words of a pack's word tables, or None when the page has none.
+
+    Each row is one word, and two when the table has a column named under
+    ``pair_columns`` (an adjective and its opposite).
+    """
     section = _section(found, "The words")
-    tables = [b for b in section.blocks if b.kind == "table"] if section else []
-    return len(tables[0].rows) if tables else None
+    tables = [b for b in section.walk() if b.kind == "table"] if section else []
+    if not tables:
+        return None
+    pairs = set(spec.get("pair_columns", ()))
+    return sum(
+        len(table.rows)
+        * (2 if any(plain(cell) in pairs for cell in table.header) else 1)
+        for table in tables
+    )
 
 
 CATEGORY_CHECKS = {

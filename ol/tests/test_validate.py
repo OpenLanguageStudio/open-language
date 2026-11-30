@@ -468,36 +468,41 @@ def test_subcategory_rule_reads_only_related_articles(tmp_path, source):
     assert "same subcategory" not in " ".join(errors(tmp_path, prerequisites))
 
 
-def vocabulary_errors(
-    tmp_path: Path, words: int = 12, name: str = "at-the-beach-1"
-) -> list[str]:
+def vocabulary_findings(
+    tmp_path: Path, words: int = 10, name: str = "regular-verbs-1"
+) -> list[tuple[str, str]]:
     article = tmp_path / f"a1/vocabulary/{name}.md"
     article.parent.mkdir(parents=True)
     rows = "".join(f"| Wort {n} | word {n} |\n" for n in range(words))
     article.write_text(
-        "# At the Beach 1\n\nA day at the sea, from the sand to the ice cream.\n\n"
+        "# Regular verbs: Top 10\n\nThe most common regular verbs, with their past.\n\n"
         f"## The words\n\n| German | English |\n|---|---|\n{rows}\n"
         "## Summary\n\nSand, sea and sun.\n",
         encoding="utf-8",
     )
+    return validate_file(article, tmp_path).items
+
+
+def vocabulary_errors(tmp_path: Path, **kwargs) -> list[str]:
     return [
-        msg for lvl, msg in validate_file(article, tmp_path).items if lvl == "ERROR"
+        msg for lvl, msg in vocabulary_findings(tmp_path, **kwargs) if lvl == "ERROR"
     ]
 
 
 @pytest.mark.parametrize("words", [5, 25])
-def test_vocabulary_pack_outside_its_size_is_red(tmp_path, words):
-    found = vocabulary_errors(tmp_path, words)
-    assert any(f"{words} words" in msg for msg in found), found
+def test_vocabulary_pack_outside_its_size_warns_and_does_not_fail(tmp_path, words):
+    items = vocabulary_findings(tmp_path, words)
+    assert any(lvl == "WARN" and f"{words} words" in msg for lvl, msg in items), items
+    assert not any(lvl == "ERROR" and "word list" in msg for lvl, msg in items)
 
 
-def test_vocabulary_pack_within_its_size_passes(tmp_path):
-    found = vocabulary_errors(tmp_path, 12)
-    assert not any("word list" in msg for msg in found), found
+def test_vocabulary_pack_of_its_size_raises_nothing(tmp_path):
+    items = vocabulary_findings(tmp_path, 10)
+    assert not any("word list" in msg for _lvl, msg in items), items
 
 
 def test_pack_without_a_running_number_is_red(tmp_path):
-    found = vocabulary_errors(tmp_path, name="at-the-beach")
+    found = vocabulary_errors(tmp_path, name="regular-verbs")
     assert any("running number" in msg for msg in found), found
 
 
