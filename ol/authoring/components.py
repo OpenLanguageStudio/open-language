@@ -413,29 +413,18 @@ def check_notices(rep, blocks: list[Block], page: Page):
         )
     free = [b for b in walk(blocks) if b.kind == "directive" and b.name in FREE_NOTICES]
     if len(free) > LIMITS["max_notices"]:
-        rep.error(
-            f"{len(free)} notices (maximum {LIMITS['max_notices']}): a notice is "
+        rep.warn(
+            f"{len(free)} notices (aim for {LIMITS['max_notices']} or fewer): a notice is "
             "read as a break from the text, and the fewer there are the more each "
             "is read"
         )
     important = [b for b in free if b.name == "important"]
     if len(important) > LIMITS["max_important"]:
-        rep.error(
-            f"line {important[1].line}: {len(important)} important notices (maximum "
-            f"{LIMITS['max_important']}): one rule of the page is the one not to miss"
+        rep.warn(
+            f"line {important[1].line}: {len(important)} important notices (aim "
+            f"for {LIMITS['max_important']}): one rule of the page is the one not "
+            "to miss"
         )
-    _opening, found = sections(blocks)
-    for section in found:
-        held = [
-            b
-            for b in section.walk()
-            if b.kind == "directive" and b.name in FREE_NOTICES
-        ]
-        if len(held) > LIMITS["max_notices_per_section"]:
-            rep.error(
-                f"line {section.line}: '{section.title}' holds {len(held)} notices "
-                f"(maximum {LIMITS['max_notices_per_section']})"
-            )
 
 
 def check_culture_note(rep, block: Block):

@@ -55,7 +55,6 @@ import yaml
 from ol.authoring import packs, related, rules, situations, skills, standard, tags
 from ol.authoring.components import Page, check_components
 from ol.authoring.glossary import check_terminology
-from ol.authoring.page import parse, plain
 from ol.authoring.specs_data import SPECS
 from ol.authoring.wanted import near_page, page_links, workspace_pages
 from ol.blocks import Block, BlockFormatError, BlockReader, Refusal
@@ -318,34 +317,6 @@ def check_target_title(rep: Report, fm: dict | None, spec: dict):
         )
     elif "\u2014" in value:
         rep.error(f"front matter '{TARGET_TITLE}:' has an em dash", rule="OL-W26")
-
-
-def check_track_title_headings(
-    rep: Report, body: str, blocks: list[Block], offset: int = 0
-):
-    """No heading repeats a track's title: the audio block draws its own.
-
-    Args:
-        rep: The page's report.
-        body: The page's Markdown.
-        blocks: The page's audio blocks.
-        offset: Lines above ``body`` in the file.
-    """
-    titles = {
-        plain(title).casefold()
-        for block in blocks
-        for title in (block.title, block.title_en)
-        if title
-    }
-    for heading in parse(body, offset):
-        if heading.kind != "heading" or heading.level == 1:
-            continue
-        if plain(heading.text).casefold() in titles:
-            rep.error(
-                f"line {heading.line}: heading '{plain(heading.text)}' is a track's "
-                "title: the audio block draws its title, so the heading goes",
-                rule="OL-W10",
-            )
 
 
 def check_common(rep: Report, body: str):
@@ -911,8 +882,8 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
             "definition-list format"
         )
 
-    if spec.get("require_summary_admonitions") and "admonition} Key points" not in body:
-        rep.error("Summary lacks ':::{admonition} Key points' block")
+    if spec.get("require_summary_admonitions"):
+        standard.check_summary(rep, found)
     if (
         spec.get("require_common_mistakes")
         and "admonition} Common mistakes" not in body
@@ -944,7 +915,6 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
             tags.check_block_tags(rep, block, track_tags)
         if ctype == "situations":
             situations.check_situation_tracks(rep, len(blocks))
-        check_track_title_headings(rep, body, blocks, offset)
 
     if common.get("check_doc_links"):
         check_doc_links(rep, body, path, workspace, offset)

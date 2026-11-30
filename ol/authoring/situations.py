@@ -259,7 +259,7 @@ def check_situations_box(
 
     Once a situation names the article, the situations are drawn under Related
     articles and take the section's place. The retired box is allowed where it
-    stood, in the opening, after the explanation and any Prerequisites.
+    stood, in the opening, after the opening paragraph and any Prerequisites.
     """
     boxes = _boxes(blocks, SITUATIONS_BOX)
     parts = page_path(path, workspace) if workspace else None
@@ -292,5 +292,5 @@ def check_situations_box(
         if not any(held is block for held in opening):
             rep.error(
                 f"line {block.line}: the {SITUATIONS_BOX} box stands in the "
-                "opening, after the explanation and any Prerequisites"
+                "opening, after the opening paragraph and any Prerequisites"
             )

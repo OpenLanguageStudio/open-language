@@ -312,7 +312,7 @@ class TestPackPage:
         assert any(f"not a section of a {category} article" in m for m in found), found
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_an_explanation_after_the_lead_fails(self, tmp_path, category):
+    def test_an_opening_paragraph_after_the_lead_fails(self, tmp_path, category):
         name = "at-the-beach-1" if category == "vocabulary" else "family-1"
         text = fixture(category).replace(
             "\n## The words",
@@ -320,7 +320,7 @@ class TestPackPage:
             1,
         )
         found = findings(pack(tmp_path, category, name, text), "ERROR")
-        assert any("no explanation paragraph follows it" in m for m in found), found
+        assert any("no opening paragraph follows it" in m for m in found), found
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
     def test_a_short_lead_of_one_sentence_passes(self, tmp_path, category):
@@ -334,18 +334,18 @@ class TestPackPage:
         )
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_a_lead_under_eight_words_fails(self, tmp_path, category):
+    def test_a_lead_under_eight_words_warns(self, tmp_path, category):
         name = "at-the-beach-1" if category == "vocabulary" else "family-1"
         text = fixture(category)
         lead = next(line for line in text.splitlines() if line.startswith("Ten "))
         short = " ".join(lead.split()[:4]) + "."
         found = findings(
-            pack(tmp_path, category, name, text.replace(lead, short)), "ERROR"
+            pack(tmp_path, category, name, text.replace(lead, short)), "WARN"
         )
-        assert any("(it has 8 to 30)" in m for m in found), found
+        assert any("(aim for 8 to 30)" in m for m in found), found
 
-    def test_other_categories_keep_the_common_lead_and_explanation(self):
+    def test_other_categories_keep_the_common_lead_and_opening_paragraph(self):
         assert SPECS["common"]["lead_min_words"] == 20
         for category in ("grammar", "how-to", "writing"):
             spec = SPECS["types"][category]
-            assert "lead_words" not in spec and "no_explanation" not in spec
+            assert "lead_words" not in spec and "no_opening_paragraph" not in spec

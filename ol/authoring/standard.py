@@ -11,7 +11,7 @@ import re
 from itertools import pairwise
 from pathlib import Path
 
-from ol.authoring.components import cards, options
+from ol.authoring.components import CULTURE_NOTE, FREE_NOTICES, cards, options
 from ol.authoring.glossary import check_terms, load_terms, prose
 from ol.authoring.menu import MENU_CATEGORIES
 from ol.authoring.packs import PACK_CATEGORIES, title_without_numbers
@@ -88,16 +88,17 @@ def _learner_phrasings(fm, language, level, category) -> list[str]:
     return [k.lower() for k in _keywords(fm) if k and k.lower() not in generic]
 
 
-def _explanation_left_out(opening, category) -> bool:
-    """Whether the opening has no explanation paragraph, as its category allows.
+def _opening_paragraph_left_out(opening, category) -> bool:
+    """Whether the opening has no opening paragraph, as its category allows.
 
-    A category with ``no_explanation`` never has one. A category with
-    ``optional_explanation`` has none when its second block is no paragraph.
+    A category with ``no_opening_paragraph`` never has one. A category with
+    ``optional_opening_paragraph`` has none when its second block is no
+    paragraph.
     """
     spec = SPECS["types"].get(category, {})
-    if spec.get("no_explanation"):
+    if spec.get("no_opening_paragraph"):
         return True
-    optional = spec.get("optional_explanation")
+    optional = spec.get("optional_opening_paragraph")
     return bool(optional) and (len(opening) < 2 or opening[1].kind != "paragraph")
 
 
@@ -110,12 +111,41 @@ def _lead_limits(category) -> tuple[int, int, int]:
     return low, high, spec.get("lead_max_sentences", COMMON["lead_max_sentences"])
 
 
-def check_opening(rep, opening, fm, language, level, category):
-    """The lead, the explanation and the optional Prerequisites.
+def _is_examples_box(block: Block) -> bool:
+    return block.is_directive("ol-examples")
 
-    A how-to article may leave out the explanation, the paragraph that states
-    the page's one idea, and a word pack has none: its lead is one sentence
-    saying what the pack is.
+
+def _opening_paragraph(opening: list[Block]) -> tuple[list[Block], int]:
+    """The opening paragraph's blocks, and where the blocks after it start.
+
+    The opening paragraph may lead into an inline examples box, as a sentence
+    leads into a displayed example, and go on in a paragraph after it. The box
+    and the paragraph that goes on are part of it.
+
+    Args:
+        opening: The blocks between the H1 and the first H2.
+
+    Returns:
+        The paragraphs of the opening paragraph, and the index of the first
+        block after it.
+    """
+    held = [opening[1]]
+    i = 2
+    while i < len(opening) and _is_examples_box(opening[i]):
+        i += 1
+        if i < len(opening) and opening[i].kind == "paragraph":
+            held.append(opening[i])
+            i += 1
+    return held, i
+
+
+def check_opening(rep, opening, fm, language, level, category):
+    """The lead, the opening paragraph and the optional Prerequisites.
+
+    A how-to article may leave out the opening paragraph, the paragraph that
+    states the page's one idea, and a word pack has none: its lead is one
+    sentence saying what the pack is. The word counts are for the reviewer,
+    so they warn.
 
     Args:
         rep: The page's report.
@@ -136,14 +166,15 @@ def check_opening(rep, opening, fm, language, level, category):
     lead_words = word_count(lead_text)
     low, high, most = _lead_limits(category)
     if not low <= lead_words <= high:
-        rep.error(
-            f"line {lead.line}: lead paragraph is {lead_words} words (it has "
+        rep.warn(
+            f"line {lead.line}: lead paragraph is {lead_words} words (aim for "
             f"{low} to {high})"
         )
     count = len(sentences(lead_text))
     if count > most:
-        rep.error(
-            f"line {lead.line}: lead paragraph is {count} sentences (maximum {most})"
+        rep.warn(
+            f"line {lead.line}: lead paragraph is {count} sentences (aim for "
+            f"{most} or fewer)"
         )
     phrasings = _learner_phrasings(fm, language, level, category)
     if phrasings and not any(p in lead_text.lower() for p in phrasings):
@@ -154,51 +185,52 @@ def check_opening(rep, opening, fm, language, level, category):
     if category == "situations":
         return
 
-    if _explanation_left_out(opening, category):
+    left_out = _opening_paragraph_left_out(opening, category)
+    start = 1
+    if left_out:
         pass
     elif len(opening) < 2 or opening[1].kind != "paragraph":
         rep.error(
-            "the second paragraph under the title is the explanation: the one "
-            "idea of the page in plain language"
+            "the second paragraph under the title is the opening paragraph: the "
+            "one idea of the page in plain language"
         )
     else:
-        explanation = opening[1]
-        words = word_count(plain(explanation.text))
-        low, high = COMMON["explanation_min_words"], COMMON["explanation_max_words"]
-        if not low <= words <= high:
-            rep.error(
-                f"line {explanation.line}: explanation paragraph is {words} words "
-                f"(it has {low} to {high})"
+        held, start = _opening_paragraph(opening)
+        words = sum(word_count(plain(block.text)) for block in held)
+        high = COMMON["opening_paragraph_max_words"]
+        if words > high:
+            rep.warn(
+                f"line {held[0].line}: opening paragraph is {words} words (aim "
+                f"for {high} or fewer)"
             )
         if lead_words + words > COMMON["opening_max_words"]:
-            rep.error(
-                f"the lead and explanation are {lead_words + words} words together "
-                f"(maximum {COMMON['opening_max_words']})"
+            rep.warn(
+                f"the lead and opening paragraph are {lead_words + words} words "
+                f"together (aim for {COMMON['opening_max_words']} or fewer)"
             )
-    start = 1 if _explanation_left_out(opening, category) else 2
     for block in opening[start:]:
         if block.is_directive("admonition", "Prerequisites"):
             continue
         if category == "how-to" and block.is_directive(SITUATIONS_BOX):
             continue
         if block.kind == "paragraph" and SPECS["types"].get(category, {}).get(
-            "no_explanation"
+            "no_opening_paragraph"
         ):
             rep.error(
                 f"line {block.line}: a {category} page opens with its lead alone: "
-                "no explanation paragraph follows it"
+                "no opening paragraph follows it"
             )
             continue
         also = f" and the {SITUATIONS_BOX} box" if category == "how-to" else ""
         rep.error(
             f"line {block.line}: only a Prerequisites admonition{also} stands "
-            "between the opening paragraphs and the first H2"
+            "between the opening paragraph, with its examples box, and the first H2"
         )
 
 
 def check_prerequisites_place(rep, opening, found, category=None):
     """Prerequisites stand after the opening paragraphs, before the first H2."""
-    limit = 1 if _explanation_left_out(opening, category) else 2
+    limit = 1 if _opening_paragraph_left_out(opening, category) else 2
     misplaced = [
         block
         for block in opening[:limit]
@@ -212,8 +244,8 @@ def check_prerequisites_place(rep, opening, found, category=None):
         ]
     for block in misplaced:
         rep.error(
-            f"line {block.line}: Prerequisites go after the two opening "
-            "paragraphs, before the first H2"
+            f"line {block.line}: Prerequisites go after the lead and the opening "
+            "paragraph, before the first H2"
         )
 
 
@@ -330,12 +362,12 @@ def check_headings(rep, blocks, parent_title):
                     "language taught: put it in italics"
                 )
     if counts[2] > COMMON["max_h2"]:
-        rep.error(
-            f"{counts[2]} H2 (maximum {COMMON['max_h2']}): a page that needs more "
-            "is two pages"
+        rep.warn(
+            f"{counts[2]} H2 (aim for {COMMON['max_h2']} or fewer): a page that "
+            "needs more may be two pages"
         )
     if counts[3] > COMMON["max_h3"]:
-        rep.error(f"{counts[3]} H3 (maximum {COMMON['max_h3']})")
+        rep.warn(f"{counts[3]} H3 (aim for {COMMON['max_h3']} or fewer)")
 
 
 def _h3_allowed(section: Section, ctype: str) -> bool:
@@ -451,9 +483,9 @@ def check_prose(rep, blocks):
         if block.kind == "paragraph":
             count = len(sentences(plain(block.text)))
             if count > limit:
-                rep.error(
-                    f"line {block.line}: paragraph of {count} sentences (maximum "
-                    f"{limit})"
+                rep.warn(
+                    f"line {block.line}: paragraph of {count} sentences (aim for "
+                    f"{limit} or fewer)"
                 )
     average = total_words / total_sentences if total_sentences else 0
     if average > COMMON["sentence_average_words"]:
@@ -549,6 +581,8 @@ def check_section_order(rep, found, ctype, parts):
                 else f"the section '## {_label(part)}'"
             )
             rep.error(f"a {ctype} article needs {what}")
+        elif count > high and part.get("other"):
+            rep.warn(f"{count} '{_label(part)}' sections (aim for {high} or fewer)")
         elif count > high:
             rep.error(f"{count} '{_label(part)}' sections (maximum {high})")
     for (earlier, _), (later, section) in pairwise(slots):
@@ -630,18 +664,62 @@ def check_related(rep, found):
                 )
 
 
-def _admonition_titled(section: Section, title: str) -> bool:
-    return any(block.is_directive("admonition", title) for block in section.walk())
+def _notice_kind(block: Block) -> str | None:
+    """A notice's kind: its directive, or the title of a titled admonition."""
+    if block.kind != "directive":
+        return None
+    if block.name == "admonition":
+        return block.arg or "admonition"
+    if block.name in (*FREE_NOTICES, CULTURE_NOTE):
+        return block.name
+    return None
+
+
+def check_summary(rep, found):
+    """The Summary holds Key points, and at most one notice of any other kind.
+
+    Besides Key points it may hold Common mistakes, an important, a warning or
+    any other notice, one of each.
+
+    Args:
+        rep: The page's report.
+        found: The article's H2 sections.
+    """
+    summary = _section(found, "Summary")
+    if summary is None:
+        return
+    kinds: dict[str, int] = {}
+    for block in summary.blocks:
+        kind = _notice_kind(block)
+        if kind is None:
+            continue
+        kinds[kind] = kinds.get(kind, 0) + 1
+        if kinds[kind] == 2:
+            rep.error(
+                f"line {block.line}: a second '{kind}' in the Summary: it holds "
+                "at most one notice of each kind"
+            )
+    if "Key points" not in kinds:
+        rep.error(
+            f"line {summary.line}: the Summary holds a ':::{{admonition}} Key "
+            "points' notice"
+        )
 
 
 def check_grammar(rep, found):
-    """Common mistakes close the body, and each section keeps few examples."""
+    """Common mistakes stand where they may, and each section keeps few examples.
+
+    Common mistakes are optional. When a page has them, they stand in the last
+    body section or in the Summary.
+    """
     body = [section for section in found if section.title not in CLOSING]
-    if body and not _admonition_titled(body[-1], "Common mistakes"):
-        rep.error(
-            f"line {body[-1].line}: the last body section, '{body[-1].title}', "
-            "holds the Common mistakes admonition"
-        )
+    for section in body[:-1]:
+        for block in section.walk():
+            if block.is_directive("admonition", "Common mistakes"):
+                rep.error(
+                    f"line {block.line}: Common mistakes stand in the last body "
+                    "section or in the Summary"
+                )
     limit = SPECS["types"]["grammar"]["max_examples_per_section"]
     for section in body:
         pairs = sum(
@@ -693,12 +771,25 @@ def _is_track(block: Block) -> bool:
     return block.is_directive("audio-examples")
 
 
-def check_section_tracks(rep, found):
-    """A track closes the body section it practises, or stands in Hear it in practice.
+def _parts(section: Section) -> list[list[Block]]:
+    """A section's blocks, split at each H3: the H2's own, then each H3's."""
+    parts: list[list[Block]] = [[]]
+    for block in section.blocks:
+        if block.kind == "heading" and block.level == 3:
+            parts.append([])
+        else:
+            parts[-1].append(block)
+    return parts
 
-    A body section may end in one or more audio blocks, and nowhere else does a
-    body section hold one. Hear it in practice is needed only when no body
-    section ends in a track.
+
+def check_section_tracks(rep, found):
+    """A track closes the H2 or H3 section it practises (OL-W9).
+
+    Any body section, H2 or H3, may end in one or more audio blocks, and
+    nowhere else does a body section hold one. An H2 whose H3s close their
+    own tracks is closed by its last H3's. The top of the page, the Summary
+    and Related articles are never closed by a track. Hear it in practice is
+    needed only when no body section ends in a track.
 
     Args:
         rep: The page's report.
@@ -706,25 +797,35 @@ def check_section_tracks(rep, found):
     """
     ends_in_track = False
     for section in found:
-        if section.title in CLOSING:
+        if section.title == "Hear it in practice":
             continue
-        trailing = len(section.blocks)
-        while trailing and _is_track(section.blocks[trailing - 1]):
-            trailing -= 1
-        ends_in_track |= trailing < len(section.blocks)
-        held = [
-            block
-            for top in section.blocks[:trailing]
-            for block in walk([top])
-            if _is_track(block)
-        ]
-        for block in held:
-            rep.error(
-                f"audio block (line {block.line}) inside '{section.title}': a "
-                "track closes the section it practises, so move it to the end "
-                "of the section",
-                rule="OL-W9",
-            )
+        if section.title in CLOSING:
+            for block in section.walk():
+                if _is_track(block):
+                    rep.error(
+                        f"audio block (line {block.line}) in '{section.title}': "
+                        "no track closes the Summary or Related articles",
+                        rule="OL-W9",
+                    )
+            continue
+        for part in _parts(section):
+            trailing = len(part)
+            while trailing and _is_track(part[trailing - 1]):
+                trailing -= 1
+            ends_in_track |= trailing < len(part)
+            held = [
+                block
+                for top in part[:trailing]
+                for block in walk([top])
+                if _is_track(block)
+            ]
+            for block in held:
+                rep.error(
+                    f"audio block (line {block.line}) inside '{section.title}': a "
+                    "track closes the section it practises, so move it to the end "
+                    "of its H2 or H3 section",
+                    rule="OL-W9",
+                )
     if not ends_in_track and _section(found, "Hear it in practice") is None:
         rep.error(
             "no track: end the body section each track practises with its audio "

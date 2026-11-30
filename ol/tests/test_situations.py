@@ -49,7 +49,7 @@ BROKEN = {
         ),
         "is above the situation's level",
     ),
-    "an explanation paragraph": (
+    "an opening paragraph": (
         lambda s: s.replace(
             ":::{how-to-links}", "Roman says hello first.\n\n:::{how-to-links}", 1
         ),

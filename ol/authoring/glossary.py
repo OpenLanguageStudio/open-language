@@ -153,8 +153,8 @@ def check_terms(
     A first use is linked when it is written with the ``term`` role, or when its
     sentence links to another page of the Coursebook, the article that covers
     it. A term in the title is what the page is about, and is exempt on that
-    page. A term linked in the lead needs no second link in the explanation,
-    and a term first used in the explanation is linked there.
+    page. A term linked in the lead needs no second link in the opening paragraph,
+    and a term first used in the opening paragraph is linked there.
 
     Args:
         rep: The page's report.

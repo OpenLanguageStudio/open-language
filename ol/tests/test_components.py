@@ -185,22 +185,6 @@ GRAMMAR = {
         "'Examples:' is a paragraph of bold text",
     ),
     # Notices.
-    "four notices": (
-        lambda s: s.replace(HEAR, HEAR + "\n" + notice("note"), 1).replace(
-            SECTION_3, SECTION_3 + "\n" + notice("warning"), 1
-        ),
-        "4 notices (maximum 3)",
-    ),
-    "two notices in a section": (
-        before(SECTION_2, notice("warning")),
-        "holds 2 notices (maximum 1)",
-    ),
-    "two important notices": (
-        lambda s: s.replace(":::{note}", ":::{important}", 1).replace(
-            ":::{tip}", ":::{important}", 1
-        ),
-        "2 important notices (maximum 1)",
-    ),
     "a long notice": (
         lambda s: s.replace(":::{note}\n", f":::{{note}}\n{WORDS_61}\n\n", 1),
         "words (maximum 60)",
@@ -554,3 +538,44 @@ def test_a_prerequisite_link_with_its_own_text_passes(tmp_path):
         "- [The nominative](/a1/grammar/cases/nominativ.md)\n:::\n\n",
     )(fixture("grammar"))
     assert errors(tmp_path, "grammar", text) == []
+
+
+def findings(root: Path, category: str, text: str) -> list[tuple[str, str]]:
+    repository(root)
+    page = root / PATHS[category]
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(text, encoding="utf-8")
+    return validate_file(page, root).items
+
+
+@pytest.mark.parametrize(
+    ("breaker", "expected"),
+    [
+        (
+            lambda s: s.replace(HEAR, HEAR + "\n" + notice("note"), 1).replace(
+                SECTION_3, SECTION_3 + "\n" + notice("warning"), 1
+            ),
+            "4 notices (aim for 3 or fewer)",
+        ),
+        (
+            lambda s: s.replace(":::{note}", ":::{important}", 1).replace(
+                ":::{tip}", ":::{important}", 1
+            ),
+            "2 important notices (aim for 1)",
+        ),
+    ],
+    ids=["four notices", "two important notices"],
+)
+def test_notice_counts_warn(tmp_path, breaker, expected):
+    source = fixture("grammar")
+    broken = breaker(source)
+    assert broken != source
+    found = findings(tmp_path, "grammar", broken)
+    assert any(lvl == "WARN" and expected in msg for lvl, msg in found), found
+    assert not any(lvl == "ERROR" and "notices" in msg for lvl, msg in found)
+
+
+def test_a_section_may_hold_several_notices(tmp_path):
+    text = before(SECTION_2, notice("warning"))(fixture("grammar"))
+    text = text.replace(SECTION_2, SECTION_2 + "\n" + notice("important"), 1)
+    assert not any("notices" in m for m in errors(tmp_path, "grammar", text))
