@@ -531,13 +531,13 @@ VOCABULARY = {
         lambda s: s.replace("| Infinitiv | Perfekt |", "| Infinitiv |  |", 1),
         "a column has an empty header cell",
     ),
-    "opening paragraph": (
+    "prose under the title": (
         lambda s: s.replace(
             "\n## The words",
             "\nEvery verb here keeps its vowel.\n\n## The words",
             1,
         ),
-        "no opening paragraph follows it",
+        "nothing stands between them",
     ),
     "summary": (
         lambda s: s + "\n## Summary\n\nThe verbs are regular.\n",
@@ -763,28 +763,6 @@ def test_other_sections_past_the_limit_warn(tmp_path):
     assert not any("other sections" in m for m in errors(tmp_path, "how-to", text))
     warned = report_items(tmp_path, "how-to", text, "WARN")
     assert any("4 'other sections'" in m for m in warned), warned
-
-
-@pytest.mark.parametrize(
-    ("change", "expected"),
-    [
-        (
-            ("present form.", "present form. Each has its past."),
-            "2 sentences",
-        ),
-        (
-            ("present form.", "present " + "word " * 30 + "form."),
-            "(aim for 8 to 30)",
-        ),
-    ],
-    ids=["two-sentence lead", "long lead"],
-)
-def test_a_pack_lead_past_its_counts_warns(tmp_path, change, expected):
-    text = fixture("vocabulary").replace(*change, 1)
-    assert text != fixture("vocabulary")
-    assert not any("lead paragraph" in m for m in errors(tmp_path, "vocabulary", text))
-    warned = report_items(tmp_path, "vocabulary", text, "WARN")
-    assert any(expected in m for m in warned), warned
 
 
 def test_a_how_to_article_may_leave_out_the_opening_paragraph(tmp_path):

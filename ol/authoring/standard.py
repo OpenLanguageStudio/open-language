@@ -110,27 +110,20 @@ def _learner_phrasings(fm, language, level, category) -> list[str]:
     return [k.lower() for k in _keywords(fm) if k and k.lower() not in generic]
 
 
+def _no_lead(category) -> bool:
+    """Whether the category's pages go straight from the title to the first H2."""
+    return bool(SPECS["types"].get(category, {}).get("no_lead"))
+
+
 def _opening_paragraph_left_out(opening, category) -> bool:
     """Whether the opening has no opening paragraph, as its category allows.
 
-    A category with ``no_opening_paragraph`` never has one. A category with
-    ``optional_opening_paragraph`` has none when its second block is no
-    paragraph.
+    A category with ``optional_opening_paragraph`` has none when its second
+    block is no paragraph.
     """
     spec = SPECS["types"].get(category, {})
-    if spec.get("no_opening_paragraph"):
-        return True
     optional = spec.get("optional_opening_paragraph")
     return bool(optional) and (len(opening) < 2 or opening[1].kind != "paragraph")
-
-
-def _lead_limits(category) -> tuple[int, int, int]:
-    """The lead's lowest and highest word count and its most sentences."""
-    spec = SPECS["types"].get(category, {})
-    low, high = spec.get(
-        "lead_words", (COMMON["lead_min_words"], COMMON["lead_max_words"])
-    )
-    return low, high, spec.get("lead_max_sentences", COMMON["lead_max_sentences"])
 
 
 def _is_examples_box(block: Block) -> bool:
@@ -165,9 +158,9 @@ def check_opening(rep, opening, fm, language, level, category):
     """The lead, the opening paragraph and the optional Prerequisites.
 
     A how-to article may leave out the opening paragraph, the paragraph that
-    states the page's one idea, and a word pack has none: its lead is one
-    sentence saying what the pack is. The word counts are for the reviewer,
-    so they warn.
+    states the page's one idea. A word pack has no lead either: its title says
+    what the pack is, so nothing stands between the title and the first H2.
+    The word counts are for the reviewer, so they warn.
 
     Args:
         rep: The page's report.
@@ -177,6 +170,13 @@ def check_opening(rep, opening, fm, language, level, category):
         level: The page's level.
         category: The page's category.
     """
+    if _no_lead(category):
+        for block in opening:
+            rep.error(
+                f"line {block.line}: a {category} page goes straight from its "
+                "title to its first section: nothing stands between them"
+            )
+        return
     if not opening or opening[0].kind != "paragraph":
         rep.error(
             "the first thing under the title is the lead paragraph: one or two "
@@ -186,7 +186,8 @@ def check_opening(rep, opening, fm, language, level, category):
     lead = opening[0]
     lead_text = plain(lead.text)
     lead_words = word_count(lead_text)
-    low, high, most = _lead_limits(category)
+    low, high = COMMON["lead_min_words"], COMMON["lead_max_words"]
+    most = COMMON["lead_max_sentences"]
     if not low <= lead_words <= high:
         rep.warn(
             f"line {lead.line}: lead paragraph is {lead_words} words (aim for "
@@ -235,14 +236,6 @@ def check_opening(rep, opening, fm, language, level, category):
             continue
         if category == "how-to" and block.is_directive(SITUATIONS_BOX):
             continue
-        if block.kind == "paragraph" and SPECS["types"].get(category, {}).get(
-            "no_opening_paragraph"
-        ):
-            rep.error(
-                f"line {block.line}: a {category} page opens with its lead alone: "
-                "no opening paragraph follows it"
-            )
-            continue
         also = f" and the {SITUATIONS_BOX} box" if category == "how-to" else ""
         rep.error(
             f"line {block.line}: only a Prerequisites admonition{also} stands "
@@ -252,7 +245,10 @@ def check_opening(rep, opening, fm, language, level, category):
 
 def check_prerequisites_place(rep, opening, found, category=None):
     """Prerequisites stand after the opening paragraphs, before the first H2."""
-    limit = 1 if _opening_paragraph_left_out(opening, category) else 2
+    if _no_lead(category):
+        limit = 0
+    else:
+        limit = 1 if _opening_paragraph_left_out(opening, category) else 2
     misplaced = [
         block
         for block in opening[:limit]
@@ -1091,7 +1087,7 @@ def word_table_words(found, spec) -> int | None:
     """The words of a pack's word tables, or None when the page has none.
 
     Each row is one word, and two when the table has a column named under
-    ``pair_columns`` (an adjective and its opposite).
+    ``pair_columns``, as an older adjective table with an Opposite column has.
     """
     section = _section(found, "The words")
     tables = [b for b in section.walk() if b.kind == "table"] if section else []

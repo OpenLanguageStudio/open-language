@@ -51,9 +51,8 @@
 #     practice is needed only when no body section does
 #   optional_opening_paragraph: the opening paragraph, second under the title,
 #     may be left out
-#   no_opening_paragraph: the opening is the lead alone, with no opening
-#     paragraph after it
-#   lead_words / lead_max_sentences: the lead's limits, in place of the common ones
+#   no_lead: the page goes straight from its title to its first H2, with no
+#     lead and no opening paragraph; anything between them is an error
 #   word_table_columns: [low, high] columns of a word table under "The words";
 #     the first holds the word with its stacked translation, and every other
 #     column stacks a translation in all its filled cells or in none
@@ -64,8 +63,8 @@
 #     words"; any other count is a warning, never an error
 #   pack_words_range: [low, high] in place of an exact count: outside it is a
 #     warning
-#   pair_columns: column headers that hold a second word on each row (an
-#     adjective's opposite), so that row counts two words
+#   pair_columns: column headers that hold a second word on each row, so that
+#     row counts two words
 #   closed_sets: series (file names without the running number) learned as a
 #     whole set, which hold every member, so no count applies
 #   min_track_examples: below this many examples a pack's track is warned
@@ -328,19 +327,17 @@ types:
 
   # Vocabulary packs: one series each, words that share one rule (ADR 4).
   vocabulary:
-    # A pack is a way to read its words and hear them: the title, a lead of
-    # one sentence, The words with the table, Hear it in practice with the
-    # track, and Related articles.
+    # A pack is a way to read its words and hear them: the title, The words
+    # with the table, Hear it in practice with the track, and Related
+    # articles. The title says what the pack is, so it has no lead.
     sections:
       - heading: The words
       - heading: Hear it in practice
       - heading: Related articles
         count: [0, 1]
-    lead_words: [8, 30]
-    lead_max_sentences: 1
-    no_opening_paragraph: true
+    no_lead: true
     # The word with its stacked translation, then up to three columns of its
-    # forms, an example sentence or its opposite.
+    # forms or an example sentence.
     word_table_columns: [1, 4]
     require_examples_div: false
     require_summary_admonitions: false
@@ -353,7 +350,8 @@ types:
     english_filename: true
     # A series pack holds 10 words; any other count is a warning.
     pack_words: 10
-    # An adjective with its opposite is two words.
+    # An older adjective table of Adjective | Opposite still counts each row
+    # as two words; the documented shape is Adjective | Example.
     pair_columns: [Opposite]
     # Closed sets hold the whole set, however many (5, 7, 9), and their
     # titles give no ranks.
@@ -374,9 +372,7 @@ types:
       - heading: Related articles
         count: [0, 1]
     word_table_headings: [Nouns, Verbs]
-    lead_words: [8, 30]
-    lead_max_sentences: 1
-    no_opening_paragraph: true
+    no_lead: true
     # The word with its stacked translation, then up to three columns of its
     # forms: a noun's plural, stacked on its own translation, or a verb's past.
     word_table_columns: [1, 4]

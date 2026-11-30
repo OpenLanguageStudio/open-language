@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-11-30
+
+### Changed: checks that can fail content that passed 0.23.0 (breaking)
+
+- A vocabulary or topics pack has no lead. Its page goes straight from the title to `## The words`, and any paragraph or other block between them fails.
+
+### Changed
+
+- A pack page no longer needs a lead paragraph, and a title followed straight by `## The words` no longer fails "H1 is immediately followed by a heading". The lead's word and sentence counts and the rule that the lead uses a keyword no longer apply to packs. Every other category keeps its lead and opening paragraph.
+- The vocabulary template, the page standard, the authoring rules and ADR 4 give adjective tables as `Adjective | Example`: a short full sentence with the adjective marked by its role, such as ``Die Wohnung ist sehr {adj}`groß`.`` A table with an `Opposite` column still passes and still counts each row as two words, but it is no longer the documented shape.
+- The vocabulary and topics templates and the review rubric drop the lead.
+
 ## [0.23.0] - 2026-11-30
 
 ### Changed: checks that can fail content that passed 0.22.0 (breaking)

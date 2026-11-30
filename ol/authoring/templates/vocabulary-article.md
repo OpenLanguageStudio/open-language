@@ -6,8 +6,7 @@
      out, fill the pack with the most frequent words beyond the level's word
      list that follow the rule. A word may be in many series, never twice in
      one. A closed set (a set of prepositions) holds the whole set, however
-     many, and its title gives no ranks: "Accusative prepositions". A row of
-     an adjective and its opposite is two words.
+     many, and its title gives no ranks: "Accusative prepositions".
      FILE NAME: English kebab-case, the series and the pack number, never the
      ranks: regular-verbs-1, regular-verbs-2.
      VERB PACKS teach the whole verb, past included: the track runs about six
@@ -36,12 +35,8 @@ myst:
 
 ({{label}})=
 # {{SERIES: e.g. "Regular verbs"}}: {{RANKS: "Top 10" for pack 1, "11 to 20" for pack 2}}
-
-{{LEAD: one sentence, 8 to 30 words, saying what the pack is: the series
-and its rule, using the main phrasing from keywords. Every pack of the series
-repeats it, so keep it short: "The ten most common regular verbs: verbs that
-keep the same vowel in every form of the present tense." No opening
-paragraph follows it.}}
+<!-- No lead: the title says what the pack is, so the page goes straight
+     from the title to The words, with nothing between them. -->
 
 ## The words
 
@@ -61,8 +56,9 @@ paragraph follows it.}}
      - PREPOSITIONS: Preposition | Example, the example a full sentence with
        the preposition marked by its role: Der Hund läuft {prep}`durch` den
        Garten.
-     - ADJECTIVES built on opposites: Adjective | Opposite, one pair a row,
-       both words stacked on their translations, and every row filled.
+     - ADJECTIVES: Adjective | Example, the example a short full sentence
+       with the adjective marked by its role: Die Wohnung ist sehr
+       {adj}`groß`.
      A column of words stacks a translation in every cell, a column of forms
      or examples in none. A cell is left empty where its form does not exist.
      No Notes column. -->

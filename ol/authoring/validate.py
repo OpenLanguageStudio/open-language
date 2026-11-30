@@ -882,7 +882,8 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     offset = text.count("\n", 0, len(text) - len(body))
     check_components(rep, body, Page("article", path, workspace, ctype), offset)
 
-    # H1: exactly one, no blockquote subtitle beneath it, must be followed by prose
+    # H1: exactly one, no blockquote subtitle beneath it, followed by prose
+    # except on a pack, which goes straight to its first section
     h1s = headings(body, 1)
     if len(h1s) != 1:
         rep.error(f"expected exactly one H1, found {len(h1s)}")
@@ -891,7 +892,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
             "blockquote subtitle under the H1: subtitles were removed; "
             "English titles are self-explanatory"
         )
-    if re.search(r"^# [^\n]+\n+#{1,6} ", body, re.M):
+    if not spec.get("no_lead") and re.search(r"^# [^\n]+\n+#{1,6} ", body, re.M):
         rep.error(
             "H1 is immediately followed by a heading with no intro paragraph: "
             "add at least one sentence of plain prose under the title before any subheading"

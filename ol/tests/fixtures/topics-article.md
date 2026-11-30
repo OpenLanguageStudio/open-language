@@ -7,8 +7,6 @@ myst:
 (a1-topics-family-1)=
 # Family 1
 
-Twenty words for the people in a family and what they do together.
-
 ## The words
 
 ### Nouns
