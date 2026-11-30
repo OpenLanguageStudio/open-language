@@ -90,7 +90,7 @@ def pages(workspace: Path) -> list[tuple[str, Path]]:
         parts = page_path(path, workspace)
         if (
             parts
-            and parts[0] not in ROOT_EXCLUDES
+            and path.relative_to(workspace).parts[0] not in ROOT_EXCLUDES
             and not any(part.startswith((".", "_")) for part in parts)
         ):
             found.append(("/".join(parts), path))

@@ -39,7 +39,7 @@ myst:
 {{LEAD: one sentence, 8 to 30 words, saying what the pack is: the series
 and its rule, using the main phrasing from keywords. Every pack of the series
 repeats it, so keep it short: "The ten most common regular verbs: verbs that
-keep the same vowel in every form of the present tense." No explanation
+keep the same vowel in every form of the present tense." No opening
 paragraph follows it.}}
 
 ## The words

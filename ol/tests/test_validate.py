@@ -357,6 +357,21 @@ def test_a_link_by_path_is_red(tmp_path, source, link, expected):
     assert any(expected in m for m in found), found
 
 
+def test_a_link_by_path_to_a_page_without_a_label_names_the_label_it_will_have(
+    tmp_path, source
+):
+    page = tmp_path / "a1/grammar/cases/dativ.md"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text("# Dative\n", encoding="utf-8")
+    text = source.replace(LINK, "[Indefinite Articles](../cases/dativ.md)", 1)
+    found = errors(tmp_path, text)
+    assert any(
+        "a link by path to a1/grammar/cases/dativ: link a page by its label, "
+        "[Indefinite Articles](#a1-grammar-cases-dativ)" in m
+        for m in found
+    ), found
+
+
 def test_a_page_without_a_label_is_red(tmp_path, source):
     text = source.replace("(a1-grammar-articles-bestimmter-artikel)=\n", "", 1)
     found = errors(tmp_path, text)

@@ -314,10 +314,11 @@ def check_doc_links(
     own = {label for label, names in index.items() if docname in names}
     for line, text, page in page_links(body, docname, offset):
         known = [label for label, names in index.items() if page in names]
-        if known:
+        if known or (workspace / f"{page}.md").is_file():
+            label = known[0] if known else labels.label_of(page)
             rep.error(
                 f"line {line}: a link by path to {page}: link a page by its label, "
-                f"[{text or '...'}](#{known[0]}), which stays when the page moves"
+                f"[{text or '...'}](#{label}), which stays when the page moves"
             )
         else:
             rep.error(
