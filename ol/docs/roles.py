@@ -149,6 +149,55 @@ def language_code():
         return None
 
 
+INSTRUCTION_LANGUAGE = "en"
+"""The language every heading and translation is written in besides the one taught."""
+
+
+def opens_in_language_taught(title: nodes.title) -> bool:
+    """Whether a heading opens on a word in the language taught.
+
+    Such a word is written in italics or with a role: the first thing in the
+    heading is an emphasis or an inline element.
+
+    Args:
+        title: The heading.
+
+    Returns:
+        True when the heading opens on a word in the language taught.
+    """
+    first = next(
+        (
+            child
+            for child in title.children
+            if not (isinstance(child, nodes.Text) and not child.astext().strip())
+        ),
+        None,
+    )
+    if isinstance(first, nodes.emphasis):
+        return True
+    return isinstance(first, nodes.inline) and (
+        TAUGHT_CLASS in first["classes"] or "ol-mark" in first["classes"]
+    )
+
+
+def subtitle_language(title: nodes.title):
+    """The language of a heading's subtitle: the other one from the heading's.
+
+    A heading that opens on a word in the language taught gets an English
+    subtitle. Any other heading gets one in the language taught.
+
+    Args:
+        title: The heading the subtitle stands under.
+
+    Returns:
+        The subtitle's language code, or ``None`` when the language repository
+        sets none.
+    """
+    if opens_in_language_taught(title):
+        return INSTRUCTION_LANGUAGE
+    return language_code()
+
+
 def make_stack_role(code):
     """Make the ``stack`` role, which shows a phrase with its translation beneath.
 

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-01
+
+### Changed
+
+- The page title's subtitle follows the rule of a heading's subtitle: it is in the other language from the H1. An H1 that opens on a word in the language taught, in italics or with a role, such as `# *sein* & *haben*`, gets an English subtitle from `target-title:`, drawn with `lang="en"`. Any other H1 gets one in the language taught, as before. The page standard, the components reference, writing rule OL-W7 and the glossary say so, and the check on `target-title:` names it the title in the other language.
+
 ## [0.24.0] - 2026-11-30
 
 ### Changed: checks that can fail content that passed 0.23.0 (breaking)

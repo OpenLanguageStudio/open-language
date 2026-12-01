@@ -158,7 +158,7 @@ An H2 or H3 may carry a subtitle in the other language, drawn like the page titl
 :::
 ```
 
-A heading that opens on a word in the language taught, in italics or with a role, such as `## *möchten*`, gets an English subtitle. Any other heading gets one in the language taught. The build sets the language for a screen reader. No contents list names a subtitle. Anywhere else the build warns, and a strict build fails.
+A heading that opens on a word in the language taught, in italics or with a role, such as `## *möchten*`, gets an English subtitle. Any other heading gets one in the language taught. The page title's subtitle, `target-title:` in the front matter, follows the same rule: `# *sein* & *haben*` takes `target-title: to be & to have`, and `# Introduce yourself` takes `target-title: Sich vorstellen`. The build sets the language for a screen reader. No contents list names a subtitle. Anywhere else the build warns, and a strict build fails.
 
 ### Related articles
 

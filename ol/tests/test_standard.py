@@ -809,6 +809,15 @@ def test_any_article_may_have_a_target_title(tmp_path):
     )
 
 
+def test_a_title_in_the_language_taught_may_have_an_english_target_title(tmp_path):
+    text = fixture("grammar").replace("---\n", "---\ntarget-title: the\n", 1)
+    text = text.replace("# Definite Articles", "# *der*, *die* & *das*", 1)
+    assert errors(tmp_path, "grammar", text) == []
+    assert not any(
+        "target-title" in m for m in report_items(tmp_path, "grammar", text, "WARN")
+    )
+
+
 def test_a_culture_note_heading_is_warned_about_and_points_to_the_directive(tmp_path):
     text = fixture("how-to").replace(
         "## Hear it in practice",
