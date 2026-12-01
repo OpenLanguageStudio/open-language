@@ -4,7 +4,7 @@
      Decision: docs/adr/0004-topics-category-and-vocabulary-series.md
      The title names the field, never a scene: "Family", "Food and drink 1".
      A scene title such as "At the beach" belongs to a situation article.
-     A pack holds about 20 words, nouns and verbs together: outside 15 to 25
+     A pack holds about 20 words, every table together: outside 15 to 25
      is a warning. When the level's words run out, fill it with the most
      frequent words of the field beyond the level's word list.
      Packs stand alone and are read in any order.
@@ -49,14 +49,25 @@ myst:
 | Infinitiv | Perfekt | Präteritum |
 |---|---|---|
 | {stack}`{{verb}} \| {{translation}}` | {{Perfekt}} | {{Präteritum}} |
-<!-- The words holds Nouns and Verbs, one table under each, and nothing
-     else. A field with only nouns may leave out Verbs. Nouns: both cells in
+
+### Adjectives
+
+| Adjective | Example |
+|---|---|
+| {stack}`{{adjective}} \| {{translation}}` | {{Short sentence with the adjective marked: Heute ist es {adj}`warm`.}} |
+<!-- The words holds Nouns, Verbs and Adjectives, in that order, one table
+     under each, and nothing else. Nouns is required. A field with only
+     nouns may leave out Verbs. Give Adjectives only where the field needs
+     them (colours, weather, signs such as geöffnet, besetzt) and delete it
+     otherwise. Nouns: both cells in
      the language taught with the translation stacked under it (die Familie
      "the family", die Familien "the families"). A form that does not exist
      leaves its cell empty (die Eltern has no everyday singular). Verbs: the
      word stacked on its translation, then its forms with no translation;
-     no Präsens column, since the verb packs teach the present. Headers are
-     plain. No Notes column. -->
+     no Präsens column, since the verb packs teach the present. Adjectives:
+     the adjective stacked on its translation, then a short full sentence
+     with the adjective marked by its role. Headers are plain. No Notes
+     column. -->
 
 ## Hear it in practice
 

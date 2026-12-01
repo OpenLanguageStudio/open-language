@@ -68,7 +68,7 @@ member, however many, and its title gives no ranks. The closed sets are listed
 under `closed_sets` in `specs.yml`.
 
 **Topic**:
-A word field, nouns and verbs that come up together, taught as `topics` packs
+A word field, nouns and verbs that come up together (with adjectives where the field needs them), taught as `topics` packs
 of about 20 words, numbered per topic: "Family". A topic names a field, never a scene.
 _Avoid_: theme pack, situation (for the field).
 
