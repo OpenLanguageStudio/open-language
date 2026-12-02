@@ -309,19 +309,44 @@ def test_a_term_first_used_in_the_opening_paragraph_is_linked_there(repository):
     assert any("first use of the term 'noun'" in m for m in found), found
 
 
-def test_a_term_linked_in_the_lead_needs_no_link_in_the_opening_paragraph(repository):
+def test_a_term_linked_in_the_lead_is_red(repository):
     text = FIXTURE.read_text(encoding="utf-8").replace(
         LEAD, "Saying hello in German uses a {term}`noun` and depends", 1
     )
-    text = text.replace(EXPLANATION, f"Each noun matters. {EXPLANATION}", 1)
-    assert article_errors(repository, text) == []
+    text = text.replace(EXPLANATION, f"Each {{term}}`noun` matters. {EXPLANATION}", 1)
+    found = article_errors(repository, text)
+    assert any("the lead holds no links" in m for m in found), found
 
 
-def test_a_term_used_but_not_linked_in_the_lead_is_red(repository):
+def test_a_page_linked_in_the_lead_is_red(repository):
+    text = FIXTURE.read_text(encoding="utf-8").replace(
+        LEAD, "Saying hello in [German](#a1-grammar-nouns) depends", 1
+    )
+    found = article_errors(repository, text)
+    assert any("the lead holds no links" in m for m in found), found
+
+
+def test_a_link_off_the_site_in_the_lead_is_not_a_page_link(repository):
+    text = FIXTURE.read_text(encoding="utf-8").replace(
+        LEAD, "Saying hello in [German](https://e.org) depends", 1
+    )
+    found = article_errors(repository, text)
+    assert not any("the lead holds no links" in m for m in found), found
+
+
+def test_a_term_in_the_lead_is_linked_at_its_first_use_in_the_body(repository):
     text = FIXTURE.read_text(encoding="utf-8").replace(
         LEAD, "Saying hello in German uses a noun and depends", 1
     )
     text = text.replace(EXPLANATION, f"Each {{term}}`noun` matters. {EXPLANATION}", 1)
+    assert article_errors(repository, text) == []
+
+
+def test_a_term_in_the_lead_left_unlinked_in_the_body_is_red(repository):
+    text = FIXTURE.read_text(encoding="utf-8").replace(
+        LEAD, "Saying hello in German uses a noun and depends", 1
+    )
+    text = text.replace(EXPLANATION, f"Each noun matters. {EXPLANATION}", 1)
     found = article_errors(repository, text)
     assert any("first use of the term 'noun'" in m for m in found), found
 

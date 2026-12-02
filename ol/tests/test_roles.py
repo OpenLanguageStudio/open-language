@@ -185,3 +185,38 @@ class TestStylesheet:
             text = sheet.read_text(encoding="utf-8").lower()
             for colour in LEVEL_COLOURS.values():
                 assert colour.background not in text, sheet.name
+
+
+class TestMarkInsideAWord:
+    """A mark written against letters draws flush with them."""
+
+    @pytest.fixture
+    def marks(self, tmp_path, language_repository):
+        def build(page):
+            done = Build(tmp_path / "site", page)
+            return done.output()
+
+        return build
+
+    @pytest.fixture(autouse=True)
+    def akk_role(self, monkeypatch):
+        from docutils.parsers.rst import roles
+
+        from ol.docs.roles import make_colored_role
+
+        roles.register_local_role("akk", make_colored_role("akk", "akkdef"))
+        yield
+        roles._roles.pop("akk", None)
+
+    def test_an_ending_marked_inside_a_word_is_glued(self, marks):
+        html = marks("# Index\n\nIch habe ein{akk}`en` Hund.\n")
+        assert 'class="ol-mark ol-mark--akk akk ol-mark--glued"' in html
+
+    def test_a_mark_glued_on_its_right_is_glued(self, marks):
+        html = marks("# Index\n\nIch sehe {akk}`ein`en Hund.\n")
+        assert "ol-mark--glued" in html
+
+    def test_a_whole_word_mark_keeps_its_padding(self, marks):
+        html = marks("# Index\n\nIch habe {akk}`einen Hund`.\n")
+        assert 'class="ol-mark ol-mark--akk akk"' in html
+        assert "ol-mark--glued" not in html

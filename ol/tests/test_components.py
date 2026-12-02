@@ -586,3 +586,63 @@ def test_a_section_may_hold_several_notices(tmp_path):
     text = before(SECTION_2, notice("warning"))(fixture("grammar"))
     text = text.replace(SECTION_2, SECTION_2 + "\n" + notice("important"), 1)
     assert not any("notices" in m for m in errors(tmp_path, "grammar", text))
+
+
+OVERVIEW_INDEX = (
+    "---\nhtml_theme.sidebar_secondary.remove:\n---\n"
+    "(a1-grammar-cases-index)=\n# Grammatical cases\n\n"
+    "A case is the form a noun takes for its job. German has four.\n\n"
+    "## What a case does\n\n"
+    "English shows who does what by word order. German shows it in the "
+    "article. The same noun takes a different article for each job. So the "
+    "article tells the listener the noun's role.\n\n"
+    "| | Masculine |\n|---|---|\n| Nominative | der |\n\n"
+    "## Summary\n\n"
+    ":::{admonition} Key points\n:class: note\n\n- A case shows a noun's job.\n:::\n\n"
+    "```{toctree}\n:maxdepth: 1\n:caption: The German cases\n\nfirst\n```\n"
+)
+
+
+def test_an_index_may_give_an_overview_in_sections_before_its_toctree(pages):
+    assert page_errors(pages, "a1/grammar/cases/index.md", OVERVIEW_INDEX) == []
+
+
+OVERVIEW_BREAKS = {
+    "a long opening": (
+        lambda s: s.replace("German has four.", "German has four. One. Two.", 1),
+        "opens with 4 sentences before its first section or toctree",
+    ),
+    "no caption": (
+        lambda s: s.replace(":caption: The German cases\n", "", 1),
+        "has a :caption: that names the list of articles",
+    ),
+    "a section after the toctree": (
+        lambda s: s + "\n## Later\n\nMore words here.\n",
+        "the toctree goes at the end of the page",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", OVERVIEW_BREAKS, ids=list(OVERVIEW_BREAKS))
+def test_broken_overview_index_is_red(pages, case):
+    breaker, expected = OVERVIEW_BREAKS[case]
+    broken = breaker(OVERVIEW_INDEX)
+    assert broken != OVERVIEW_INDEX, "the mutation did not change the page"
+    found = page_errors(pages, "a1/grammar/cases/index.md", broken)
+    assert any(expected in msg for msg in found), found
+
+
+def test_related_articles_may_follow_an_overview_toctree(pages):
+    page = OVERVIEW_INDEX + "\n## Related articles\n\nSee the level page.\n"
+    found = page_errors(pages, "a1/grammar/cases/index.md", page)
+    assert not any("toctree" in m for m in found), found
+
+
+def test_related_articles_alone_asks_no_caption(pages):
+    page = (
+        "---\nhtml_theme.sidebar_secondary.remove:\n---\n"
+        "(a1-grammar-cases-index)=\n# Grammatical cases\n\nThe cases.\n\n"
+        "```{toctree}\nfirst\n```\n\n## Related articles\n\nSee the level page.\n"
+    )
+    found = page_errors(pages, "a1/grammar/cases/index.md", page)
+    assert not any("toctree" in m for m in found), found

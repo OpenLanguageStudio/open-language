@@ -18,7 +18,7 @@ from ol.authoring.components import (
     options,
     taught_role,
 )
-from ol.authoring.glossary import check_terms, load_terms, prose
+from ol.authoring.glossary import check_terms, lead_links, load_terms, prose
 from ol.authoring.menu import MENU_CATEGORIES
 from ol.authoring.packs import PACK_CATEGORIES, title_without_numbers
 from ol.authoring.page import (
@@ -198,6 +198,11 @@ def check_opening(rep, opening, fm, language, level, category):
         rep.warn(
             f"line {lead.line}: lead paragraph is {count} sentences (aim for "
             f"{most} or fewer)"
+        )
+    if lead_links(lead.text):
+        rep.error(
+            f"line {lead.line}: the lead holds no links: link the term at its "
+            "first use in the body"
         )
     phrasings = _learner_phrasings(fm, language, level, category)
     if phrasings and not any(p in lead_text.lower() for p in phrasings):
@@ -1173,7 +1178,12 @@ def check_article(rep, body, fm, ctype, spec, context):
         check_situations_box(
             rep, opening, blocks, found, context["path"], context["workspace"]
         )
-    check_terms(rep, blocks, title, load_terms(context["workspace"]))
+    lead = (
+        opening[0]
+        if opening and opening[0].kind == "paragraph" and not _no_lead(ctype)
+        else None
+    )
+    check_terms(rep, blocks, title, load_terms(context["workspace"]), lead)
     if fm is not None and SIDEBAR_KEY in fm:
         rep.error(
             f"front matter has {SIDEBAR_KEY}: on-this-page navigation shows on "
@@ -1222,8 +1232,41 @@ def _check_cards_follow(rep, held, entries, where):
         )
 
 
+def _check_overview_toctree(rep, blocks):
+    """An index with overview sections ends with its toctree, under a caption.
+
+    A shown toctree after H2 sections would read as part of the last one, so
+    its caption names the list. A hidden toctree draws nothing, so it may
+    stand anywhere. Related articles is no overview: it closes the page after
+    the toctree.
+    """
+    tree = next((b for b in blocks if b.is_directive("toctree")), None)
+    h2s = [
+        b
+        for b in blocks
+        if b.kind == "heading" and b.level == 2 and plain(b.text) != "Related articles"
+    ]
+    if tree is None or not h2s or "hidden" in options(tree):
+        return
+    if any(h2.line > tree.line for h2 in h2s):
+        rep.error(
+            f"line {tree.line}: the toctree goes at the end of the page, after "
+            "the overview sections"
+        )
+    elif "caption" not in options(tree):
+        rep.error(
+            f"line {tree.line}: a toctree after overview sections has a "
+            ":caption: that names the list of articles"
+        )
+
+
 def check_category_index(rep, body, offset=0):
     """A category index opens with one to three plain sentences.
+
+    The opening is the paragraphs before the first H2, or before the toctree
+    when that comes first. After it the index may give an overview in H2
+    sections, of prose, examples, tables and admonitions, and then its toctree,
+    at the end of the page, with a ``:caption:``.
 
     A category index whose toctree lists subcategories hides it and shows a card
     for each. A flat category index, and a subcategory index, shows its toctree.
@@ -1233,14 +1276,17 @@ def check_category_index(rep, body, offset=0):
     for block in blocks:
         if block.is_directive("toctree"):
             break
+        if block.kind == "heading" and block.level == 2:
+            break
         if block.kind == "paragraph":
             count += len(sentences(plain(block.text)))
     limit = COMMON["index_max_sentences"]
     if not 1 <= count <= limit:
         rep.error(
-            f"the page opens with {count} sentences before its toctree (it has 1 "
-            f"to {limit}): say what its articles have in common"
+            f"the page opens with {count} sentences before its first section or "
+            f"toctree (it has 1 to {limit}): say what its articles have in common"
         )
+    _check_overview_toctree(rep, blocks)
     found = toctree(blocks)
     if found is None:
         return
