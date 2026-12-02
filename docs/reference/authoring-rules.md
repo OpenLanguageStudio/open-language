@@ -80,7 +80,7 @@ Write for the presenters, in every mode, wherever the lesson allows. The languag
 
 ## The glossary
 
-Link to an article before the glossary. The glossary holds grammar jargon and terms of the language taught that a general reader would not know, such as *dative* or *separable verb*. Everyday words, such as "question word", "noun" or "plural", are not on the term list and need no link. The first use of a listed term is linked by a link, in the same sentence, to the article that covers it. Only when no article covers it is it written as `{term}`. A grammar word that is not on the list may keep a `{term}` link, which opens its entry in place.
+Link to an article before the glossary. The glossary holds grammar jargon and terms of the language taught that a general reader would not know, such as *dative* or *separable verb*. Everyday words, such as "question word", "noun" or "plural", are not on the term list and need no link. The first use of a listed term is linked by a link, in the same sentence, to the article that covers it. Only when no article covers it is it written as `{term}`. The lead holds no links at all, so a term in it is linked at its first use in the body, which starts after the lead. A grammar word that is not on the list may keep a `{term}` link, which opens its entry in place.
 
 The glossary is the Terminology page. An entry sits in a `{glossary}` directive, with the term's name in the language taught after ` : ` when the language needs it, and an indented definition:
 
@@ -103,6 +103,11 @@ An en dash (–) appears in three places only: between the two halves of a title
 
 - A grammar index lists its articles in a logical order: the noun system, then verbs, sentence structure, modifiers and anything else.
 - A how-to index never says to work through its articles in order: they are read in any order.
+- A category index opens with one to three sentences before its first H2. It may then give an overview in H2 sections, with prose, examples, tables, admonitions and a Summary, and end with its toctree under a `:caption:`, such as the cases index giving the article in each case before listing one page per case.
+
+## Heading subtitles
+
+A heading gets a subtitle in the other language only when it is a word of the language taught, or a grammar term a learner would search for: *sein* takes "be", Separable verbs takes *Trennbare Verben*. A descriptive heading, such as "What a case does", gets none.
 
 ## Frontmatter
 

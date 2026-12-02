@@ -4,7 +4,17 @@
 
 ## [0.26.0] - 2026-12-02
 
+### Changed: checks that can fail content that passed 0.25.0 (breaking)
+
+- The lead holds no links. A link to another page of the Coursebook, written or wanted, or a `{term}`, `{ref}` or `{doc}` role in an article's first paragraph fails with "the lead holds no links: link the term at its first use in the body". A link off the site is not a page link and passes.
+- The first-use rule for glossary terms reads the body after the lead. A term the lead uses is linked at its first use after it, often in the opening paragraph. Before, a term linked in the lead needed no second link.
+- A category index whose shown toctree follows H2 sections puts the toctree at the end of the page, with a `:caption:` that names the list of articles.
+
 ### Changed
+
+- A category index counts its opening sentences only before its first H2, or before its toctree when that comes first, and still holds one to three. After them it may give an overview in H2 sections, of prose, examples, tables and admonitions, a Summary among them. Before, every paragraph before the toctree counted, so an overview failed.
+- A role mark written inside a word, such as the ending in ``ein{akk}`en` ``, draws flush with the letters beside it. The build gives a mark with a letter or digit straight before or after it the class `ol-mark--glued`, and the stylesheet draws it without horizontal padding or margin, so the word no longer reads as two. A mark set off by spaces or punctuation keeps its padding.
+- The page standard, the authoring rules and the components reference describe the index overview and the lead without links, and say a heading subtitle goes only under a word of the language taught or a grammar term a learner would search for, never under a descriptive heading such as "What a case does".
 
 - The page title's subtitle follows the rule of a heading's subtitle: it is in the other language from the H1. An H1 that opens on a word in the language taught, in italics or with a role, such as `# *sein* & *haben*`, gets an English subtitle from `target-title:`, drawn with `lang="en"`. Any other H1 gets one in the language taught, as before. The page standard, the components reference, writing rule OL-W7 and the glossary say so, and the check on `target-title:` names it the title in the other language.
 

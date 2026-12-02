@@ -15,6 +15,9 @@ SEPARATOR = " | "
 NOTE = re.compile(r"^(.*?)\s*<([^<>]+)>$", re.S)
 """A marked word with its note: ``möchte <conjugated, second place>``."""
 NOTE_CLASS = "ol-mark-note"
+GLUED_CLASS = "ol-mark--glued"
+"""A mark written against letters, as part of a word: ``ein{akk}`en```."""
+_WORD_CHAR = re.compile(r"\w")
 TAUGHT_CLASS = "ol-taught"
 """Words in the language taught, inside English prose."""
 
@@ -284,6 +287,32 @@ def show_term_names(app, doctree):
                 )
 
 
+def _glued(neighbour: nodes.Node | None, at: int) -> bool:
+    """Whether a neighbouring node's text meets the mark with a word character."""
+    if neighbour is None:
+        return False
+    text = neighbour.astext()
+    return bool(text) and bool(_WORD_CHAR.match(text[at]))
+
+
+def glue_marks(app, doctree) -> None:
+    """Class each mark written inside a word, with no space on one side.
+
+    ``ein{akk}`en``` marks the ending of one word. Its padding would open a
+    gap and show two words, so the stylesheet draws a glued mark without it.
+    A mark set off by spaces or punctuation keeps its padding.
+    """
+    for node in doctree.findall(marked):
+        parent = node.parent
+        if parent is None:
+            continue
+        at = parent.index(node)
+        before = parent[at - 1] if at > 0 else None
+        after = parent[at + 1] if at + 1 < len(parent) else None
+        if _glued(before, -1) or _glued(after, 0):
+            node["classes"].append(GLUED_CLASS)
+
+
 def setup(app):
 
     # Load roles from conf.py
@@ -324,3 +353,4 @@ def setup(app):
     # app.add_config_value('latex_elements', {}, 'env')
     app.add_config_value("custom_roles_loaded", True, "env")
     app.connect("doctree-read", show_term_names)
+    app.connect("doctree-read", glue_marks)
