@@ -96,11 +96,14 @@ name a page by its label.
 _Avoid_: anchor, slug (when the page's label is meant).
 
 **Title**:
-A page's H1, in English.
+A page's H1, in English, or opening on words of the language taught in italics
+when they are the page's subject, as in *sein & haben*.
 
 **Subtitle**:
 A heading's line in the other language, drawn under it: the page title's from
-`target-title:`, an H2's or H3's from the `subtitle` directive.
+`target-title:`, an H2's or H3's from the `subtitle` directive. A heading that
+opens on a word in the language taught gets an English subtitle, any other
+heading one in the language taught.
 
 **Lead**:
 The first paragraph under the title: what the page covers, in one or two

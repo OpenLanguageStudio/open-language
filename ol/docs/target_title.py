@@ -1,9 +1,14 @@
-"""The target-language title, drawn under the H1 from ``target-title:``.
+"""The page title's subtitle, drawn under the H1 from ``target-title:``.
 
-The H1 of an article is English. ``target-title:`` in its front matter names the
-goal in the language taught, and the build draws it straight under the H1::
+``target-title:`` in the front matter is the title in the other language, and
+the build draws it straight under the H1. It follows the rule of a heading's
+subtitle (``ol.docs.heading_subtitle``): an H1 that opens on a word in the
+language taught, written in italics or with a role, such as
+``# *sein* & *haben*``, gets an English subtitle. Any other H1 is English and
+gets one in the language taught. The paragraph carries that language::
 
     <p class="ol-target-title" lang="de">Sich vorstellen</p>
+    <p class="ol-target-title" lang="en">to be &amp; to have</p>
 
 It is a subtitle, not a heading, so the sidebar and the page contents never
 list it.
@@ -16,7 +21,7 @@ from html import escape
 from docutils import nodes
 
 from ol.authoring.situations import front_matter
-from ol.docs.roles import language_code
+from ol.docs.roles import subtitle_language
 
 KEY = "target-title"
 CLASS = "ol-target-title"
@@ -48,7 +53,11 @@ def draw(app, doctree):
     section = next(iter(doctree.findall(nodes.section)), None)
     if not text or section is None or not isinstance(section[0], nodes.title):
         return
-    section.insert(1, target_title(text, text, classes=[CLASS]))
+    node = target_title(text, text, classes=[CLASS])
+    lang = subtitle_language(section[0])
+    if lang:
+        node["lang"] = lang
+    section.insert(1, node)
 
 
 def purge(app, env, docname):
@@ -65,8 +74,7 @@ def merge(app, env, docnames, other):
 
 def visit_html(self, node: target_title) -> None:
     """Open the paragraph with the language of its text."""
-    code = language_code()
-    lang = f' lang="{escape(code)}"' if code else ""
+    lang = f' lang="{escape(node["lang"])}"' if node.get("lang") else ""
     self.body.append(f'<p class="{CLASS}"{lang}>')
 
 
@@ -102,7 +110,7 @@ def setup(app):
     app.connect("env-merge-info", merge)
     return {
         "version": "1.0",
-        "env_version": 1,
+        "env_version": 2,
         "parallel_read_safe": True,
         "parallel_write_safe": True,
     }

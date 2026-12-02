@@ -369,7 +369,10 @@ TARGET_TITLE = "target-title"
 
 
 def check_target_title(rep: Report, fm: dict | None, spec: dict):
-    """The goal's name in the language taught, drawn under the H1.
+    """The title in the other language, drawn under the H1 as its subtitle.
+
+    It is in the language taught under an English H1, and in English under an
+    H1 that opens on a word in the language taught, such as ``# *sein* & *haben*``.
 
     Args:
         rep: The page's report.
@@ -388,8 +391,8 @@ def check_target_title(rep: Report, fm: dict | None, spec: dict):
         return
     if not isinstance(value, str) or not value.strip() or "\n" in value.strip():
         rep.error(
-            f"front matter '{TARGET_TITLE}:' is one line of text, the goal's name "
-            "in the language taught"
+            f"front matter '{TARGET_TITLE}:' is one line of text, the title in "
+            "the other language"
         )
     elif "\u2014" in value:
         rep.error(f"front matter '{TARGET_TITLE}:' has an em dash", rule="OL-W26")

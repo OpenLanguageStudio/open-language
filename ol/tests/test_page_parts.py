@@ -1,4 +1,4 @@
-"""The build draws the target-language title, culture notes and wanted pages."""
+"""The build draws the title's subtitle, culture notes and wanted pages."""
 
 from __future__ import annotations
 
@@ -7,11 +7,13 @@ from io import StringIO
 from pathlib import Path
 
 import pytest
+from docutils import nodes
 from sphinx.application import Sphinx
 from typer.testing import CliRunner
 
 from ol.authoring.wanted import near_page, page_link, wanted_pages, words_of
 from ol.cli import app
+from ol.docs.roles import TAUGHT_CLASS, subtitle_language
 
 
 class Build:
@@ -98,6 +100,32 @@ class TestTargetTitle:
     def test_a_page_without_one_has_none(self, build):
         html = build("# Introduce yourself\n\nThe lead.\n").html()
         assert "ol-target-title" not in html
+
+    @pytest.mark.parametrize(
+        ("title", "subtitle"),
+        [
+            ("*sein* & *haben*", "to be & to have"),
+            ("*dieser* & *welcher*", "this & which"),
+        ],
+    )
+    def test_a_title_in_the_language_taught_gets_an_english_subtitle(
+        self, build, title, subtitle
+    ):
+        page = f"---\ntarget-title: {subtitle}\n---\n# {title}\n\nThe lead.\n"
+        html = build(page).html()
+        drawn = subtitle.replace("&", "&amp;")
+        assert f'<p class="ol-target-title" lang="en">{drawn}</p>' in html
+
+    def test_a_title_opening_on_a_taught_role_gets_an_english_subtitle(
+        self, language_repository
+    ):
+        word = nodes.inline("sein", "sein", classes=[TAUGHT_CLASS, "language-de"])
+        assert subtitle_language(nodes.title("", "", word)) == "en"
+
+    def test_a_title_with_a_taught_word_later_on_stays_english(self, build):
+        page = "---\ntarget-title: Das Verb sein\n---\n# The verb *sein*\n\nLead.\n"
+        html = build(page).html()
+        assert '<p class="ol-target-title" lang="de">Das Verb sein</p>' in html
 
     def test_the_latex_output_sets_it_under_the_title(self, build):
         tex = build(TITLED, "latex").latex()
