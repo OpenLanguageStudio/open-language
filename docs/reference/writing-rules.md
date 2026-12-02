@@ -161,3 +161,32 @@ displays these.
 numbers, the Related articles list from its labels.
 
 **OL-W33.** Writing articles are correspondence, never form-filling.
+
+**OL-W34. No side topics, not even to hang a link on.** A neighbouring topic is not dropped into
+a paragraph only to link to it ("The negative of *ein* is *kein*, which belongs to negation").
+Where the page truly needs the neighbour, the explanation says what it does ("To negate a noun,
+German uses *kein* instead of *ein*") and then links. Each topic is taught on one page: a form
+explained on one page (question words, on the questions page) is not explained again on
+another, which links to it instead. Narrows OL-W2. Reason: a reader who asks "why is that
+here?" has lost the page's goal, and two explanations of one form drift apart.
+
+**OL-W35. Prose never re-reads a table.** The text around a table gives the rule the table
+follows (what the ending depends on, which form it copies), never its cells in words. Where the
+eye needs help, an example box with the changing part marked does the job. Reason: the reader
+has the table in view, and a second copy in prose only adds length.
+
+**OL-W36. Every reference names what it points to:** "the same endings as the *dieser* table
+above", "the same endings as [*ein*](…)", never "the same endings" or "as above". A reference
+far back up the page is replaced by a new example. Reason: an unnamed reference makes the
+reader scroll and guess.
+
+**OL-W37. A common mistake names the rule it breaks,** then gives a short example: "Mixing up
+*sein* and *ihr*", not a single wrong sentence as the heading of the mistake. A specific
+sentence is the mistake only where learners really make that exact one (OL-W19). Reason: the
+rule is what the reader can carry to the next sentence.
+
+**OL-W38. A heading subtitle only where it would be searched for.** A section heading carries a
+subtitle in the other language only when it is a word of the language taught or a grammar
+term (*sein* takes "be", Separable verbs takes *Trennbare Verben*). A descriptive heading
+("What a case does") takes none. The page standard defines its form. Reason: a subtitle helps
+a reader who searches for the term, and no one searches for a translated description.

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Writing rules OL-W34 to OL-W38: no side topics and one home per topic, prose never re-reads a table, every reference names its target, a common mistake names the rule it breaks, and a heading subtitle only under a word of the language taught or a grammar term.
+
 ## [0.26.0] - 2026-12-02
 
 ### Changed: checks that can fail content that passed 0.25.0 (breaking)
