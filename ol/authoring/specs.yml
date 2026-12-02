@@ -362,19 +362,22 @@ types:
     # A series runs on across levels in frequency order (regular-verbs-1, -2).
     numbered_filename: true
 
-  # Topics packs: one word field each, nouns and verbs learned together (ADR 4).
+  # Topics packs: one word field each, nouns and verbs learned together, with
+  # adjectives where the field needs them (ADR 4).
   topics:
-    # The minimal page of a vocabulary pack. The words may split into Nouns
-    # and Verbs, one table under each.
+    # The minimal page of a vocabulary pack. The words may split into Nouns,
+    # Verbs and Adjectives, in that order, one table under each. Nouns is
+    # required once it splits; Verbs and Adjectives are optional.
     sections:
       - heading: The words
       - heading: Hear it in practice
       - heading: Related articles
         count: [0, 1]
-    word_table_headings: [Nouns, Verbs]
+    word_table_headings: [Nouns, Verbs, Adjectives]
     no_lead: true
     # The word with its stacked translation, then up to three columns of its
-    # forms: a noun's plural, stacked on its own translation, or a verb's past.
+    # forms: a noun's plural, stacked on its own translation, a verb's past,
+    # or an adjective's example sentence.
     word_table_columns: [1, 4]
     require_examples_div: false
     require_summary_admonitions: false
@@ -384,7 +387,7 @@ types:
     min_track_examples: 20
     ordered: false
     english_filename: true
-    # About 20 words, nouns and verbs together; outside 15 to 25 is a warning.
+    # About 20 words, every table together; outside 15 to 25 is a warning.
     pack_words: 20
     pack_words_range: [15, 25]
     pair_columns: [Opposite]

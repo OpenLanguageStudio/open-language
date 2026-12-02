@@ -1,6 +1,6 @@
 # 4. Topics, a sixth category, and vocabulary in series
 
-- **Status:** Accepted, 2026-11-29. Amended 2026-11-30: topics hold nouns and verbs, pack tracks run long, and a pack has Hear it in practice.
+- **Status:** Accepted, 2026-11-29. Amended 2026-11-30: topics hold nouns and verbs, with adjectives where the field needs them, pack tracks run long, and a pack has Hear it in practice.
 
 ## Context
 
@@ -32,14 +32,14 @@ A vocabulary pack belongs to a series: a list of words that share one rule of th
 
 ### Topics are word fields
 
-A topics pack holds about 20 words of one field, nouns and verbs together, taught by association: *die Familie*, *die Eltern*, *heiraten*, *besuchen*. The words come up together, and the track's sentences combine them (*Jeden Sommer besuche ich meine Eltern*). Topics do not teach conjugation: the verb packs teach the forms.
+A topics pack holds about 20 words of one field, nouns and verbs together, taught by association: *die Familie*, *die Eltern*, *heiraten*, *besuchen*. The words come up together, and the track's sentences combine them (*Jeden Sommer besuche ich meine Eltern*). Where the field needs adjectives, the pack holds them too: the colours of clothes, weather words, signs such as *geöffnet* and *besetzt*. Topics do not teach conjugation: the verb packs teach the forms.
 
 - The title names the field, never a scene: **Family**, **Food and drink 1**. A scene title such as **At the beach** belongs to a situation article.
 - Packs are numbered per topic, `family-1`, `family-2`, and each stands alone. They are read in any order.
 
 ### How many words a pack holds
 
-A series pack holds 10 words, and a topics pack about 20, nouns and verbs together. When the words of the level run out before a pack is full, the pack is filled from beyond the level's word list, with the most frequent words that fit. A theme no longer waits for a higher level.
+A series pack holds 10 words, and a topics pack about 20, every table together. When the words of the level run out before a pack is full, the pack is filled from beyond the level's word list, with the most frequent words that fit. A theme no longer waits for a higher level.
 
 A closed set holds the whole set, however many (5, 7 or 9 prepositions in German). The series that are closed sets are listed under `closed_sets` in `specs.yml`.
 
@@ -47,7 +47,7 @@ A closed set holds the whole set, however many (5, 7 or 9 prepositions in German
 
 A pack is a way to read its words and hear them, so its page holds nothing else. It is the title and its subtitle, `## The words`, `## Hear it in practice` and the related articles. The title already says what the pack is, so there is no lead: a sentence such as "The next ten most common adjectives." repeats the title and adds nothing. The page goes straight from the title to `## The words`. There is no explanation paragraph, no other section, no summary and no key points.
 
-`## The words` holds the table, and a topics pack splits it into `### Nouns` and `### Verbs`, one table each. The table's first column holds the word with its translation stacked. Up to three more columns hold the word's forms, or an example sentence, each under a plain header, and there is no Notes column. A column of words, such as a noun's plural, stacks its translation too, and a cell is left empty where a form does not exist. A verb table is Infinitiv, Perfekt and Präteritum, *machen*, *hat gemacht*, *machte*, with the perfect first because spoken German uses it most. A series whose point shows in the present, separable and irregular verbs, adds Präsens after the infinitive. An adjective table is Adjective and Example, the example a short full sentence with the adjective marked by its role.
+`## The words` holds the table, and a topics pack splits it into `### Nouns` and `### Verbs`, then `### Adjectives` where the field needs them, one table each in that order, with Nouns always first. The table's first column holds the word with its translation stacked. Up to three more columns hold the word's forms, or an example sentence, each under a plain header, and there is no Notes column. A column of words, such as a noun's plural, stacks its translation too, and a cell is left empty where a form does not exist. A verb table is Infinitiv, Perfekt and Präteritum, *machen*, *hat gemacht*, *machte*, with the perfect first because spoken German uses it most. A series whose point shows in the present, separable and irregular verbs, adds Präsens after the infinitive. An adjective table is Adjective and Example, the example a short full sentence with the adjective marked by its role, in an adjective pack and under a topics pack's `### Adjectives` alike.
 
 `## Hear it in practice` holds the track, as on every other page. Pack tracks run long on purpose, 40 to 60 lines or more, because the site keeps the whole track and the published cut is shorter.
 

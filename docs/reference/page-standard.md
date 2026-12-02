@@ -263,13 +263,13 @@ The word table. The first column holds the word with its translation stacked und
 
 ### Topics
 
-One pack of a word field: about 20 nouns and verbs that come up together, taught by association (ADR 4). The verb packs teach the forms. The H1 names the field, never a scene, and may end in the pack number of the file name: `family-1` is **Family** or **Family 1**. A number that differs from the file name's is an error. Packs stand alone. [V, R]
+One pack of a word field: about 20 nouns and verbs that come up together, with adjectives where the field needs them, taught by association (ADR 4). The verb packs teach the forms. The H1 names the field, never a scene, and may end in the pack number of the file name: `family-1` is **Family** or **Family 1**. A number that differs from the file name's is an error. Packs stand alone. [V, R]
 
 A topics pack has the minimal page of a vocabulary pack: the title, `## The words` straight under it, `## Hear it in practice` and the related articles. It has no lead. [V]
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | `## The words` | `### Nouns` and `### Verbs`, one table under each and nothing else; a field with one kind of word may give one table with no H3. About 20 words, nouns and verbs together: outside 15 to 25 is a warning. Nouns: `Singular \| Plural`, both cells in the language taught with the translation stacked under it (*die Familie* "the family", *die Familien* "the families"), and a cell left empty where the form does not exist (*die Eltern*). Verbs: `Infinitiv \| Perfekt \| Präteritum`, with no Präsens column. [V] |
+| 1 | `## The words` | `### Nouns` and `### Verbs`, then `### Adjectives` where the field needs them (colours, weather, signs such as *geöffnet*, *besetzt*): one table under each and nothing else, in that order, with `### Nouns` always first. A field with one kind of word may give one table with no H3. About 20 words, every table together: outside 15 to 25 is a warning. Nouns: `Singular \| Plural`, both cells in the language taught with the translation stacked under it (*die Familie* "the family", *die Familien* "the families"), and a cell left empty where the form does not exist (*die Eltern*). Verbs: `Infinitiv \| Perfekt \| Präteritum`, with no Präsens column. Adjectives: `Adjective \| Example`, as in an adjective pack: the adjective stacked on its translation, the example a short full sentence with the adjective marked by its role (*Heute ist es schön* {adj}`warm`). [V] |
 | 2 | `## Hear it in practice` | The track and nothing else: 50 lines or more, about three minutes, whose sentences combine the field's words (*Jeden Sommer besuche ich meine Eltern*). Every word appears in it. Under 20 lines is a warning. [V] |
 | 3 | Related articles | The directive's list, as on every article. |
 

@@ -1,7 +1,8 @@
 """Topics is a category, and word packs hold their words under titles that count (ADR 4).
 
 The vocabulary fixture is a finished series pack of 10 verbs, and the topics
-fixture a pack of 20 nouns and verbs under Nouns and Verbs. Both pass cleanly.
+fixture a pack of 20 nouns and verbs under Nouns and Verbs, to which a case
+may add an Adjectives table. Both pass cleanly.
 Each case changes the file name, the title, the word tables or the track and
 asserts the finding it should raise, or that it raises none.
 """
@@ -250,6 +251,26 @@ class TestPackTrack:
         assert "min_track_examples" not in SPECS["types"]["grammar"]
 
 
+TOPICS_ADJECTIVES = "### Adjectives\n\n| Adjective | Example |\n|---|---|\n" + "".join(
+    f"| {{stack}}`kalt{n} \\| cold` | Der Wind ist {{adj}}`kalt{n}`. |\n"
+    for n in range(6)
+)
+
+
+def topics_with_adjectives(root: Path, table: str = "", base: str = "", text: str = ""):
+    """Validate a topics pack with an Adjectives table, after Verbs unless ``text``."""
+    if not text:
+        text = base or fixture("topics")
+        end = text.index("\n## Hear it in practice")
+        text = text[:end] + "\n" + table + text[end:]
+    repository(root)
+    (root / "conf.py").write_text('custom_roles = ["adj"]\n', encoding="utf-8")
+    path = root / "a1" / "topics" / "family-1.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return validate_file(path, root)
+
+
 ADJECTIVE_ROW = "| {stack}`lang \\| long` | {stack}`kurz \\| short` |\n"
 ADJECTIVES = (
     fixture("vocabulary")
@@ -399,6 +420,27 @@ class TestPackPage:
         text = (text[:start] + text[end:]).replace("### Nouns\n\n", "", 1)
         report = pack(tmp_path, "topics", "family-1", text)
         assert findings(report, "ERROR") == []
+
+    def test_topics_may_add_an_adjectives_table_after_verbs(self, tmp_path):
+        report = topics_with_adjectives(tmp_path, TOPICS_ADJECTIVES)
+        assert findings(report, "ERROR") == [], report.items
+
+    def test_adjectives_before_verbs_fails(self, tmp_path):
+        text = fixture("topics")
+        verbs = text.index("\n### Verbs")
+        text = text[:verbs] + "\n" + TOPICS_ADJECTIVES.rstrip("\n") + text[verbs:]
+        found = findings(topics_with_adjectives(tmp_path, text=text), "ERROR")
+        assert any("run in the order Nouns, Verbs, Adjectives" in m for m in found)
+
+    def test_adjective_rows_count_toward_the_topics_word_count(self, tmp_path):
+        # 20 nouns and verbs and 6 adjectives make 26, above the band.
+        report = topics_with_adjectives(tmp_path, TOPICS_ADJECTIVES)
+        assert any(
+            "word list has 26 words" in msg for msg in findings(report, "WARN")
+        ), report.items
+        trimmed = rows("topics", 14)
+        report = topics_with_adjectives(tmp_path, TOPICS_ADJECTIVES, base=trimmed)
+        assert not any("word list" in msg for _lvl, msg in report.items), report.items
 
     def test_hear_it_in_practice_in_a_heading_is_english(self, tmp_path):
         text = fixture("vocabulary").replace(
