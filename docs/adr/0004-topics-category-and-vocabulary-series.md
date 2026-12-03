@@ -1,6 +1,6 @@
 # 4. Topics, a sixth category, and vocabulary in series
 
-- **Status:** Accepted, 2026-11-29. Amended 2026-11-30: topics hold nouns and verbs, with adjectives where the field needs them, pack tracks run long, and a pack has Hear it in practice.
+- **Status:** Accepted, 2026-11-29. Amended 2026-11-30: topics hold nouns and verbs, with adjectives where the field needs them, pack tracks run long, and a pack has Hear it in practice. Amended 2026-12-03: no page has a "Hear it in practice" heading, because the app labels every track, so a pack's track follows its table at the end of `## The words`.
 
 ## Context
 

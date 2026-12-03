@@ -45,7 +45,10 @@ from ol.authoring.specs_data import SPECS
 from ol.levels import LEVELS
 
 COMMON = SPECS["common"]
-CLOSING = ("Hear it in practice", "Summary", "Related articles")
+CLOSING = ("Summary", "Related articles")
+"""The sections that close an article, after its body."""
+RETIRED_TRACK_HEADING = "hear it in practice"
+"""A heading no page has: the app labels every track itself."""
 TEMPLATE_HEADINGS = frozenset(
     {
         part["heading"]
@@ -61,8 +64,7 @@ TEMPLATE_HEADINGS = frozenset(
     | set(CLOSING)
 )
 """Headings the templates name. They are English, whatever words they share
-with the language taught ("in" in Hear it in practice)."""
-"""The sections that close an article, after its body."""
+with the language taught."""
 CULTURE_NOTE_HEADING = "Culture note"
 SIDEBAR_KEY = "html_theme.sidebar_secondary.remove"
 
@@ -438,6 +440,14 @@ def check_headings(rep, blocks, parent_title):
             rep.error(f"{where}: H{block.level} '{text}': only H1, H2 and H3 exist")
             continue
         counts[block.level] += 1
+        if text.casefold() == RETIRED_TRACK_HEADING:
+            rep.error(
+                f"{where}: 'Hear it in practice' is no longer a heading: the app "
+                "labels every track. Put the track at the end of the section it "
+                "practises.",
+                baseline=False,
+            )
+            continue
         if word_count(text) > COMMON["heading_max_words"]:
             rep.error(
                 f"{where}: heading '{text}' is {word_count(text)} words (maximum "
@@ -476,10 +486,6 @@ def _h3_allowed(section: Section, ctype: str) -> bool:
         return section.title not in SPECS["types"]["grammar"]["no_h3_sections"]
     if ctype == "how-to":
         return section.title == "Key phrases"
-    if ctype == "writing":
-        return section.title.startswith("Example: ")
-    if ctype == "situations":
-        return section.title == "Hear it in practice"
     if "word_table_headings" in SPECS["types"].get(ctype, {}):
         return section.title == "The words"
     return False
@@ -697,53 +703,6 @@ def check_section_order(rep, found, ctype, parts):
             break
 
 
-def check_hear_it(rep, found):
-    """The Hear it in practice section holds the audio block."""
-    section = _section(found, "Hear it in practice")
-    if section and not any(
-        block.is_directive("audio-examples") for block in section.walk()
-    ):
-        rep.error(f"line {section.line}: 'Hear it in practice' has no audio block")
-
-
-def check_track_headings(rep, found):
-    """Under Hear it in practice, an H3 gives one of several tracks its own heading."""
-    section = _section(found, "Hear it in practice")
-    if section is None:
-        return
-    heads: list[Block] = []
-    parts: list[list[Block]] = [[]]
-    for block in section.blocks:
-        if block.kind == "heading" and block.level == 3:
-            heads.append(block)
-            parts.append([])
-        else:
-            parts[-1].append(block)
-    if not heads:
-        return
-    tracks = [
-        [block for block in walk(part) if block.is_directive("audio-examples")]
-        for part in parts
-    ]
-    if sum(map(len, tracks)) < 2:
-        rep.error(
-            f"line {heads[0].line}: H3 '{plain(heads[0].text)}' under 'Hear it in "
-            "practice': an H3 there names one of several audio blocks"
-        )
-        return
-    for block in tracks[0]:
-        rep.error(
-            f"audio block (line {block.line}) under 'Hear it in practice' has no H3: "
-            "when one block has its own H3, every block does"
-        )
-    for head, held in zip(heads, tracks[1:], strict=True):
-        if len(held) != 1:
-            rep.error(
-                f"line {head.line}: H3 '{plain(head.text)}' under 'Hear it in "
-                f"practice' holds {len(held)} audio blocks: each H3 holds one"
-            )
-
-
 RELATED = "related-articles"
 
 
@@ -910,9 +869,10 @@ def check_section_tracks(rep, found):
 
     Any body section, H2 or H3, may end in one or more audio blocks, and
     nowhere else does a body section hold one. An H2 whose H3s close their
-    own tracks is closed by its last H3's. The top of the page, the Summary
-    and Related articles are never closed by a track. Hear it in practice is
-    needed only when no body section ends in a track.
+    own tracks is closed by its last H3's. A track that practises the whole
+    page closes the last body section, just before the Summary. The top of
+    the page, the Summary and Related articles are never closed by a track,
+    and the page has at least one track in its body.
 
     Args:
         rep: The page's report.
@@ -920,8 +880,6 @@ def check_section_tracks(rep, found):
     """
     ends_in_track = False
     for section in found:
-        if section.title == "Hear it in practice":
-            continue
         if section.title in CLOSING:
             for block in section.walk():
                 if _is_track(block):
@@ -932,9 +890,7 @@ def check_section_tracks(rep, found):
                     )
             continue
         for part in _parts(section):
-            trailing = len(part)
-            while trailing and _is_track(part[trailing - 1]):
-                trailing -= 1
+            trailing = _trailing_tracks(part)
             ends_in_track |= trailing < len(part)
             held = [
                 block
@@ -949,30 +905,41 @@ def check_section_tracks(rep, found):
                     "of its H2 or H3 section",
                     rule="OL-W9",
                 )
-    if not ends_in_track and _section(found, "Hear it in practice") is None:
+    if not ends_in_track:
         rep.error(
             "no track: end the body section each track practises with its audio "
-            "block, or give the page '## Hear it in practice'"
+            "block, and a track for the whole page the last body section, before "
+            "the Summary"
         )
 
 
+def _trailing_tracks(blocks: list[Block]) -> int:
+    """Where the audio blocks that close ``blocks`` start."""
+    end = len(blocks)
+    while end and _is_track(blocks[end - 1]):
+        end -= 1
+    return end
+
+
 def check_writing(rep, found):
-    """Each example has its model text, a short note and its own audio section."""
+    """Each example is its model text, a short note, and its track at the end."""
     limit = SPECS["types"]["writing"]["example_note_max_words"]
     for section in found:
         if not section.title.startswith("Example: "):
             continue
-        before: list[Block] = []
-        heard = False
-        for block in section.blocks:
-            if block.kind == "heading" and block.level == 3:
-                heard = heard or plain(block.text) == "Hear it in practice"
-                if heard:
-                    break
-            before.append(block)
-        if not heard:
-            rep.error(f"line {section.line}: '{section.title}' has no H3 audio section")
-            continue
+        end = _trailing_tracks(section.blocks)
+        if end == len(section.blocks):
+            rep.error(
+                f"line {section.line}: '{section.title}' ends in its track: put the "
+                "audio block after the model text and its note"
+            )
+        before = section.blocks[:end]
+        for block in walk(before):
+            if _is_track(block):
+                rep.error(
+                    f"audio block (line {block.line}) inside '{section.title}': "
+                    "the track closes the example, after the model text and its note"
+                )
         quotes = [i for i, block in enumerate(before) if block.kind == "quote"]
         note = before[quotes[-1] + 1 :] if quotes else before
         words = sum(
@@ -1030,13 +997,13 @@ def _check_word_table(rep, table, ctype):
 
 
 def check_word_pack(rep, found, ctype):
-    """The words holds the word tables, and Hear it in practice the track.
+    """The words holds the word tables, and then the pack's track.
 
-    The words holds one table and nothing else. A category with
-    ``word_table_headings`` may split it into those H3s instead, each holding
-    one table, as a topics pack does with Nouns, Verbs and Adjectives. The
-    H3s keep the order the spec lists them in, and the first is required.
-    Hear it in practice holds the pack's track and nothing else.
+    The words holds one table and then the track, and nothing else. A
+    category with ``word_table_headings`` may split it into those H3s
+    instead, each holding one table, as a topics pack does with Nouns, Verbs
+    and Adjectives, with the track after the last table. The H3s keep the
+    order the spec lists them in, and the first is required.
     """
     section = _section(found, "The words")
     if section is not None:
@@ -1074,30 +1041,27 @@ def check_word_pack(rep, found, ctype):
                     f"starts with '{headings[0]}'"
                 )
             parts = parts[1:]
+        end = _trailing_tracks(parts[-1]) if parts else 0
+        if not parts or end == len(parts[-1]):
+            rep.error(
+                f"line {section.line}: 'The words' ends in the pack's track, after "
+                "its last table"
+            )
+        else:
+            parts[-1] = parts[-1][:end]
         for i, part in enumerate(parts):
             where = f"'{h3s[i]}'" if h3s else "'The words'"
             kinds = ["table" if block.kind == "table" else "other" for block in part]
             if kinds != ["table"]:
                 rep.error(
                     f"line {section.line}: {where} holds one word table and "
-                    f"nothing else, found {kinds.count('table')} table(s)"
+                    f"nothing else but the track after the last table, found "
+                    f"{kinds.count('table')} table(s)"
                     + (" and other blocks" if "other" in kinds else "")
                 )
         for block in section.walk():
             if block.kind == "table":
                 _check_word_table(rep, block, ctype)
-    heard = _section(found, "Hear it in practice")
-    if heard is not None and any(not _is_track(block) for block in heard.blocks):
-        rep.error(
-            f"line {heard.line}: 'Hear it in practice' holds the pack's track and "
-            "nothing else"
-        )
-
-
-def check_situations(rep, found):
-    """Each of two tracks has its own H3, and the scene teaches nothing itself."""
-    check_track_headings(rep, found)
-    check_situation(rep, found)
 
 
 def word_table_words(found, spec) -> int | None:
@@ -1121,7 +1085,7 @@ def word_table_words(found, spec) -> int | None:
 CATEGORY_CHECKS = {
     "grammar": check_grammar,
     "how-to": check_how_to,
-    "situations": check_situations,
+    "situations": check_situation,
     "writing": check_writing,
     "vocabulary": lambda rep, found: check_word_pack(rep, found, "vocabulary"),
     "topics": lambda rep, found: check_word_pack(rep, found, "topics"),
@@ -1166,7 +1130,6 @@ def check_article(rep, body, fm, ctype, spec, context):
     )
     check_section_order(rep, found, ctype, spec["sections"])
     check_culture_note_headings(rep, found)
-    check_hear_it(rep, found)
     if spec.get("tracks_in_sections"):
         check_section_tracks(rep, found)
     check_related(rep, blocks, found)

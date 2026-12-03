@@ -38,7 +38,7 @@ An article is these parts, in this order. The six category sections below fill i
 | 4 | Opening paragraph | The paragraph after the lead. States the one idea of the page in plain language, in 120 words or fewer, and has no minimum. It never previews the sections below. Every technical term in it is linked here, since the lead holds no links. One `:::{ol-examples}` box may follow it, and a paragraph after the box continues it. Optional in how-to. A vocabulary or topics pack has none. | V (warning over the count) |
 | 5 | Prerequisites | Optional admonition after the lead and the opening paragraph, before the first H2. At most 3 links, true dependencies only, each a list item whose link has its own text, `- [The accusative](#a1-grammar-cases-akkusativ)`. | V |
 | 6 | Body sections | The category's own sections (see below). In grammar and how-to a track may close any H2 or H3 section: one or more audio blocks as the last blocks of the section (OL-W9). | V |
-| 7 | Hear it in practice | `## Hear it in practice` with the audio block, after the body and before the summary. Required only when no body section ends in a track. A vocabulary or topics pack always has it, holding its track and nothing else. | V |
+| 7 | Tracks | No heading of any level is titled "Hear it in practice": the app labels every track. A track closes the section it practises, and a track for the whole page closes the last body section, just before the Summary. A grammar or how-to page has at least one track in its body. A vocabulary or topics pack closes `## The words` with its track. | V (the heading fails even on a page in the baseline) |
 | 8 | Summary | `## Summary`, as the template for the category shows. It holds Key points and may hold other notices, at most one of each kind. A vocabulary or topics pack has none. | V |
 | 9 | Related articles | `## Related articles`, the last section, holding only the `related-articles` directive (see Related articles). It is named in the page's contents like any section. | V, B |
 
@@ -115,7 +115,7 @@ Without the file, tags are not checked.
 ### Headings
 
 - Only H1, H2 and H3 exist. There is no H4. [V]
-- An H3 appears only where the category's template names one: under `## Example: ...` in writing, to split one H2 into parallel forms in grammar, for group names under `## Key phrases` in how-to, and for the versions of a scene under `## Hear it in practice` in situations. An article aims for 6 H3 at most, these included. [V: warning over the count]
+- An H3 appears only where the category's template names one: to split one H2 into parallel forms in grammar, for group names under `## Key phrases` in how-to, and for the tables under `## The words` in a topics pack. An article aims for 6 H3 at most, these included. [V: warning over the count]
 - An article aims for 7 H2 at most. A page that needs more is usually two pages. [V: warning over the count]
 - An H2 or H3 may have a subtitle in the other language, the `subtitle` directive straight under the heading (see Components). [V] A subtitle belongs only under a heading that is a word of the language taught, or a grammar term a learner would search for in the other language: *sein* takes "be", Separable verbs takes *Trennbare Verben*. A descriptive heading, such as "What a case does", takes none. [R]
 - A heading is 8 words or fewer, has no number and no closing punctuation, and does not address the reader. German words in a heading are in italics. [V]
@@ -201,7 +201,7 @@ Where a page genuinely differs, add up to the limit shown for "other sections" b
 | 3 | Use sections | One to three H2s on when and why it is used. |
 | 4 | Contrast | Optional H2 on how it differs from the structure learners confuse it with. |
 | 5 | Common mistakes | Optional. An admonition in the Summary or in the last body section, never in an earlier section. |
-| 6 | Closing | Hear it in practice when no section ends in a track, Summary, Related articles. |
+| 6 | Closing | Summary, Related articles. A track for the whole page closes the last body section, before the Summary. |
 
 Form, use and contrast sections together aim for 5 H2s at most; more is a warning. There is no Cheat sheet section. Inline examples sit in `:::{ol-examples}`, which names its one presenter with `:presenters:`, at most 3 pairs per section. Where one sentence cannot show the point, a box with `:mode: dialogue` holds one exchange of 2 to 4 lines between the two presenters it names, each line opening with its presenter's slug. [V]
 
@@ -215,7 +215,7 @@ The H1 finishes the phrase "How to ...", so it opens on a verb in its base form:
 | 2 | `## When to use it` | The situations the goal arises in. Once a situation article names the page in its `how-to:` front matter, the situations are listed under Related articles and the section is removed. [V] |
 | 3 | `## Key phrases` | The phrases, grouped by situation with H3 group names. Two columns at most. |
 | 4 | Other sections | Zero to three H2s, such as how the phrases change with register. Each ends in its track where it has one: a page with a formal and an informal track gives each its own section and closes it with its track. |
-| 5 | Closing | Hear it in practice when no section ends in a track, Summary, Related articles. |
+| 5 | Closing | Summary, Related articles. A track for the whole page closes the last body section, before the Summary. |
 
 `target-title:` holds the goal in the language taught. Culture notes are `:::{culture-note}` directives in the body, where they fit. Where the same phrases come in a formal and an informal version, a tab set shows them, labelled `Formal (Sie)` and `Informal (du)` or the language's own, with an `ol-examples` block or a phrase table in each tab. Explanation sits at the top of the section it explains, just before its table or examples.
 
@@ -228,7 +228,7 @@ One everyday scene, heard. A situation article shows a how-to goal reached and t
 | 1 | Front matter `how-to:` | One to three links to how-to articles at the article's level or below, in the form `/a1/how-to/introduce-yourself.md`. [V] |
 | 2 | Lead | One or two sentences, aiming for 20 to 50 words, setting the scene: who, where, what is happening. There is no opening paragraph. [V] |
 | 3 | Related articles | The how-to articles named in `how-to:` are linked under Related articles, at the end of the page. The retired `:::{how-to-links}` box is allowed straight after the lead and is warned about. [V] |
-| 4 | `## Hear it in practice` | One `dialogue`, `correspondence` or `passage` block, or two for two versions of one scene, each under its own H3. A dialogue has 6 to 20 lines. [V] |
+| 4 | The scene | One `dialogue`, `correspondence` or `passage` block, or two for two versions of one scene, straight after the lead (and the retired box), before the first H2, with no heading. A dialogue has 6 to 20 lines. [V] |
 | 5 | `## What to listen for` | Two to four bullets of 30 words or fewer, each pointing at one line of the scene. [V] |
 | 6 | Closing | Related articles, optional. |
 
@@ -239,7 +239,7 @@ A situation article has no tables, no examples boxes, no Key points and no Commo
 | Order | Section | Rule |
 |---|---|---|
 | 1 | Opening | The lead and the opening paragraph: what the text type is and when it is needed. |
-| 2 | `## Example: <Situation>` | The model text, a note of 60 words or fewer on why it works, and `### Hear it in practice`. One or two examples. The model text has 60 words or more. |
+| 2 | `## Example: <Situation>` | The model text, a note of 60 words or fewer on why it works, and its track, the section's last block. No H3. One or two examples. The model text has 60 words or more. [V] |
 | 3 | `## Building blocks` | The phrases that frame the register. |
 | 4 | Closing | Summary, Related articles. |
 
@@ -247,13 +247,12 @@ A situation article has no tables, no examples boxes, no Key points and no Commo
 
 One pack of a series: words that share one rule of the language, in frequency order (ADR 4). A series continues across levels. The H1 is the series and its ranks, from the pack number in the file name: `regular-verbs-1` is **Regular verbs: Top 10** and `regular-verbs-2` is **Regular verbs: 11 to 20**. The ranks are joined by "to". A closed set listed under `closed_sets` in `specs.yml` gives no ranks: **Dative prepositions**, then **Dative prepositions 2**. Any other number in the title is an error. [V]
 
-A pack is a way to read its words and hear them, so its page is minimal: the title and its subtitle, `## The words` with the table, `## Hear it in practice` with the track, and the related articles. The title says what the pack is, so the page goes straight from it to `## The words`: it has no lead and no opening paragraph, and anything between the title and `## The words` is an error. It has no other section, no Summary and no key points. [V]
+A pack is a way to read its words and hear them, so its page is minimal: the title and its subtitle, `## The words` with the table and then the track, and the related articles. The title says what the pack is, so the page goes straight from it to `## The words`: it has no lead and no opening paragraph, and anything between the title and `## The words` is an error. It has no other section, no Summary and no key points. [V]
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | `## The words` | One table and nothing else, straight under the title. A series pack holds 10 words, and any other count is a warning. A closed set holds the whole set, however many, and its count is not checked. One to four columns, each under a plain header with no translation in it. [V] |
-| 2 | `## Hear it in practice` | The track and nothing else. Every word appears in it, and every line makes the rule heard. It runs long on purpose, 40 to 60 lines or more, and the published cut is shorter: under 20 lines is a warning, and there is no maximum. [V] |
-| 3 | Related articles | The directive's list, as on every article. |
+| 1 | `## The words` | One table, then the track, and nothing else, straight under the title. A series pack holds 10 words, and any other count is a warning. A closed set holds the whole set, however many, and its count is not checked. One to four columns, each under a plain header with no translation in it. The track follows the table: every word appears in it, and every line makes the rule heard. It runs long on purpose, 40 to 60 lines or more, and the published cut is shorter: under 20 lines is a warning, and there is no maximum. [V] |
+| 2 | Related articles | The directive's list, as on every article. |
 
 The word table. The first column holds the word with its translation stacked under it. Every other column either stacks a translation in each of its filled cells or in none: a column of words carries one, a column of forms or examples does not. A cell is left empty where its form does not exist. No Notes column. [V] Headers are in the reader's language, except the verb table's, which are the terms teachers and the grammar pages use. Lex judges each table by the reason behind it, so the layouts below are guidance, not checked header by header. [R]
 
@@ -265,19 +264,18 @@ The word table. The first column holds the word with its translation stacked und
 
 One pack of a word field: about 20 nouns and verbs that come up together, with adjectives where the field needs them, taught by association (ADR 4). The verb packs teach the forms. The H1 names the field, never a scene, and may end in the pack number of the file name: `family-1` is **Family** or **Family 1**. A number that differs from the file name's is an error. Packs stand alone. [V, R]
 
-A topics pack has the minimal page of a vocabulary pack: the title, `## The words` straight under it, `## Hear it in practice` and the related articles. It has no lead. [V]
+A topics pack has the minimal page of a vocabulary pack: the title, `## The words` straight under it with the tables and then the track, and the related articles. It has no lead. [V]
 
 | Order | Section | Rule |
 |---|---|---|
-| 1 | `## The words` | `### Nouns` and `### Verbs`, then `### Adjectives` where the field needs them (colours, weather, signs such as *geöffnet*, *besetzt*): one table under each and nothing else, in that order, with `### Nouns` always first. A field with one kind of word may give one table with no H3. About 20 words, every table together: outside 15 to 25 is a warning. Nouns: `Singular \| Plural`, both cells in the language taught with the translation stacked under it (*die Familie* "the family", *die Familien* "the families"), and a cell left empty where the form does not exist (*die Eltern*). Verbs: `Infinitiv \| Perfekt \| Präteritum`, with no Präsens column. Adjectives: `Adjective \| Example`, as in an adjective pack: the adjective stacked on its translation, the example a short full sentence with the adjective marked by its role (*Heute ist es schön* {adj}`warm`). [V] |
-| 2 | `## Hear it in practice` | The track and nothing else: 50 lines or more, about three minutes, whose sentences combine the field's words (*Jeden Sommer besuche ich meine Eltern*). Every word appears in it. Under 20 lines is a warning. [V] |
-| 3 | Related articles | The directive's list, as on every article. |
+| 1 | `## The words` | `### Nouns` and `### Verbs`, then `### Adjectives` where the field needs them (colours, weather, signs such as *geöffnet*, *besetzt*): one table under each, in that order, with `### Nouns` always first. A field with one kind of word may give one table with no H3. About 20 words, every table together: outside 15 to 25 is a warning. Nouns: `Singular \| Plural`, both cells in the language taught with the translation stacked under it (*die Familie* "the family", *die Familien* "the families"), and a cell left empty where the form does not exist (*die Eltern*). Verbs: `Infinitiv \| Perfekt \| Präteritum`, with no Präsens column. Adjectives: `Adjective \| Example`, as in an adjective pack: the adjective stacked on its translation, the example a short full sentence with the adjective marked by its role (*Heute ist es schön* {adj}`warm`). The track follows the last table, and nothing else stands in the section: 50 lines or more, about three minutes, whose sentences combine the field's words (*Jeden Sommer besuche ich meine Eltern*). Every word appears in it. Under 20 lines is a warning. [V] |
+| 2 | Related articles | The directive's list, as on every article. |
 
 A pack that runs short of words at its level is filled from beyond the level's word list, with the most frequent words that fit. [R]
 
 ## Index pages
 
-An index page is not an article. It has no Hear it in practice and no summary.
+An index page is not an article. It has no summary.
 
 ### Category index
 

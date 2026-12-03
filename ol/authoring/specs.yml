@@ -47,8 +47,8 @@
 #   require_examples_div: at least one ":::{ol-examples}" box
 #   require_summary_admonitions / require_common_mistakes
 #   min_audio_examples: minimum count of :::{audio-examples} blocks
-#   tracks_in_sections: a body section may end in its track, and Hear it in
-#     practice is needed only when no body section does
+#   tracks_in_sections: a track closes the body section it practises, a
+#     whole-page track the last body section, and the body holds at least one
 #   optional_opening_paragraph: the opening paragraph, second under the title,
 #     may be left out
 #   no_lead: the page goes straight from its title to its first H2, with no
@@ -237,15 +237,14 @@ types:
     sections:
       - other: true
         count: [2, 5]
-      - heading: Hear it in practice
-        count: [0, 1]
       - heading: Summary
       - heading: Related articles
         count: [0, 1]
     no_h3_sections: [Summary, Related articles]
     max_examples_per_section: 3
-    # A body section may end in its track. Hear it in practice is needed only
-    # when none does.
+    # A track closes the body section it practises, and a track for the whole
+    # page the last body section, before the Summary. No section is named
+    # "Hear it in practice": the app labels every track.
     tracks_in_sections: true
     require_examples_div: true
     require_summary_admonitions: true
@@ -265,8 +264,6 @@ types:
       - heading: Key phrases
       - other: true
         count: [0, 3]
-      - heading: Hear it in practice
-        count: [0, 1]
       - heading: Summary
       - heading: Related articles
         count: [0, 1]
@@ -283,9 +280,9 @@ types:
 
   situations:
     # One everyday scene, heard (ADR 2). The lead sets the scene and no
-    # opening paragraph follows; the :::{how-to-links} box stands after it.
+    # opening paragraph follows; the :::{how-to-links} box, if any, stands
+    # after it, and then the scene's audio block or blocks, before the first H2.
     sections:
-      - heading: Hear it in practice
       - heading: What to listen for
       - heading: Related articles
         count: [0, 1]
@@ -305,8 +302,7 @@ types:
     listen_bullet_max_words: 30
 
   writing:
-    # Each example holds the model text, a note on it and its own
-    # "### Hear it in practice".
+    # Each example holds the model text, a note on it and, last, its track.
     sections:
       - match: "^Example: [A-Z]"
         label: "Example: <Situation>"
@@ -328,11 +324,10 @@ types:
   # Vocabulary packs: one series each, words that share one rule (ADR 4).
   vocabulary:
     # A pack is a way to read its words and hear them: the title, The words
-    # with the table, Hear it in practice with the track, and Related
-    # articles. The title says what the pack is, so it has no lead.
+    # with the table and then the track, and Related articles. The title says
+    # what the pack is, so it has no lead.
     sections:
       - heading: The words
-      - heading: Hear it in practice
       - heading: Related articles
         count: [0, 1]
     no_lead: true
@@ -366,11 +361,11 @@ types:
   # adjectives where the field needs them (ADR 4).
   topics:
     # The minimal page of a vocabulary pack. The words may split into Nouns,
-    # Verbs and Adjectives, in that order, one table under each. Nouns is
-    # required once it splits; Verbs and Adjectives are optional.
+    # Verbs and Adjectives, in that order, one table under each, with the
+    # track after the last table. Nouns is required once it splits; Verbs and
+    # Adjectives are optional.
     sections:
       - heading: The words
-      - heading: Hear it in practice
       - heading: Related articles
         count: [0, 1]
     word_table_headings: [Nouns, Verbs, Adjectives]

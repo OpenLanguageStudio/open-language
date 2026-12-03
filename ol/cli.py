@@ -208,8 +208,9 @@ def _run_validate(
 ) -> tuple[list[str], list[str], int]:
     """Validate files. Returns (new failures, baseline entries now passing, checked).
 
-    With ``menu``, the site menu is checked too. A menu error fails its file
-    whether or not the file is in the baseline.
+    With ``menu``, the site menu is checked too. A menu error, and any error a
+    check reports with ``baseline=False``, fails its file whether or not the
+    file is in the baseline.
     """
     from ol.authoring.menu import check_menu
     from ol.authoring.validate import page_bends, report_status
@@ -228,7 +229,7 @@ def _run_validate(
         menu_failed = rel in menu_errors
         for msg in menu_errors.pop(rel, []):
             rep.error(msg)
-        if menu_failed or (status == "FAIL" and rel not in baseline):
+        if menu_failed or rep.unbaselined or (status == "FAIL" and rel not in baseline):
             new_failures.append(rel)
             typer.echo(f"[FAIL] {rel}")
             for lvl, msg in rep.items:

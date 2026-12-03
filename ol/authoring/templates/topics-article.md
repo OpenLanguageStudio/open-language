@@ -56,7 +56,7 @@ myst:
 |---|---|
 | {stack}`{{adjective}} \| {{translation}}` | {{Short sentence with the adjective marked: Heute ist es {adj}`warm`.}} |
 <!-- The words holds Nouns, Verbs and Adjectives, in that order, one table
-     under each, and nothing else. Nouns is required. A field with only
+     under each, then the track. Nouns is required. A field with only
      nouns may leave out Verbs. Give Adjectives only where the field needs
      them (colours, weather, signs such as geöffnet, besetzt) and delete it
      otherwise. Nouns: both cells in
@@ -69,8 +69,6 @@ myst:
      with the adjective marked by its role. Headers are plain. No Notes
      column. -->
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: {{level_lc}}/topics/{{track-name}}
 :title: {{NATIVE_TITLE}}
@@ -79,9 +77,10 @@ myst:
 {{Native sentence 1}}
 : {{English translation 1}}
 :::
-<!-- The track and nothing else. It runs 50 lines or more, about three
-     minutes (the published cut is shorter), and its sentences combine the
-     field's words: Jeden Sommer besuche ich meine Eltern. Every word of the
+<!-- The track, last under The words, straight after the last table. Never
+     a "Hear it in practice" heading: the app labels the track. It runs 50
+     lines or more, about three minutes (the published cut is shorter), and
+     its sentences combine the field's words: Jeden Sommer besuche ich meine Eltern. Every word of the
      pack appears. Under 20 lines is a warning. The page has no other
      section: no Summary, no Key points. The block writes the track this page
      names (see templates/audio-examples-block.md). -->

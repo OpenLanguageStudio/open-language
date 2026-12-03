@@ -261,7 +261,7 @@ def topics_with_adjectives(root: Path, table: str = "", base: str = "", text: st
     """Validate a topics pack with an Adjectives table, after Verbs unless ``text``."""
     if not text:
         text = base or fixture("topics")
-        end = text.index("\n## Hear it in practice")
+        end = text.index("\n:::{audio-examples}")
         text = text[:end] + "\n" + table + text[end:]
     repository(root)
     (root / "conf.py").write_text('custom_roles = ["adj"]\n', encoding="utf-8")
@@ -278,7 +278,7 @@ ADJECTIVES = (
     .replace(
         fixture("vocabulary")[
             fixture("vocabulary").index("| Infinitiv") : fixture("vocabulary").index(
-                "\n## Hear it in practice"
+                "\n:::{audio-examples}"
             )
         ],
         "| Adjective | Opposite |\n|---|---|\n"
@@ -375,7 +375,7 @@ def verb_pack() -> str:
     """The vocabulary fixture with a Präsens column, as an irregular series has."""
     text = fixture("vocabulary")
     start = text.index("| Infinitiv | Perfekt")
-    end = text.index("\n\n## Hear it in practice")
+    end = text.index("\n\n:::{audio-examples}")
     return text[:start] + VERB_TABLE.rstrip("\n") + text[end:]
 
 
@@ -387,16 +387,16 @@ class TestPackPage:
         assert findings(report, "ERROR") == []
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_the_sections_are_the_words_hear_it_and_related_articles(self, category):
+    def test_the_sections_are_the_words_and_related_articles(self, category):
         headings = [
             part.get("heading") for part in SPECS["types"][category]["sections"]
         ]
-        assert headings == ["The words", "Hear it in practice", "Related articles"]
+        assert headings == ["The words", "Related articles"]
 
     def test_a_preposition_table_holds_an_example_sentence(self, tmp_path):
         text = fixture("vocabulary")
         start = text.index("| Infinitiv | Perfekt")
-        end = text.index("\n\n## Hear it in practice")
+        end = text.index("\n\n:::{audio-examples}")
         table = (
             "| Preposition | Example |\n|---|---|\n"
             "| {stack}`durch \\| through` | Der Hund läuft {akk}`durch` den Garten. |\n"
@@ -416,7 +416,7 @@ class TestPackPage:
     def test_topics_may_hold_one_table_without_h3s(self, tmp_path):
         text = fixture("topics")
         start = text.index("\n### Verbs")
-        end = text.index("\n## Hear it in practice")
+        end = text.index("\n:::{audio-examples}")
         text = (text[:start] + text[end:]).replace("### Nouns\n\n", "", 1)
         report = pack(tmp_path, "topics", "family-1", text)
         assert findings(report, "ERROR") == []
@@ -508,7 +508,7 @@ class TestPackPage:
     def test_an_adjective_table_holds_an_example_sentence(self, tmp_path):
         text = fixture("vocabulary")
         start = text.index("| Infinitiv | Perfekt")
-        end = text.index("\n\n## Hear it in practice")
+        end = text.index("\n\n:::{audio-examples}")
         table = "| Adjective | Example |\n|---|---|\n" + "".join(
             f"| {{stack}}`groß{n} \\| big` | Die Wohnung ist sehr {{adj}}`groß{n}`. |\n"
             for n in range(10)

@@ -51,8 +51,6 @@ Before reading this article, make sure you are comfortable with:
 
 {{A note of 60 words or fewer on why it works.}}
 
-### Hear it in practice
-
 :::{audio-examples}
 :track: {{level_lc}}/writing/{{example-name}}
 :title: {{NATIVE_TITLE}}
@@ -65,9 +63,9 @@ Before reading this article, make sure you are comfortable with:
 : {{Translation line 1}}
 : {{Translation line 2}}
 :::
-<!-- One or two "## Example: <Situation>" sections, each with its own
-     "### Hear it in practice" holding a complete at-level model text of 60
-     words or more, read aloud. Each block writes its own track, so give each a
+<!-- One or two "## Example: <Situation>" sections, each ending in its track:
+     a complete at-level model text of 60 words or more, read aloud, after
+     the note. No H3s: the app labels the track. Each block writes its own track, so give each a
      name of its own in :track: (see templates/audio-examples-block.md);
      :mode: passage keeps the text's line breaks on the page and in the audio, and
      a blank line inside the text or its translation is a paragraph break. The

@@ -1,6 +1,6 @@
 # 2. Situations, a fifth category
 
-- **Status:** Accepted, 2026-11-23.
+- **Status:** Accepted, 2026-11-23. Amended 2026-12-03: no page has a "Hear it in practice" heading, because the app labels every track, so the scene's block follows the lead, before `## What to listen for`.
 
 ## Context
 

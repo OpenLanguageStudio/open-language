@@ -90,8 +90,6 @@ Sie liest {akk}`das` Buch.
 - *\*Das Schiffe sind groß.* → **Die** Schiffe sind groß. (the plural article is die)
 :::
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: a1/grammar/bestimmter-artikel
 :presenters: emilia

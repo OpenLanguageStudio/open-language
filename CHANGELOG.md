@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-03
+
+### Changed: checks that can fail content that passed 0.26.0 (breaking)
+
+- No page has a heading titled "Hear it in practice", at H2 or H3, in any category. The app labels every track itself, so the heading fails with "'Hear it in practice' is no longer a heading: the app labels every track. Put the track at the end of the section it practises." This error fails a page even when the page is in the validate baseline.
+- A vocabulary or topics pack is the title, `## The words` holding the table or tables followed by the track, and Related articles. The track closes `## The words`, after the last table, and nothing else stands in the section. A pack whose `## The words` does not end in its track fails. The pack track's length rules are unchanged.
+- A grammar or how-to page needs a track in its body. A track closes the section it practises, and a track for the whole page closes the last body section, just before the Summary.
+- Each `## Example: <Situation>` in a writing article ends in its track: the model text, the note, then the audio block. An Example section that does not end in an audio block fails, and a writing article has no H3s.
+- A situation's dialogue, correspondence or passage block follows the lead, after the retired how-to-links box where a page still has one, and stands before `## What to listen for`. A situation has no H3s.
+
+### Changed
+
+- A grammar or how-to page no longer falls back on a `## Hear it in practice` section when no body section ends in a track, a writing Example no longer needs `### Hear it in practice`, and a situation no longer needs `## Hear it in practice`. The "has no H3 audio section" error is gone.
+- The templates, the review rubric, the page standard, the authoring rules (whose `## Hear it in practice` section is now `## Tracks`) and the components reference describe where each track goes. ADR 2 and ADR 4 carry an amendment.
+
 ### Added
 
 - Writing rules OL-W34 to OL-W38: no side topics and one home per topic, prose never re-reads a table, every reference names its target, a common mistake names the rule it breaks, and a heading subtitle only under a word of the language taught or a grammar term.

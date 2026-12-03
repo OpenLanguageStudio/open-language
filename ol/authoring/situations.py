@@ -138,17 +138,26 @@ def _check_empty_box(rep, block: Block):
 
 
 def check_situation_opening(rep, opening: list[Block], blocks: list[Block]):
-    """After the lead comes the how-to-links box, if there is one, and nothing else.
+    """After the lead come the how-to-links box, if there is one, and the scene.
 
+    The scene is the page's audio blocks, which stand before the first H2.
     The lead itself is checked with every article's lead.
     """
     boxes = _boxes(blocks, HOW_TO_BOX)
+    heard = False
     for block in opening[1:]:
-        if not block.is_directive(HOW_TO_BOX):
+        if block.is_directive("audio-examples"):
+            heard = True
+        elif block.is_directive(HOW_TO_BOX) and heard:
             rep.error(
-                f"line {block.line}: a situation sets its scene in the lead alone: "
-                f"only the {HOW_TO_BOX} box may stand between the lead and the "
-                "first H2"
+                f"line {block.line}: the {HOW_TO_BOX} box stands straight after "
+                "the lead, before the scene"
+            )
+        elif not block.is_directive(HOW_TO_BOX):
+            rep.error(
+                f"line {block.line}: a situation sets its scene in the lead and "
+                f"plays it in its track: only the {HOW_TO_BOX} box and the "
+                "scene's audio blocks stand between the lead and the first H2"
             )
     if len(boxes) > 1:
         rep.error(f"line {boxes[1].line}: {len(boxes)} {HOW_TO_BOX} boxes (one only)")
@@ -191,7 +200,7 @@ def check_situation(rep, found: list[Section]):
             elif block.is_directive("ol-examples"):
                 rep.error(
                     f"line {block.line}: an examples box on a situation: the "
-                    "scene's lines are its examples, under Hear it in practice"
+                    "scene's lines are its examples, in its track after the lead"
                 )
             elif block.is_directive("admonition"):
                 rep.error(
