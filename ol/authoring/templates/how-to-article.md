@@ -145,23 +145,11 @@ body, at most 3 on the page.}}
      formal and an informal track gives each its own section and ends each
      with its track. Never write a track's title as a heading: the block draws
      its own. Write no '## Culture note' section: use the culture-note
-     directive. -->
-
-## Hear it in practice
-
-:::{audio-examples}
-:track: {{level_lc}}/how-to/{{track-name}}
-:title: {{NATIVE_TITLE}}
-:title-en: {{ENGLISH_TITLE}}
-
-{{Native sentence 1}}
-: {{English translation 1}}
-:::
-<!-- REQUIRED only when no body section ends in a track, and then in this
-     position: before Summary. Delete it when the tracks close their sections.
-     The block writes the track this page names (see
-     templates/audio-examples-block.md). No H3s here: the blocks draw their
-     own titles. -->
+     directive. A track for the whole page closes the last body section,
+     just before Summary. The page has at least one track in its body. Never
+     write a "Hear it in practice" heading: the app labels every track. The
+     block writes the track this page names (see
+     templates/audio-examples-block.md). -->
 
 ## Summary
 

@@ -31,7 +31,6 @@ CONF = 'custom_roles = ["akk", "article"]\n'
 WORDS_61 = " ".join(["word"] * 60) + " words."
 SECTION_2 = "## When to use *der*, *die*, *das*\n"
 SECTION_3 = "## Accusative: *der* becomes *den*\n"
-HEAR = "## Hear it in practice\n"
 RELATED = "## Related articles\n\n"
 
 
@@ -559,9 +558,9 @@ def findings(root: Path, category: str, text: str) -> list[tuple[str, str]]:
     ("breaker", "expected"),
     [
         (
-            lambda s: s.replace(HEAR, HEAR + "\n" + notice("note"), 1).replace(
-                SECTION_3, SECTION_3 + "\n" + notice("warning"), 1
-            ),
+            lambda s: s.replace(
+                SECTION_2, SECTION_2 + "\n" + notice("note"), 1
+            ).replace(SECTION_3, SECTION_3 + "\n" + notice("warning"), 1),
             "4 notices (aim for 3 or fewer)",
         ),
         (

@@ -21,8 +21,6 @@ Anna needs a week off in August and writes to Frau Weber.
 
 The request comes first, politely framed with *ich möchte gern*.
 
-### Hear it in practice
-
 :::{audio-examples}
 :track: a1/writing/email-formal-1
 :presenters: emilia

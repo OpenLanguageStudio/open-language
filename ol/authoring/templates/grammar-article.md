@@ -98,8 +98,6 @@ Before reading this article, make sure you are comfortable with:
 <!-- OPTIONAL: the mistakes actually made at this level, in the last body
      section or in the Summary. -->
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: {{level_lc}}/grammar/{{track-name}}
 :title: {{NATIVE_TITLE}}
@@ -111,13 +109,13 @@ Before reading this article, make sure you are comfortable with:
 {{Native sentence 2}}
 : {{English translation 2}}
 :::
-<!-- REQUIRED only when no body section ends in a track, and then in this
-     position: after the learning sections, before Summary. A track may
-     instead close the section it practises, as that section's last block.
+<!-- REQUIRED: at least one track in the body. A track closes the H2 or H3
+     section it practises, as that section's last block. A track for the
+     whole page closes the last body section, as here, just before Summary.
+     Never write a "Hear it in practice" heading: the app labels every track.
      The block writes the track this page names (see
      templates/audio-examples-block.md): ordered plain-text pairs, best first,
-     over-author ~12-18. No H3s here. A track may instead close any H2 or H3
-     section it practises. -->
+     over-author ~12-18. -->
 
 ## Summary
 

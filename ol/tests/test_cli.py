@@ -63,6 +63,20 @@ def test_fixed_baseline_entry_is_reported(tmp_path, write_menu):
     assert "remove from baseline: a1/grammar/broken.md" in result.output
 
 
+def test_a_hear_it_in_practice_heading_fails_a_baselined_page(tmp_path, write_menu):
+    ws = write_menu(_workspace(tmp_path))
+    (ws / ".ol-validate-baseline").write_text("a1/grammar/broken.md\n")
+    (ws / "a1/grammar/broken.md").write_text(
+        "# Broken\n\n"
+        + "No frontmatter here. " * 20
+        + "\n\n## Hear it in practice\n\nText.\n"
+    )
+    result = runner.invoke(app, ["validate", "--workspace", str(ws)])
+    assert result.exit_code == 1, result.output
+    assert "[FAIL] a1/grammar/broken.md" in result.output
+    assert "'Hear it in practice' is no longer a heading" in result.output
+
+
 def test_templates_lists_the_article_templates():
     result = runner.invoke(app, ["templates"])
     assert result.exit_code == 0

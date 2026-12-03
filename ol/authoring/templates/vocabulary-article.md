@@ -43,8 +43,8 @@ myst:
 | {{WORD_HEADER: e.g. "Infinitiv"}} | {{FORM_HEADER: e.g. "Perfekt"}} | {{FORM_HEADER: e.g. "Präteritum"}} |
 |---|---|---|
 | {stack}`{{word}} \| {{translation}}` | {{form}} | {{form}} |
-<!-- One table of 10 words, in frequency order, and nothing else in the
-     section. The first column holds the word with its translation beneath
+<!-- One table of 10 words, in frequency order, then the track, and
+     nothing else in the section. The first column holds the word with its translation beneath
      it, written with the stack role. Up to three more columns, each under a
      plain header with no translation in it:
      - VERBS: Infinitiv | Perfekt | Präteritum (machen | hat gemacht |
@@ -63,8 +63,6 @@ myst:
      or examples in none. A cell is left empty where its form does not exist.
      No Notes column. -->
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: {{level_lc}}/vocabulary/{{track-name}}
 :title: {{NATIVE_TITLE}}
@@ -73,8 +71,9 @@ myst:
 {{Native sentence 1}}
 : {{English translation 1}}
 :::
-<!-- The track and nothing else. It runs long on purpose, 40 to 60 lines or
-     more (the published cut is shorter): a verb gets about six lines in
+<!-- The track, last under The words, straight after the table. Never a
+     "Hear it in practice" heading: the app labels the track. It runs long
+     on purpose, 40 to 60 lines or more (the published cut is shorter): a verb gets about six lines in
      pronoun order, ich, du, er/sie/es, a plural form, ihr, then the
      Perfekt; a preposition 40 to 50 lines in table order; an adjective about
      four lines, after the verb and before a noun. Every word of the pack

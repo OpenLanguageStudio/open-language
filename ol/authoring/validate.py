@@ -80,15 +80,20 @@ class Report:
 
     A finding that enforces a writing rule names it with ``rule=``, and the
     message then starts with the rule's ID (``OL-W26: em dash on line 4``).
+    An error given ``baseline=False`` fails its page even when the page is
+    in the baseline, and sets ``unbaselined``.
     """
 
     def __init__(self, path: Path, workspace: Path | None = None):
         self.path = path
         self.workspace = workspace
         self.items: list[tuple[str, str]] = []
+        self.unbaselined = False
 
-    def error(self, msg, rule: str | None = None):
+    def error(self, msg, rule: str | None = None, baseline: bool = True):
         self.items.append(("ERROR", rules.cite(rule, msg, self.workspace)))
+        if not baseline:
+            self.unbaselined = True
 
     def warn(self, msg, rule: str | None = None):
         self.items.append(("WARN", rules.cite(rule, msg, self.workspace)))
@@ -515,7 +520,6 @@ EXTERNAL_SECTION = re.compile(
 CATEGORY_PREFIX = re.compile(rf"({'|'.join(CATEGORIES)})\s*[:\u2013-]", re.I)
 NUMBERED_HEADING = re.compile(r"\d+[.)]\s")
 PREREQUISITES = re.compile(r"^:::\{admonition\} Prerequisites\n(.*?)^:::", re.M | re.S)
-AUDIO_SECTION = re.compile(r"(#{2,3}) Hear it in practice\s*$")
 
 
 def check_article_headings(rep: Report, body: str):

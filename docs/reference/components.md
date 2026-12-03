@@ -22,7 +22,7 @@ This page shows how to write each component. How many a page may hold, and where
 | Level badge | ``{level}`A1` `` | The level after a link to a page of another level, in that level's colour. |
 | Register badge | ``{bdg-light}`informal` `` | A register in a Notes cell. |
 | Example block | `:::{ol-examples}` with `:presenters:`, and `:mode: dialogue` for one short exchange | Example sentences with their translations, beside the explanation, or one exchange of 2 to 4 lines between two presenters. |
-| Audio block | `:::{audio-examples}` | A track, at the end of the section it practises or under Hear it in practice. |
+| Audio block | `:::{audio-examples}` | A track, at the end of the section it practises. |
 | Situations box (retired) | `:::{situations}` | Folded into Related articles. Remove it. |
 | How to box (retired) | `:::{how-to-links}` | Folded into Related articles. Remove it. |
 | Skills list | `:::{skills} can` | On a level page, the skills of one kind, drawn from the front matter. `know` or `can`. |
@@ -139,7 +139,7 @@ A sentence in a box plays the recording of the same sentence said by the same pr
 
 ### Audio block
 
-`audio-examples` writes or shows a track. In grammar, how-to, vocabulary and topics a track closes the H2 or H3 section it practises: it is the section's last block, and two tracks may close one section. The top of the page, the Summary and Related articles take no track. A page whose sections end in no track has `## Hear it in practice` for it instead. The block draws its own title, and a heading may repeat it. The block's options are in the README of this package and in `ol/authoring/templates/audio-examples-block.md`. It never sits inside a tab or a notice.
+`audio-examples` writes or shows a track. In grammar, how-to, vocabulary and topics a track closes the H2 or H3 section it practises: it is the section's last block, and two tracks may close one section. The top of the page, the Summary and Related articles take no track. A track for the whole page closes the last body section, before the Summary. No heading is titled "Hear it in practice": the app labels every track. The block draws its own title, and a heading may repeat it. The block's options are in the README of this package and in `ol/authoring/templates/audio-examples-block.md`. It never sits inside a tab or a notice.
 
 `ol-examples` and `audio-examples` are two directives on purpose. A box beside an explanation and a page's track are different things, and neither switches into the other on an option. Underneath they share one list, `ol/docs/example_list.py`: it reads a definition list as sentences and translations, gives each sentence in the form that identifies it, and draws the list. `audio-examples` adds the track's header, its translations button and the handling of a track that another page writes.
 
@@ -312,12 +312,12 @@ The [page standard](page-standard.md) gives every page's sections in order, and 
 | Level page | Lead, `## What learners know` and `## What learners can do` as skills lists, hidden toctree, `## Categories` as a card per category, `## Additional reading` as a list of external links. |
 | Category index with subcategories | Lead, hidden toctree, a card per subcategory. |
 | Flat category index, subcategory index | Lead, visible toctree. |
-| Grammar article | Opening paragraphs, Prerequisites, form and use sections with forms tables, example blocks and a notice or culture note where one helps, each ending in its track where it has one, Common mistakes, Hear it in practice when no section ends in a track, Summary with Key points, Related articles. |
-| How-to article | `target-title:`, the lead and an optional opening paragraph, Prerequisites, When to use it until a situation names the article, Key phrases as phrase tables or example blocks (or one tab set of them), other sections each ending in its track, culture notes where they fit, Hear it in practice when no section ends in a track, Summary, Related articles. |
-| Situation article | Lead, Hear it in practice with one or two dialogue, correspondence or passage blocks, What to listen for as a list, Related articles. |
-| Writing article | Opening paragraphs, Prerequisites, one or two Example sections each with a block quote and its own Hear it in practice, Building blocks as a phrase table, Summary, Related articles. |
-| Vocabulary article | Opening paragraphs, The words as one phrase table, Hear it in practice, Summary, Related articles. |
-| Topics article | Opening paragraphs, The words as one phrase table, Hear it in practice, Summary, Related articles. |
+| Grammar article | Opening paragraphs, Prerequisites, form and use sections with forms tables, example blocks and a notice or culture note where one helps, each ending in its track where it has one, Common mistakes, the last body section closed by a track for the whole page where there is one, Summary with Key points, Related articles. |
+| How-to article | `target-title:`, the lead and an optional opening paragraph, Prerequisites, When to use it until a situation names the article, Key phrases as phrase tables or example blocks (or one tab set of them), other sections each ending in its track, culture notes where they fit, the last body section closed by a track for the whole page where there is one, Summary, Related articles. |
+| Situation article | Lead, then one or two dialogue, correspondence or passage blocks, What to listen for as a list, Related articles. |
+| Writing article | Opening paragraphs, Prerequisites, one or two Example sections each with a block quote, its note and its track, Building blocks as a phrase table, Summary, Related articles. |
+| Vocabulary article | The words as one word table and then the track, Related articles. |
+| Topics article | The words as one to three word tables and then the track, Related articles. |
 
 ## Never used
 

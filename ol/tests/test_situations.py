@@ -51,34 +51,34 @@ BROKEN = {
     ),
     "an opening paragraph": (
         lambda s: s.replace(
-            "## Hear it in practice",
-            "Roman says hello first.\n\n## Hear it in practice",
+            ":::{audio-examples}",
+            "Roman says hello first.\n\n:::{audio-examples}",
             1,
         ),
-        "a situation sets its scene in the lead alone",
+        "a situation sets its scene in the lead and plays it in its track",
     ),
     "a how-to box with a body": (
         lambda s: s.replace(
-            "## Hear it in practice",
+            ":::{audio-examples}",
             ":::{how-to-links}\n- [](#a1-how-to-introduce-yourself)\n:::\n\n"
-            "## Hear it in practice",
+            ":::{audio-examples}",
             1,
         ),
         "the how-to-links box takes no options and no body",
     ),
     "a phrase table": (
         lambda s: s.replace(
-            "## What to listen for",
-            "| Phrase | Notes |\n|---|---|\n| {stack}`Hallo \\| Hi` | Casual. |\n\n"
-            "## What to listen for",
+            "## What to listen for\n\n",
+            "## What to listen for\n\n"
+            "| Phrase | Notes |\n|---|---|\n| {stack}`Hallo \\| Hi` | Casual. |\n\n",
         ),
         "a situation teaches nothing itself",
     ),
     "an examples box": (
         lambda s: s.replace(
-            "## What to listen for",
-            ":::{ol-examples}\n:presenters: lina\nHallo!\n: Hi!\n:::\n\n"
-            "## What to listen for",
+            "## What to listen for\n\n",
+            "## What to listen for\n\n"
+            ":::{ol-examples}\n:presenters: lina\nHallo!\n: Hi!\n:::\n\n",
         ),
         "an examples box on a situation",
     ),
@@ -143,25 +143,60 @@ def test_a_broken_situation_is_red(tmp_path, case):
     assert any(expected in message for message in found), found
 
 
-def test_a_situation_may_have_two_versions_under_h3s(tmp_path):
-    text = fixture("situations")
+def _scene(text: str) -> str:
+    """The situation fixture's track, from its opening to its closing fence."""
     start = text.index(":::{audio-examples}")
     end = text.index(":::\n\n## What to listen for") + 4
-    block = text[start:end]
+    return text[start:end]
+
+
+def test_a_situation_may_have_two_versions_after_the_lead(tmp_path):
+    text = fixture("situations")
+    block = _scene(text)
     formal = block.replace("at-a-party", "at-a-party-formal").replace(
         ":title: Auf einer Party", ":title: Auf einer Party (Sie)"
     )
-    two = text.replace(block, f"### With *du*\n\n{block}\n### With *Sie*\n\n{formal}")
+    two = text.replace(block, f"{block}\n{formal}")
     assert errors(tmp_path, "situations", two) == []
+
+
+def test_the_scene_follows_the_lead_with_no_heading(tmp_path):
+    text = fixture("situations")
+    block = _scene(text)
+    found = errors(
+        tmp_path, "situations", text.replace(block, f"### With *du*\n\n{block}")
+    )
+    assert any(
+        "only the how-to-links box and the scene's audio blocks" in m for m in found
+    ), found
+
+
+def test_the_how_to_links_box_stands_before_the_scene(tmp_path):
+    text = fixture("situations")
+    block = _scene(text)
+    late = text.replace(block, f"{block}\n:::{{how-to-links}}\n:::\n")
+    found = errors(tmp_path, "situations", late)
+    assert any(
+        "the how-to-links box stands straight after the lead" in m for m in found
+    ), found
+
+
+def test_a_scene_under_what_to_listen_for_is_red(tmp_path):
+    text = fixture("situations")
+    block = _scene(text)
+    moved = text.replace(block + "\n\n", "", 1).replace(
+        "## What to listen for\n\n", f"## What to listen for\n\n{block}\n\n", 1
+    )
+    assert moved != text
+    found = errors(tmp_path, "situations", moved)
+    assert any("'What to listen for' is one list of bullets" in m for m in found), found
 
 
 def test_a_situation_has_two_tracks_at_most(tmp_path):
     text = fixture("situations")
-    start = text.index(":::{audio-examples}")
-    end = text.index(":::\n\n## What to listen for") + 4
-    block = text[start:end]
-    heads = "".join(
-        f"### Version {name}\n\n{block.replace('at-a-party', f'at-a-party-{name}')}\n"
+    block = _scene(text)
+    heads = "\n".join(
+        block.replace("at-a-party", f"at-a-party-{name}")
         for name in ("one", "two", "three")
     )
     found = errors(tmp_path, "situations", text.replace(block, heads))
@@ -239,8 +274,8 @@ def test_a_box_on_a_page_without_related_warns(tmp_path):
         (
             "situations",
             lambda: fixture("situations").replace(
-                "## Hear it in practice",
-                ":::{how-to-links}\n:::\n\n## Hear it in practice",
+                ":::{audio-examples}",
+                ":::{how-to-links}\n:::\n\n:::{audio-examples}",
                 1,
             ),
         ),
@@ -282,7 +317,7 @@ def test_the_box_out_of_the_opening_is_red(tmp_path):
 )
 def test_each_box_belongs_to_its_category(tmp_path, category, box):
     text = fixture(category).replace(
-        "## Hear it in practice", f":::{{{box}}}\n:::\n\n## Hear it in practice", 1
+        "## Summary", f":::{{{box}}}\n:::\n\n## Summary", 1
     )
     found = errors(tmp_path, category, text)
     assert any(f"{box} on this page" in m for m in found), found

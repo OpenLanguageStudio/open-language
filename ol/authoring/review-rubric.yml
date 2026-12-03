@@ -122,7 +122,8 @@ items:
     question: >-
       Does each track close the section it practises, so that a page with a
       formal and an informal track gives each its own section? Where one track
-      practises the whole page, does it sit under "Hear it in practice"?
+      practises the whole page, does it close the last body section, just
+      before the Summary?
     fail_when: >-
       Tracks are stacked at the end of the page although each practises one
       section, or a track sits in a section it does not practise.

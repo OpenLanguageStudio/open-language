@@ -53,8 +53,6 @@ phrasing from keywords at least once.}}
      has invited her to a birthday party where she knows nobody."
      There is no opening paragraph. -->
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: {{level_lc}}/situations/{{track-name}}
 :title: {{NATIVE_TITLE}}
@@ -81,9 +79,11 @@ phrasing from keywords at least once.}}
      who has read them follows every line. Keep the fillers real people use
      (na, also, ach so) and the small talk around the goal: a scene is more
      than its key phrases.
-     A second block is allowed for a second version of the SAME scene, such
-     as the same exchange with Sie instead of du. Then each block stands under
-     its own H3 naming that version. A different scene is its own page. -->
+     The block follows the lead, before '## What to listen for', with no
+     heading: the app labels the track. A second block is allowed for a
+     second version of the SAME scene, such as the same exchange with Sie
+     instead of du, straight after the first, its :title: naming the
+     version. A different scene is its own page. -->
 
 ## What to listen for
 
