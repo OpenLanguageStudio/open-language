@@ -245,6 +245,19 @@ def test_a_named_how_to_article_keeping_when_to_use_it_is_red(tmp_path):
     ), found
 
 
+def test_a_named_how_to_article_keeping_the_when_to_use_it_notice_is_red(tmp_path):
+    notice = (
+        ":::{admonition} When to use it\n:class: note\n"
+        "- [Introduce yourself](#a1-how-to-introduce-yourself)\n:::\n\n"
+    )
+    found = how_to_errors(
+        tmp_path, named=True, how_to=fixture("how-to").replace(WHEN, notice, 1)
+    )
+    assert any(
+        "a1/situations/at-a-party names this article" in message for message in found
+    ), found
+
+
 def test_a_named_how_to_article_without_the_box_or_the_section_passes(tmp_path):
     bare = fixture("how-to").replace(WHEN, "")
     assert how_to_errors(tmp_path, named=True, how_to=bare) == []
@@ -295,13 +308,12 @@ def test_the_box_on_an_article_no_situation_names_is_red(tmp_path):
 def test_the_box_and_when_to_use_it_together_are_red(tmp_path):
     both = fixture("how-to").replace("## When to use it", BOX + "## When to use it", 1)
     found = how_to_errors(tmp_path, named=True, how_to=both)
-    assert any("the box takes the section's place" in m for m in found), found
+    assert any("the box takes its place" in m for m in found), found
 
 
-def test_a_how_to_article_with_neither_is_red(tmp_path):
+def test_a_how_to_article_with_neither_passes(tmp_path):
     neither = fixture("how-to").replace(WHEN, "")
-    found = how_to_errors(tmp_path, named=False, how_to=neither)
-    assert "a how-to article needs the section '## When to use it'" in found
+    assert how_to_errors(tmp_path, named=False, how_to=neither) == []
 
 
 def test_the_box_out_of_the_opening_is_red(tmp_path):

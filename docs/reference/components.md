@@ -27,7 +27,7 @@ This page shows how to write each component. How many a page may hold, and where
 | How to box (retired) | `:::{how-to-links}` | Folded into Related articles. Remove it. |
 | Skills list | `:::{skills} can` | On a level page, the skills of one kind, drawn from the front matter. `know` or `can`. |
 | Notice | `:::{tip}` and three others | A fact set apart from the text: a nuance, a memory aid, a trap. |
-| Titled notice | `:::{admonition} Common mistakes` | Prerequisites, Common mistakes and Key points, and no other title. |
+| Titled notice | `:::{admonition} Common mistakes` | Prerequisites, Common mistakes and Key points, and When to use it on a how-to article. No other title. |
 | Culture note | `:::{culture-note}` | A short, concrete note on how people live with the language. How-to, grammar and writing. |
 | Phrase table | Markdown pipe table | Phrases with something to note, two columns. |
 | Forms table | Markdown pipe table | A paradigm: forms by gender, person or case. Grammar only. |
@@ -196,7 +196,7 @@ Masculine nouns that end in *-er* for a person, such as *der Lehrer*, keep that 
 :::
 ```
 
-Three notices have fixed titles and fixed kinds. Prerequisites opens an article, Common mistakes closes its body, and Key points is the summary:
+Three notices have fixed titles and fixed kinds. Prerequisites opens an article, Common mistakes closes its body, and Key points is the summary. A how-to article has a fourth, When to use it (`note`), after the opening paragraph and before the first H2, holding a bullet list of links to the scene pages the goal arises in:
 
 ```markdown
 :::{admonition} Prerequisites
@@ -313,7 +313,7 @@ The [page standard](page-standard.md) gives every page's sections in order, and 
 | Category index with subcategories | Lead, hidden toctree, a card per subcategory. |
 | Flat category index, subcategory index | Lead, visible toctree. |
 | Grammar article | Opening paragraphs, Prerequisites, form and use sections with forms tables, example blocks and a notice or culture note where one helps, each ending in its track where it has one, Common mistakes, the last body section closed by a track for the whole page where there is one, Summary with Key points, Related articles. |
-| How-to article | `target-title:`, the lead and an optional opening paragraph, Prerequisites, When to use it until a situation names the article, Key phrases as phrase tables or example blocks (or one tab set of them), other sections each ending in its track, culture notes where they fit, the last body section closed by a track for the whole page where there is one, Summary, Related articles. |
+| How-to article | `target-title:`, the lead and an optional opening paragraph, Prerequisites, the When to use it notice linking the scene pages, then one section for each function of the goal, each opening on its phrase table (or one tab set) and closing on its `examples` track, culture notes where they fit, Summary, Related articles. |
 | Situation article | Lead, then one or two dialogue, correspondence or passage blocks, What to listen for as a list, Related articles. |
 | Writing article | Opening paragraphs, Prerequisites, one or two Example sections each with a block quote, its note and its track, Building blocks as a phrase table, Summary, Related articles. |
 | Vocabulary article | The words as one word table and then the track, Related articles. |

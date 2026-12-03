@@ -14,6 +14,7 @@ from pathlib import Path
 from ol.authoring.components import (
     CULTURE_NOTE,
     FREE_NOTICES,
+    WHEN_TO_USE,
     cards,
     options,
     taught_role,
@@ -241,9 +242,16 @@ def check_opening(rep, opening, fm, language, level, category):
     for block in opening[start:]:
         if block.is_directive("admonition", "Prerequisites"):
             continue
-        if category == "how-to" and block.is_directive(SITUATIONS_BOX):
+        if category == "how-to" and (
+            block.is_directive(SITUATIONS_BOX)
+            or block.is_directive("admonition", WHEN_TO_USE)
+        ):
             continue
-        also = f" and the {SITUATIONS_BOX} box" if category == "how-to" else ""
+        also = (
+            f", the {WHEN_TO_USE} notice and the {SITUATIONS_BOX} box"
+            if category == "how-to"
+            else ""
+        )
         rep.error(
             f"line {block.line}: only a Prerequisites admonition{also} stands "
             "between the opening paragraph, with its examples box, and the first H2"
@@ -251,25 +259,30 @@ def check_opening(rep, opening, fm, language, level, category):
 
 
 def check_prerequisites_place(rep, opening, found, category=None):
-    """Prerequisites stand after the opening paragraphs, before the first H2."""
+    """Prerequisites stand after the opening paragraphs, before the first H2.
+
+    So does a how-to article's When to use it notice.
+    """
     if _no_lead(category):
         limit = 0
     else:
         limit = 1 if _opening_paragraph_left_out(opening, category) else 2
-    misplaced = [
-        block
-        for block in opening[:limit]
-        if block.is_directive("admonition", "Prerequisites")
-    ]
+    titles = ["Prerequisites"] + ([WHEN_TO_USE] if category == "how-to" else [])
+
+    def placed(block):
+        return any(block.is_directive("admonition", title) for title in titles)
+
+    misplaced = [block for block in opening[:limit] if placed(block)]
     for section in found:
-        misplaced += [
-            block
-            for block in section.walk()
-            if block.is_directive("admonition", "Prerequisites")
-        ]
+        misplaced += [block for block in section.walk() if placed(block)]
     for block in misplaced:
+        what = (
+            "Prerequisites go"
+            if block.arg == "Prerequisites"
+            else f"the {block.arg} notice goes"
+        )
         rep.error(
-            f"line {block.line}: Prerequisites go after the lead and the opening "
+            f"line {block.line}: {what} after the lead and the opening "
             "paragraph, before the first H2"
         )
 
@@ -819,21 +832,37 @@ def check_grammar(rep, found):
 
 
 def check_how_to(rep, found):
-    """Key phrases are grouped under H3s, in tables of two columns."""
+    """Phrase tables have two columns, and the old sections are on their way out.
+
+    Each body section is one function of the goal, opened by its phrase table
+    and closed by its track. A page that still has ``## Key phrases`` groups
+    its phrases there under H3s. ``## When to use it`` is now the notice of
+    that title in the opening, and the section is warned about.
+    """
+    when = _section(found, WHEN_TO_USE)
+    if when:
+        rep.warn(
+            f"line {when.line}: '## {WHEN_TO_USE}' is a section: write it as the "
+            f"':::{{admonition}} {WHEN_TO_USE}' notice, with ':class: note', after "
+            "the opening paragraph and before the first H2"
+        )
     phrases = _section(found, "Key phrases")
-    if phrases:
-        if not any(
-            block.kind == "heading" and block.level == 3 for block in phrases.blocks
-        ):
-            rep.error(
-                f"line {phrases.line}: 'Key phrases' groups its phrases by "
-                "situation, under H3 group names"
-            )
-        for block in phrases.walk():
+    if phrases and not any(
+        block.kind == "heading" and block.level == 3 for block in phrases.blocks
+    ):
+        rep.error(
+            f"line {phrases.line}: 'Key phrases' groups its phrases by "
+            "situation, under H3 group names"
+        )
+    for section in found:
+        if section.title in CLOSING:
+            continue
+        for block in section.walk():
             if block.kind == "table" and len(block.header) > 2:
                 rep.error(
                     f"table (line {block.line}): {len(block.header)} columns "
-                    "under 'Key phrases' (maximum 2)"
+                    f"under '{section.title}': a phrase table has two, Phrase "
+                    "and Notes"
                 )
 
 

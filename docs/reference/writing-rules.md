@@ -190,3 +190,9 @@ subtitle in the other language only when it is a word of the language taught or 
 term (*sein* takes "be", Separable verbs takes *Trennbare Verben*). A descriptive heading
 ("What a case does") takes none. The page standard defines its form. Reason: a subtitle helps
 a reader who searches for the term, and no one searches for a translated description.
+
+**OL-W39. Headings are compact noun phrases.** A heading has no leading article and no
+possessive: "Staff questions", not "The staff's questions", and "Understanding staff", not
+"Understanding the staff". The wording is corporate and declarative, and a heading never names
+anyone. Reason: a short heading scans fast in the page contents, and a heading that names a
+person reads as a story, not as the function the section teaches.

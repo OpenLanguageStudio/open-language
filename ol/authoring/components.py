@@ -37,7 +37,11 @@ TITLED_NOTICES = {
     "Common mistakes": "caution",
     "Key points": "note",
 }
-"""The only titles an ``admonition`` takes, each with its class."""
+"""The titles an ``admonition`` takes on every page, each with its class."""
+WHEN_TO_USE = "When to use it"
+"""The how-to notice that links the scenes the goal arises in."""
+HOW_TO_NOTICES = {WHEN_TO_USE: "note"}
+"""The titles an ``admonition`` takes on a how-to article only, each with its class."""
 CULTURE_NOTE = "culture-note"
 """A short note on how people live with the language, titled by the build."""
 CULTURE_NOTE_PAGES = ("how-to", "grammar", "writing")
@@ -395,11 +399,14 @@ def check_directives(rep, blocks: list[Block], page: Page):
             )
             rep.error(f"{where}: the {block.name} directive is not a component: {why}")
         elif block.name == "admonition":
-            wanted = TITLED_NOTICES.get(block.arg)
+            titles = dict(TITLED_NOTICES)
+            if page.kind == "article" and page.category == "how-to":
+                titles |= HOW_TO_NOTICES
+            wanted = titles.get(block.arg)
             if wanted is None:
                 rep.error(
                     f"{where}: the notice titled '{block.arg}': a titled notice is "
-                    f"{', '.join(TITLED_NOTICES)}, and nothing else is titled"
+                    f"{', '.join(titles)}, and nothing else is titled"
                 )
             elif options(block).get("class", "").split() != [wanted]:
                 rep.error(f"{where}: the {block.arg} notice takes ':class: {wanted}'")

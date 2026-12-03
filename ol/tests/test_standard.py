@@ -333,14 +333,6 @@ HOW_TO = {
         lambda s: s.replace("# Greet someone", "# The greetings", 1),
         "so it opens on a verb",
     ),
-    "no When to use it": (
-        lambda s: s.replace("## When to use it", "## Situations", 1),
-        "the section '## When to use it'",
-    ),
-    "no Key phrases": (
-        lambda s: s.replace("## Key phrases", "## Phrases", 1),
-        "the section '## Key phrases'",
-    ),
     "phrases not grouped": (
         lambda s: s.replace("### Saying hello\n", "", 1).replace(
             "### Saying goodbye\n", "", 1
@@ -676,6 +668,100 @@ def test_broken_article_is_red(tmp_path, category, case):
     assert broken != source, "the mutation did not change the fixture"
     found = errors(tmp_path, category, broken)
     assert any(expected in msg for msg in found), found
+
+
+FUNCTIONS = "how-to-article-functions.md"
+"""A how-to article in the current shape: the When to use it notice in the
+opening, and body sections that each open on a phrase table and close on a
+track, with no Key phrases section."""
+WHEN_NOTICE = (
+    ":::{admonition} When to use it\n:class: note\n"
+    "- [Introduce yourself](#a1-how-to-introduce-yourself)\n"
+    "- [The nominative](#a1-grammar-cases-nominativ)\n:::\n\n"
+)
+
+
+def functions_fixture() -> str:
+    return (FIXTURES / FUNCTIONS).read_text(encoding="utf-8")
+
+
+def test_a_how_to_article_in_function_sections_passes(tmp_path):
+    text = functions_fixture()
+    assert WHEN_NOTICE in text
+    assert "## Key phrases" not in text and "## When to use it" not in text
+    assert errors(tmp_path, "how-to", text) == []
+    warned = report_items(tmp_path, "how-to", text, "WARN")
+    assert not any("When to use it" in m or "how-to track" in m for m in warned)
+
+
+def test_a_how_to_article_may_leave_out_when_to_use_it(tmp_path):
+    text = functions_fixture().replace(WHEN_NOTICE, "", 1)
+    assert errors(tmp_path, "how-to", text) == []
+
+
+def test_when_to_use_it_as_a_section_still_passes_with_a_warning(tmp_path):
+    text = fixture("how-to")
+    assert "## When to use it" in text and "## Key phrases" in text
+    assert errors(tmp_path, "how-to", text) == []
+    warned = report_items(tmp_path, "how-to", text, "WARN")
+    assert any("'## When to use it' is a section" in m for m in warned), warned
+
+
+def test_the_when_to_use_it_notice_may_follow_prerequisites(tmp_path):
+    prerequisites = (
+        ":::{admonition} Prerequisites\n:class: note\n"
+        "- [The nominative](#a1-grammar-cases-nominativ)\n:::\n\n"
+    )
+    text = functions_fixture().replace(WHEN_NOTICE, prerequisites + WHEN_NOTICE, 1)
+    assert errors(tmp_path, "how-to", text) == []
+
+
+@pytest.mark.parametrize("before", ["## Saying goodbye", "## Summary"])
+def test_the_when_to_use_it_notice_out_of_the_opening_is_red(tmp_path, before):
+    text = functions_fixture().replace(WHEN_NOTICE, "", 1)
+    text = text.replace(before, WHEN_NOTICE + before, 1)
+    found = errors(tmp_path, "how-to", text)
+    assert any(
+        "the When to use it notice goes after the lead and the opening paragraph" in m
+        for m in found
+    ), found
+
+
+def test_the_when_to_use_it_notice_takes_the_note_class(tmp_path):
+    text = functions_fixture().replace(
+        ":::{admonition} When to use it\n:class: note",
+        ":::{admonition} When to use it\n:class: tip",
+        1,
+    )
+    found = errors(tmp_path, "how-to", text)
+    assert any("the When to use it notice takes ':class: note'" in m for m in found)
+
+
+def test_the_when_to_use_it_notice_is_red_outside_how_to(tmp_path):
+    text = fixture("grammar").replace(SECTION, WHEN_NOTICE + SECTION, 1)
+    found = errors(tmp_path, "grammar", text)
+    assert any("the notice titled 'When to use it'" in m for m in found), found
+
+
+def test_a_phrase_table_in_any_how_to_section_has_two_columns(tmp_path):
+    text = functions_fixture().replace(
+        "## Saying goodbye\n\n| Phrase | Notes |\n|---|---|\n",
+        "## Saying goodbye\n\n| Phrase | Notes | Use |\n|---|---|---|\n",
+        1,
+    )
+    found = errors(tmp_path, "how-to", text)
+    assert any("3 columns under 'Saying goodbye'" in m for m in found), found
+
+
+def test_a_pairs_track_on_a_how_to_article_warns(tmp_path):
+    text = functions_fixture().replace(
+        ":track: a1/how-to/greetings\n:mode: examples\n",
+        ":track: a1/how-to/greetings\n:mode: pairs\n",
+        1,
+    )
+    assert not any("how-to track" in m for m in errors(tmp_path, "how-to", text))
+    warned = report_items(tmp_path, "how-to", text, "WARN")
+    assert any("a how-to track is ':mode: examples'" in m for m in warned), warned
 
 
 @pytest.mark.parametrize("title", ["Bring a friend", "Introduce yourself"])
@@ -1057,11 +1143,16 @@ def test_a_table_in_a_fence_is_not_read(tmp_path):
 def test_a_template_has_the_sections_of_its_category(category):
     text = (TEMPLATES_DIR / f"{category}-article.md").read_text(encoding="utf-8")
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
-    # The build draws Related articles from front matter, so no template writes it.
+    # The build draws Related articles from front matter, so no template writes
+    # it. A how-to article still accepts its two older sections, which the
+    # template no longer writes.
+    left_out = {"Related articles"}
+    if category == "how-to":
+        left_out |= {"When to use it", "Key phrases"}
     named = [
         part["heading"]
         for part in SPECS["types"][category]["sections"]
-        if "heading" in part and part["heading"] != "Related articles"
+        if "heading" in part and part["heading"] not in left_out
     ]
     in_template = re.findall(r"^## (.+)$", text, re.M)
     assert [title for title in in_template if title in named] == named

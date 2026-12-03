@@ -1,5 +1,5 @@
 <!-- TEMPLATE: how-to article (a goal a learner meets in real situations)
-     Gold exemplar: german/a1/how-to/introduce-yourself.md
+     Gold exemplar: german/a1/how-to/shops-and-services/order-food-and-drink.md
      FILENAME MUST BE ENGLISH kebab-case (reusable across languages).
      The shape and every limit are in docs/reference/page-standard.md.
      Replace {{PLACEHOLDERS}}; DELETE every template comment: no HTML comments
@@ -69,36 +69,64 @@ Before reading this article, make sure you are comfortable with:
      used without that grammar (e.g. Polite Requests needs Konjunktiv II).
      Otherwise link the grammar in the sentence that needs it. -->
 
-## When to use it
+:::{admonition} When to use it
+:class: note
+- [{{Scene page title}}](#{{scene-page-label}})
+- [{{Scene page title}}](#{{scene-page-label}})
+:::
+<!-- A bullet list of links to the scene pages the goal arises in, and
+     nothing else. It stands after the opening paragraph (and any
+     Prerequisites), before the first H2. It is a notice, not a section:
+     never write '## When to use it'. -->
 
-- {{situation 1}}
-- {{situation 2}}
-- {{situation 3}}
-<!-- Keep this section until a situation names this page in its 'how-to:' front
-     matter. From then on the build lists those situations under Related
-     articles, and this section goes (ol validate says so).
-     Concrete scenes, each one a situation article could be written for:
-     "Meeting a new colleague at work", not "Meeting people". -->
+## {{FUNCTION: what the learner does, e.g. "Giving the order"}}
 
-## Key phrases
-
-### {{Group name: the situation, e.g. "Saying hello"}}
-
-| Phrase | Notes |
-|---|---|
-| {stack}`{{phrase}} \| {{translation}}` | {{register/usage note}} |
-
-### {{Next group}}
+{{OPTIONAL: one or two sentences that explain this section, just before its
+table. Link what needs its own explanation to the article that should hold it,
+in the sentence where it comes up, even when that article is not written yet.}}
 
 | Phrase | Notes |
 |---|---|
 | {stack}`{{phrase}} \| {{translation}}` | {{register/usage note}} |
-<!-- Two columns, so the table fits a phone: the stack role shows the
-     translation beneath the phrase. Inside a table write the separator as
-     `\|`. These are the chunks the learner memorises.
-     A table earns its place through its Notes column. Phrases with nothing to
-     note go in an ol-examples block instead, where they also play: a table
-     whose Notes cells are all empty fails.
+| {stack}`{{phrase}} \| {{translation}}` | {{register/usage note}} |
+
+{{OPTIONAL: what the table cannot show, such as a form that changes, then an
+example box.}}
+
+:::{ol-examples}
+:presenters: {{presenter slug}}
+{{Native sentence}}
+: {{English translation}}
+:::
+
+:::{culture-note}
+{{OPTIONAL: 80 words or fewer, short and concrete. Wherever it fits in the
+body, at most 3 on the page.}}
+:::
+
+:::{audio-examples}
+:track: {{level_lc}}/how-to/{{track-name}}
+:mode: examples
+:presenters: {{presenter slug}}
+:title: {{NATIVE_TRACK_TITLE}}
+:title-en: {{ENGLISH_TRACK_TITLE}}
+
+{{Native sentence 1}}
+: {{English translation 1}}
+:::
+<!-- Each body section is one function of the goal: "Giving the order",
+     "Asking about the food", "Understanding staff". It opens on its phrase
+     table and closes on its track. Up to three sections like this one, with
+     no H3s. There is no '## Key phrases' section: the phrases sit in the
+     section of the function they serve.
+     The heading is a compact noun phrase with no leading article and no
+     possessive: "Understanding staff", not "Understanding the staff"
+     (OL-W39).
+     A phrase table has two columns, Phrase and Notes, so it fits a phone: the
+     stack role shows the translation beneath the phrase. Inside a table write
+     the separator as `\|`. A table earns its place through its Notes column.
+     Phrases with nothing to note go in an ol-examples block instead, where
+     they also play: a table whose Notes cells are all empty fails.
      Where the same phrases come formal and informal, show them in one tab set
      with an ol-examples block (or a table) in each tab:
      :::::{tab-set}
@@ -110,46 +138,17 @@ Before reading this article, make sure you are comfortable with:
      ::::{tab-item} Informal (du)
      ...
      ::::
-     ::::: -->
-
-## {{OTHER_SECTION_HEADING_ENGLISH: e.g. "Meeting someone at work"}}
-
-{{One or two sentences that explain this section, just before its examples.
-Link what needs its own explanation to the article that should hold it, in the
-sentence where it comes up, even when that article is not written yet.}}
-
-:::{ol-examples}
-:presenters: {{presenter slug}}
-{{Native sentence}}
-: {{English translation}}
-
-{{Native sentence 2}}
-: {{English translation 2}}
-:::
-
-:::{culture-note}
-{{OPTIONAL: 80 words or fewer, short and concrete. Wherever it fits in the
-body, at most 3 on the page.}}
-:::
-
-:::{audio-examples}
-:track: {{level_lc}}/how-to/{{track-name}}
-:title: {{NATIVE_TRACK_TITLE}}
-:title-en: {{ENGLISH_TRACK_TITLE}}
-
-{{Native sentence 1}}
-: {{English translation 1}}
-:::
-<!-- Zero to three sections of this kind, with no H3s. A track closes the
-     section it practises: it is the section's last block. A page with a
-     formal and an informal track gives each its own section and ends each
-     with its track. Never write a track's title as a heading: the block draws
-     its own. Write no '## Culture note' section: use the culture-note
-     directive. A track for the whole page closes the last body section,
-     just before Summary. The page has at least one track in its body. Never
-     write a "Hear it in practice" heading: the app labels every track. The
-     block writes the track this page names (see
-     templates/audio-examples-block.md). -->
+     :::::
+     TRACKS: ':mode: examples' with one presenter. Dialogues belong to the
+     scene pages, never to a how-to article. A track closes the section it
+     practises: it is the section's last block. A page with a formal and an
+     informal track gives each its own section and ends each with its track.
+     Never write a track's title as a heading: the block draws its own. Write
+     no '## Culture note' section: use the culture-note directive. A track for
+     the whole page closes the last body section, just before Summary. The
+     page has at least one track in its body. Never write a "Hear it in
+     practice" heading: the app labels every track. The block writes the track
+     this page names (see templates/audio-examples-block.md). -->
 
 ## Summary
 
@@ -163,11 +162,15 @@ body, at most 3 on the page.}}
 :::{admonition} Common mistakes
 :class: caution
 
-- *{{Wrong}}* → {{Right}}. ({{why}})
-- *{{Wrong}}* → {{Right}}. ({{why}}, learn more in [{{Link text}}]({{#label}}))
+- {{The rule broken, e.g. "Keeping *der* for a masculine dish"}}: {{why, with any link inside the sentence}}, so it is **{{Right}}**.
+- {{The rule broken}}: {{why}}. {{The right form in bold}}.
 :::
 <!-- Only mistakes that learners with the reader's language really make.
-     A mistake another article explains ends with a link to it. -->
+     Each item names the rule that is broken, then gives a short example
+     (OL-W37): "- Keeping *der* for a masculine dish: the dish ordered is in
+     the [accusative](#a1-grammar-cases-akkusativ), so it is **Einen**
+     Kaffee, bitte." A link to the article that explains the rule sits inside
+     the sentence, on the word it explains, never in brackets at the end. -->
 
 ## Related articles
 

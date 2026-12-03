@@ -233,6 +233,11 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
     if ctype == "situations":
         situations.check_situation_track(rep, block, where)
         return
+    if ctype == "how-to" and block.mode != "examples":
+        rep.warn(
+            f"{where}: a how-to track is ':mode: examples' with one presenter, "
+            f"not {block.mode}: dialogues belong to the scene pages"
+        )
     if block.mode in ("passage", "correspondence"):
         if ctype == "writing":
             words = sum(len(example.sentence.split()) for example in block.examples)
