@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-04
+
 ### Added
 
 - Every finding of `ol validate` starts with a code: a writing rule's ID where the check enforces one, as before (`OL-W26`), and otherwise the check's own code (`OL-S1` for a title over the word limit). The codes are in `ol/authoring/codes.yml`, in families for audio tracks (`OL-A`), bends (`OL-B`), components (`OL-C`), front matter (`OL-F`), the glossary (`OL-G`), index pages (`OL-I`), links (`OL-L`) and article structure (`OL-S`). `ol validate --list-codes` lists every code with its severity and summary, then the writing rules.
