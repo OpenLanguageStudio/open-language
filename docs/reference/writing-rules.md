@@ -19,9 +19,11 @@ Rules for a single language are defined in that language's repository, in
 ## Exceptions
 
 An article may depart from a rule where the rule would harm the page. The departure is marked
-in the source beside the affected text, with the rule ID and the reason:
-`<!-- OL-W8 bent: this page compares the two registers line by line -->`. The pull request
-states it. An unmarked departure is a review finding.
+in the source with the rule ID and the reason:
+`<!-- OL-W8 bent: this page compares the two registers line by line -->`. On a line of its own
+directly above the affected line, the comment bends that line only. Anywhere else, it bends the
+whole page. The pull request states it. An unmarked departure is a review finding. Any check of
+`ol validate` is bent the same way, by its code: see [Linting](linting.md).
 
 ## Purpose
 

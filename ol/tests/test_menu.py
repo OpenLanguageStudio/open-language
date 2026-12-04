@@ -383,7 +383,7 @@ def test_an_article_outside_the_categories_is_told_where_to_go(tmp_path):
     article.write_text("# Smalltalk\n")
     errors = [msg for lvl, msg in validate_file(article, repo).items if lvl == "ERROR"]
     assert errors == [
-        "b2/culture/ is not a category: move the article into one of "
+        "OL-S84: b2/culture/ is not a category: move the article into one of "
         "how-to/, situations/, grammar/, writing/, vocabulary/, topics/"
     ]
 

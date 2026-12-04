@@ -348,7 +348,7 @@ class TestPackTitle:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         errors = findings(validate_file(path, tmp_path), "ERROR")
-        assert "title 'Articles 1' has a number: a title carries none" in errors
+        assert "OL-S3: title 'Articles 1' has a number: a title carries none" in errors
 
 
 @pytest.mark.parametrize(
