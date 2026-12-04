@@ -79,7 +79,7 @@ def load_tags(workspace: Path | None) -> TrackTags | None:
 def check_file(rep, tags: TrackTags | None):
     """Report a ``track-tags.yml`` that is not two lists of strings."""
     if tags and tags.problem:
-        rep.error(tags.problem)
+        rep.error(tags.problem, code="OL-A10")
 
 
 def check_block_tags(rep, block, tags: TrackTags | None):
@@ -96,11 +96,12 @@ def check_block_tags(rep, block, tags: TrackTags | None):
     if block.writes and not block.tags:
         rep.error(
             f"{where}: a block that writes a track has no :tags:: add tags "
-            f"from {TAGS_FILE}"
+            f"from {TAGS_FILE}",
+            code="OL-A11",
         )
     for tag in block.tags:
         if tag not in tags.allowed:
-            rep.error(f"{where}: the tag '{tag}' is not in {TAGS_FILE}")
+            rep.error(f"{where}: the tag '{tag}' is not in {TAGS_FILE}", code="OL-A12")
 
 
 def check_article_tags(rep, fm: dict | None, tags: TrackTags | None):
@@ -114,12 +115,14 @@ def check_article_tags(rep, fm: dict | None, tags: TrackTags | None):
     if tags is None or tags.problem:
         return
     if not fm or "tags" not in fm:
-        rep.warn(f"front matter has no 'tags:': list tags from {TAGS_FILE}")
+        rep.warn(
+            f"front matter has no 'tags:': list tags from {TAGS_FILE}", code="OL-F20"
+        )
         return
     value = fm["tags"]
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
-        rep.error("front matter 'tags:' is a list of strings")
+        rep.error("front matter 'tags:' is a list of strings", code="OL-F21")
         return
     for tag in value:
         if tag.strip() not in tags.allowed:
-            rep.error(f"front matter tag '{tag}' is not in {TAGS_FILE}")
+            rep.error(f"front matter tag '{tag}' is not in {TAGS_FILE}", code="OL-F22")

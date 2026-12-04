@@ -83,7 +83,7 @@ def test_a_page_is_validated_without_a_workspace(tmp_path):
 
     messages = [msg for _lvl, msg in validate_file(page).items]
 
-    assert "missing YAML frontmatter (--- block)" in messages
+    assert "OL-F1: missing YAML frontmatter (--- block)" in messages
     assert not any("cannot infer content type" in msg for msg in messages)
 
 

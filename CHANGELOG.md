@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Added
+
+- Every finding of `ol validate` starts with a code: a writing rule's ID where the check enforces one, as before (`OL-W26`), and otherwise the check's own code (`OL-S1` for a title over the word limit). The codes are in `ol/authoring/codes.yml`, in families for audio tracks (`OL-A`), bends (`OL-B`), components (`OL-C`), front matter (`OL-F`), the glossary (`OL-G`), index pages (`OL-I`), links (`OL-L`) and article structure (`OL-S`). `ol validate --list-codes` lists every code with its severity and summary, then the writing rules.
+- A page bends any check by its code, `<!-- OL-S1 bent: reason -->`, not only a writing rule. A bend on a line of its own directly above a line of text bends that line only. A bend anywhere else bends the whole page, as before.
+- A bend that hides no finding is warned about as stale (`OL-B4`).
+- Every finding marks a line: a title finding the H1, a front matter finding its key, a block finding the block's first line, a finding about the whole page line 1.
+- `ol validate --format gcc` prints every finding as `path:line:col: severity: CODE message`, and `--format json` as a JSON list, for editors and CI. The summary goes to standard error in both.
+- `ol lsp`, a language server that publishes the findings of a page when it is opened or saved, with quick fixes that write the bend on the line or on the page. It needs the new `lsp` extra, `open-language[lsp]`.
+- `docs/reference/linting.md` documents the codes, the bends and the editor setup, with a VS Code task and problem matcher for a language repository.
+
+### Changed
+
+- Every finding's message starts with its code, so a script that matched a message from its first word now finds the code there.
+- The findings for an em dash, a stock phrase, a disclosure line, a hand-written navigation link and the line of an examples box give the line in the file. Before, they counted from the end of the front matter.
+- The findings across pages (a track written twice) and the site menu's errors on a page can be bent like any other.
+- The list of bends at the end of `ol validate` is headed "Bends", since it lists bends of any check.
+
 ## [0.28.0] - 2026-12-04
 
 ### Changed: checks that can fail content that passed 0.27.0 (breaking)

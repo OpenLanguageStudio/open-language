@@ -306,7 +306,8 @@ def check_markup(rep, body: str, page: Page, offset: int = 0):
             if name == "bdg-light" and text.strip() not in registers:
                 rep.error(
                     f"line {line_no}: the register badge holds "
-                    f"{', '.join(sorted(registers))}, found {text!r}"
+                    f"{', '.join(sorted(registers))}, found {text!r}",
+                    code="OL-C1",
                 )
             if name in allowed or name in reported:
                 continue
@@ -319,10 +320,13 @@ def check_markup(rep, body: str, page: Page, offset: int = 0):
                 why = "it describes software: only How to use and Contributing use it"
             else:
                 why = "see docs/reference/components.md for the roles a page uses"
-            rep.error(f"line {line_no}: the {{{name}}} role is not a component: {why}")
+            rep.error(
+                f"line {line_no}: the {{{name}}} role is not a component: {why}",
+                code="OL-C2",
+            )
         for pattern, what in _INLINE_BANS:
             if pattern.search(line):
-                rep.error(f"line {line_no}: {what}")
+                rep.error(f"line {line_no}: {what}", code="OL-C3")
 
 
 def check_hidden(rep, blocks: list[Block]):
@@ -334,12 +338,14 @@ def check_hidden(rep, blocks: list[Block]):
             rep.error(
                 f"line {block.line}: the dropdown directive is a collapsible, which "
                 "hides its content: anything worth writing is shown, as a notice, a "
-                "sentence or a page of its own"
+                "sentence or a page of its own",
+                code="OL-C4",
             )
         elif "dropdown" in options(block).get("class", "").split():
             rep.error(
                 f"line {block.line}: :class: dropdown makes the {block.name} a "
-                "collapsible: a notice is always open"
+                "collapsible: a notice is always open",
+                code="OL-C5",
             )
 
 
@@ -388,7 +394,8 @@ def check_directives(rep, blocks: list[Block], page: Page):
         ):
             rep.error(
                 f"line {block.line}: a block quote holds the model text of a "
-                "writing article and nothing else"
+                "writing article and nothing else",
+                code="OL-C6",
             )
         if block.kind != "directive" or block.name == "dropdown":
             continue
@@ -397,7 +404,10 @@ def check_directives(rep, blocks: list[Block], page: Page):
             why = _NOT_A_NOTICE.get(
                 block.name, "see docs/reference/components.md for the directives"
             )
-            rep.error(f"{where}: the {block.name} directive is not a component: {why}")
+            rep.error(
+                f"{where}: the {block.name} directive is not a component: {why}",
+                code="OL-C7",
+            )
         elif block.name == "admonition":
             titles = dict(TITLED_NOTICES)
             if page.kind == "article" and page.category == "how-to":
@@ -406,12 +416,16 @@ def check_directives(rep, blocks: list[Block], page: Page):
             if wanted is None:
                 rep.error(
                     f"{where}: the notice titled '{block.arg}': a titled notice is "
-                    f"{', '.join(titles)}, and nothing else is titled"
+                    f"{', '.join(titles)}, and nothing else is titled",
+                    code="OL-C8",
                 )
             elif options(block).get("class", "").split() != [wanted]:
-                rep.error(f"{where}: the {block.arg} notice takes ':class: {wanted}'")
+                rep.error(
+                    f"{where}: the {block.arg} notice takes ':class: {wanted}'",
+                    code="OL-C9",
+                )
         elif why := _place(block, page):
-            rep.error(f"{where}: {block.name} on this page: {why}")
+            rep.error(f"{where}: {block.name} on this page: {why}", code="OL-C10")
 
 
 def _is_notice(block: Block) -> bool:
@@ -436,13 +450,16 @@ def check_notices(rep, blocks: list[Block], page: Page):
         if not _is_notice(block):
             continue
         if any(_is_notice(inner) for inner in walk(block.children)):
-            rep.error(f"line {block.line}: a notice holds another notice")
+            rep.error(
+                f"line {block.line}: a notice holds another notice", code="OL-C11"
+            )
         if block.name in FREE_NOTICES:
             words = _words(block.children)
             if words > LIMITS["notice_max_words"]:
                 rep.error(
                     f"line {block.line}: the {block.name} is {words} words (maximum "
-                    f"{LIMITS['notice_max_words']})"
+                    f"{LIMITS['notice_max_words']})",
+                    code="OL-C12",
                 )
         elif block.name == CULTURE_NOTE:
             check_culture_note(rep, block)
@@ -452,21 +469,24 @@ def check_notices(rep, blocks: list[Block], page: Page):
     if len(notes) > LIMITS["max_culture_notes"]:
         rep.error(
             f"line {notes[LIMITS['max_culture_notes']].line}: {len(notes)} culture "
-            f"notes (maximum {LIMITS['max_culture_notes']})"
+            f"notes (maximum {LIMITS['max_culture_notes']})",
+            code="OL-C13",
         )
     free = [b for b in walk(blocks) if b.kind == "directive" and b.name in FREE_NOTICES]
     if len(free) > LIMITS["max_notices"]:
         rep.warn(
             f"{len(free)} notices (aim for {LIMITS['max_notices']} or fewer): a notice is "
             "read as a break from the text, and the fewer there are the more each "
-            "is read"
+            "is read",
+            code="OL-C14",
         )
     important = [b for b in free if b.name == "important"]
     if len(important) > LIMITS["max_important"]:
         rep.warn(
             f"line {important[1].line}: {len(important)} important notices (aim "
             f"for {LIMITS['max_important']}): one rule of the page is the one not "
-            "to miss"
+            "to miss",
+            code="OL-C15",
         )
 
 
@@ -481,12 +501,14 @@ def check_culture_note(rep, block: Block):
     if words > LIMITS["culture_note_max_words"]:
         rep.error(
             f"line {block.line}: the culture note is {words} words (maximum "
-            f"{LIMITS['culture_note_max_words']})"
+            f"{LIMITS['culture_note_max_words']})",
+            code="OL-C16",
         )
     if block.arg or options(block):
         rep.error(
             f"line {block.line}: a culture note takes no title and no options: "
-            "write ':::{culture-note}' on its own line, and the build titles it"
+            "write ':::{culture-note}' on its own line, and the build titles it",
+            code="OL-C17",
         )
 
 
@@ -497,7 +519,8 @@ def check_bold_labels(rep, blocks: list[Block]):
             rep.error(
                 f"line {block.line}: '{plain(block.text)}' is a paragraph of bold "
                 "text: a label that is needed is an H3 the template names, otherwise "
-                "leave it out"
+                "leave it out",
+                code="OL-C18",
             )
 
 
@@ -528,7 +551,7 @@ def check_level_badges(rep, body: str, page: Page, offset: int = 0):
                 "and appears nowhere else"
             )
             if problem:
-                rep.error(f"line {line_no}: {problem}")
+                rep.error(f"line {line_no}: {problem}", code="OL-C19")
 
 
 def _check_links(rep, page: Page, line: int, where: str, items: list[str]):
@@ -540,7 +563,8 @@ def _check_links(rep, page: Page, line: int, where: str, items: list[str]):
             if linked and page.level and linked != page.level and not badge:
                 rep.error(
                     f"line {line}: the {where} link to {link} is followed by its "
-                    f"level, {{level}}`{linked.upper()}`"
+                    f"level, {{level}}`{linked.upper()}`",
+                    code="OL-C20",
                 )
 
 
@@ -574,7 +598,8 @@ def check_register_badges(rep, body: str, blocks: list[Block], offset: int = 0):
     if used > in_notes:
         rep.error(
             f"{used - in_notes} register badge(s) outside a Notes cell: a register "
-            "badge holds the register of a phrase, in its Notes cell"
+            "badge holds the register of a phrase, in its Notes cell",
+            code="OL-C21",
         )
 
 
@@ -584,16 +609,21 @@ def check_tabs(rep, blocks: list[Block], page: Page):
     if page.kind == "article" and len(tab_sets) > LIMITS["max_tab_sets"]:
         rep.error(
             f"{len(tab_sets)} tab sets (maximum {LIMITS['max_tab_sets']}): show the "
-            "rest side by side in one table"
+            "rest side by side in one table",
+            code="OL-C22",
         )
     low, high = LIMITS["tabs"]
     for tab_set in tab_sets:
         tabs = [b for b in tab_set.children if b.is_directive("tab-item")]
         if len(tabs) != len(tab_set.children):
-            rep.error(f"line {tab_set.line}: a tab set holds only tab-item blocks")
+            rep.error(
+                f"line {tab_set.line}: a tab set holds only tab-item blocks",
+                code="OL-C23",
+            )
         if not low <= len(tabs) <= high:
             rep.error(
-                f"line {tab_set.line}: {len(tabs)} tabs (a tab set has {low} to {high})"
+                f"line {tab_set.line}: {len(tabs)} tabs (a tab set has {low} to {high})",
+                code="OL-C24",
             )
         kinds = set()
         for tab in tabs:
@@ -601,7 +631,8 @@ def check_tabs(rep, blocks: list[Block], page: Page):
                 rep.error(
                     f"line {tab.line}: the tab label '{tab.arg}' is "
                     f"{word_count(plain(tab.arg))} words (maximum "
-                    f"{LIMITS['tab_label_max_words']})"
+                    f"{LIMITS['tab_label_max_words']})",
+                    code="OL-C25",
                 )
             for inner in tab.children:
                 if inner.kind == "table":
@@ -620,12 +651,14 @@ def check_tabs(rep, blocks: list[Block], page: Page):
                     )
                     rep.error(
                         f"line {inner.line}: the tab '{tab.arg}' holds {what}: a tab "
-                        "holds a phrase table or an example block"
+                        "holds a phrase table or an example block",
+                        code="OL-C26",
                     )
         if len(kinds) > 1:
             rep.error(
                 f"line {tab_set.line}: the tabs hold different kinds of thing: every "
-                "tab holds a phrase table, or every tab an example block"
+                "tab holds a phrase table, or every tab an example block",
+                code="OL-C27",
             )
 
 
@@ -728,11 +761,14 @@ def check_grids(rep, blocks: list[Block], page: Page, limits: dict[str, int]):
         ):
             rep.error(
                 f"line {grid.line}: a card grid is '::::{{grid}} "
-                f"{LIMITS['grid_columns']}' with ':gutter: {LIMITS['grid_gutter']}'"
+                f"{LIMITS['grid_columns']}' with ':gutter: {LIMITS['grid_gutter']}'",
+                code="OL-C28",
             )
         for block in grid.children:
             if not block.is_directive("grid-item-card"):
-                rep.error(f"line {block.line}: a card grid holds only cards")
+                rep.error(
+                    f"line {block.line}: a card grid holds only cards", code="OL-C29"
+                )
     opening, found = sections(blocks)
     groups = [("", opening), *((s.title, s.blocks) for s in found)]
     for title, held in groups:
@@ -746,32 +782,39 @@ def _check_card(rep, card: Card, page: Page, limit: int):
     if not card.link or card.options.get("link-type") != "doc":
         rep.error(
             f"{where}: the card '{card.title}' takes ':link:' to a page and "
-            "':link-type: doc'"
+            "':link-type: doc'",
+            code="OL-C30",
         )
     extras = {"img-top", "img-bottom", "img-background", "header", "footer"}
     if extras & set(card.options) or card.separated:
         rep.error(
             f"{where}: the card '{card.title}' has a header, a footer or a picture: "
-            "a card is a title and one sentence"
+            "a card is a title and one sentence",
+            code="OL-C31",
         )
     if card.link:
         target = page.target(card.link)
         title = _title(target) if target else None
         if title is None:
-            rep.error(f"{where}: the card '{card.title}' links {card.link}, no page")
+            rep.error(
+                f"{where}: the card '{card.title}' links {card.link}, no page",
+                code="OL-C32",
+            )
         elif title != card.title:
             rep.error(
                 f"{where}: the card '{card.title}' is titled as the page it opens, "
-                f"'{title}'"
+                f"'{title}'",
+                code="OL-C33",
             )
     text = " ".join(plain(b.text) for b in card.body if b.kind == "paragraph")
     others = [b for b in card.body if b.kind != "paragraph"]
     if others or len(sentences(text)) != 1:
-        rep.error(f"{where}: the card '{card.title}' holds one sentence")
+        rep.error(f"{where}: the card '{card.title}' holds one sentence", code="OL-C34")
     if word_count(text) > limit:
         rep.error(
             f"{where}: the card '{card.title}' is {word_count(text)} words "
-            f"(maximum {limit})"
+            f"(maximum {limit})",
+            code="OL-C35",
         )
 
 

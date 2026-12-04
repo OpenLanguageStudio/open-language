@@ -85,7 +85,8 @@ def check_entries(
         rep.error(
             "front matter 'related:' is retired: list the pages by their labels "
             "in ':::{related-articles}' under '## Related articles' (ol migrate "
-            "moves them)"
+            "moves them)",
+            code="OL-F10",
         )
     if index is None:
         return
@@ -93,12 +94,18 @@ def check_entries(
     for line, label in directive_entries(body, offset):
         names = index.get(label)
         if label in seen:
-            rep.error(f"line {line}: '{label}' is listed twice under Related articles")
+            rep.error(
+                f"line {line}: '{label}' is listed twice under Related articles",
+                code="OL-L7",
+            )
         seen.add(label)
         if not names:
             rep.error(
                 f"line {line}: Related articles lists '{label}', which is the label "
-                "of no page"
+                "of no page",
+                code="OL-L8",
             )
         elif docname in names:
-            rep.error(f"line {line}: Related articles lists the page itself")
+            rep.error(
+                f"line {line}: Related articles lists the page itself", code="OL-L9"
+            )

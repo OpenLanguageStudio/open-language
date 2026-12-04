@@ -6,7 +6,7 @@ The rules an article in a language repository follows that neither `ol validate`
 
 | Where | What it holds |
 |---|---|
-| `ol validate`, run by `ol check` | Every rule a script can measure. An article that fails it is not done. The limits are in `ol/authoring/specs.yml`. |
+| `ol validate`, run by `ol check` | Every rule a script can measure. An article that fails it is not done. The limits are in `ol/authoring/specs.yml`. Each check has a code, and a page bends one finding with a comment naming it: see [Linting](linting.md). |
 | [The page standard](page-standard.md) | The shape of every page, each rule with its check. |
 | [Components](components.md) | How to write each part a page is built from: inline roles, notices, tables, tabs, cards. The kitchen-sink elements a page never uses, and why. |
 | The templates, listed by `ol templates` | That shape as a starting point for each page type. Bend a template where the article needs it, such as tables with a little prose for adjective endings. The checks still apply. |

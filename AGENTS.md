@@ -58,9 +58,15 @@ version while the package is below 1.0.
 
 - A check ships with a test in `ol/tests/` that breaks the fixture article or a sample
   block and asserts the check's error. A check nobody has seen fail is not trusted.
-- A check that enforces a writing rule passes its ID, `rep.error(..., rule="OL-W26")`.
-  The ID must be defined in `docs/reference/writing-rules.md`, and a language rule is
-  found through the global rule it narrows, never named in code.
+- Every finding names its check. A check that enforces a writing rule passes its ID,
+  `rep.error(..., rule="OL-W26")`. The ID must be defined in
+  `docs/reference/writing-rules.md`, and a language rule is found through the global rule
+  it narrows, never named in code. Any other check passes its code,
+  `rep.error(..., code="OL-S1")`, defined in `ol/authoring/codes.yml` with the severity the
+  check reports. A new check takes the next free number of its family, and a code is never
+  reused. A finding whose message names no line gets one from `line=` or from the code's
+  `anchor`, so an editor can mark it and a bend can cover it
+  (`docs/reference/linting.md`).
 - Templates in `ol/authoring/templates/` and the rules in `ol/authoring/specs.yml` change
   together.
 - Text that reaches an author (check messages, templates, docs) uses no em dashes.

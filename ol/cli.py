@@ -176,27 +176,74 @@ def cross_page_refusals(workspace: Path) -> dict[str, list[Refusal]]:
     return found
 
 
-def file_report(path: Path, workspace: Path, cross_page: dict[str, list[Refusal]]):
-    """Validate one file and add the refusals across pages that fall on it.
+def file_report(
+    path: Path,
+    workspace: Path,
+    cross_page: dict[str, list[Refusal]],
+    menu_errors: list[str] = (),
+):
+    """Validate one file with the findings across pages that fall on it.
+
+    The refusals across pages and the menu's errors are added before the
+    page's bends are applied, so a bend covers them too. A menu error fails
+    its file whether or not the file is in the baseline.
 
     Args:
         path: The file to check.
         workspace: The language repository's root.
         cross_page: The refusals from ``cross_page_refusals``.
+        menu_errors: The site menu's errors on this file.
 
     Returns:
         The file's report.
     """
     from ol.authoring.validate import validate_file
 
-    rep = validate_file(path, workspace)
     rel = path.resolve().relative_to(workspace.resolve()).as_posix()
-    for refusal in cross_page.get(rel, []):
-        rep.error(
-            f"audio-examples (line {refusal.block.line}): {refusal.code}: "
-            f"{refusal.detail}"
-        )
-    return rep
+
+    def more(rep):
+        for refusal in cross_page.get(rel, []):
+            rep.error(
+                f"audio-examples (line {refusal.block.line}): {refusal.code}: "
+                f"{refusal.detail}",
+                code="OL-A2",
+            )
+        for msg in menu_errors:
+            rep.error(msg, code="OL-I37", baseline=False)
+
+    return validate_file(path, workspace, more=more)
+
+
+FORMATS = ("text", "gcc", "json")
+
+
+def diagnostic(rel: str, finding) -> dict:
+    """A finding as an editor reads it: file, line, column, severity, code, message."""
+    from ol.authoring.codes import strip_line
+
+    return {
+        "path": rel,
+        "line": finding.line,
+        "column": finding.column,
+        "severity": finding.severity,
+        "code": finding.code,
+        "message": strip_line(finding.message),
+    }
+
+
+def gcc_line(item: dict) -> str:
+    """A diagnostic as ``path:line:col: severity: CODE message``."""
+    return (
+        f"{item['path']}:{item['line']}:{item['column']}: {item['severity']}: "
+        f"{item['code']} {item['message']}"
+    )
+
+
+def _menu_only(rel: str, errors: list[str]):
+    """The findings on a menu entry that is not a page, such as a directory."""
+    from ol.authoring.codes import Finding
+
+    return [Finding("ERROR", "OL-I37", msg, 1) for msg in errors]
 
 
 def _run_validate(
@@ -205,52 +252,77 @@ def _run_validate(
     baseline_path: Path,
     verbose: bool,
     menu: bool = False,
+    fmt: str = "text",
 ) -> tuple[list[str], list[str], int]:
     """Validate files. Returns (new failures, baseline entries now passing, checked).
 
     With ``menu``, the site menu is checked too. A menu error, and any error a
     check reports with ``baseline=False``, fails its file whether or not the
     file is in the baseline.
+
+    In the ``text`` format the failures are printed by file, with the bends
+    listed at the end. In ``gcc`` and ``json`` every finding of every file is
+    printed, one diagnostic each, for an editor or CI to read, and nothing else
+    goes to standard output.
     """
     from ol.authoring.menu import check_menu
     from ol.authoring.validate import page_bends, report_status
 
+    text = fmt == "text"
+    echo = typer.echo if text else (lambda *args, **kwargs: None)
     baseline = _read_baseline(baseline_path)
     cross_page = cross_page_refusals(workspace)
     menu_errors = check_menu(workspace) if menu else {}
     new_failures: list[str] = []
     now_passing: list[str] = []
     bent: list[str] = []
+    diagnostics: list[dict] = []
     for path in files:
         rel = path.resolve().relative_to(workspace.resolve()).as_posix()
-        rep = file_report(path, workspace, cross_page)
+        rep = file_report(path, workspace, cross_page, menu_errors.pop(rel, []))
+        diagnostics.extend(diagnostic(rel, finding) for finding in rep.findings)
         bent.extend(f"{rel}, {msg}" for msg in page_bends(rep))
         status = report_status(rep)
-        menu_failed = rel in menu_errors
-        for msg in menu_errors.pop(rel, []):
-            rep.error(msg)
-        if menu_failed or rep.unbaselined or (status == "FAIL" and rel not in baseline):
+        if rep.unbaselined or (status == "FAIL" and rel not in baseline):
             new_failures.append(rel)
-            typer.echo(f"[FAIL] {rel}")
+            echo(f"[FAIL] {rel}")
             for lvl, msg in rep.items:
                 if lvl == "ERROR" or verbose:
-                    typer.echo(f"    {lvl}: {msg}")
+                    echo(f"    {lvl}: {msg}")
         elif status != "FAIL" and rel in baseline:
             now_passing.append(rel)
         elif verbose:
-            typer.echo(
-                f"[{status}] {rel}" + ("  (baseline)" if rel in baseline else "")
-            )
+            echo(f"[{status}] {rel}" + ("  (baseline)" if rel in baseline else ""))
     for rel, errors in menu_errors.items():
         new_failures.append(rel)
-        typer.echo(f"[FAIL] {rel}")
-        for msg in errors:
-            typer.echo(f"    ERROR: {msg}")
+        echo(f"[FAIL] {rel}")
+        for finding in _menu_only(rel, errors):
+            diagnostics.append(diagnostic(rel, finding))
+            echo(f"    ERROR: {finding.text}")
     if bent:
-        typer.echo(f"\nBent writing rules ({len(bent)}), for review:")
+        echo(f"\nBends ({len(bent)}), for review:")
         for line in bent:
-            typer.echo(f"    {line}")
+            echo(f"    {line}")
+    if fmt == "gcc":
+        for item in diagnostics:
+            typer.echo(gcc_line(item))
+    elif fmt == "json":
+        typer.echo(json.dumps(diagnostics, indent=2, ensure_ascii=False))
     return new_failures, now_passing, len(files)
+
+
+def _list_codes(workspace: Path):
+    """Print every check's code, severity and summary, then the writing rules."""
+    from ol.authoring import codes, rules
+
+    for code in sorted(codes.CODES, key=codes.sort_key):
+        entry = codes.CODES[code]
+        typer.echo(f"{code:<8} {entry.severity:<8} {entry.summary}")
+    typer.echo("\nWriting rules (the severity depends on the check that cites one):")
+    for rule, text in rules.known(workspace).items():
+        title = re.sub(r"\*\*", "", text.split("\n", 1)[0])
+        title = re.sub(rf"^{re.escape(rule)}\.\s*", "", title)
+        typer.echo(f"{rule:<8} {'':<8} {title[:100]}")
 
 
 @app.command()
@@ -266,6 +338,15 @@ def validate(
         False, "--write-baseline", help="Record every current failure as the baseline."
     ),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Show every file."),
+    fmt: str = typer.Option(
+        "text",
+        "--format",
+        help="text: failures by file. gcc: every finding as "
+        "'path:line:col: severity: CODE message'. json: every finding as JSON.",
+    ),
+    list_codes: bool = typer.Option(
+        False, "--list-codes", help="List every check's code and the writing rules."
+    ),
 ):
     """Check articles and indexes against the authoring templates.
 
@@ -276,6 +357,11 @@ def validate(
     """
     from ol.authoring.validate import report_status
 
+    if list_codes:
+        _list_codes(workspace)
+        return
+    if fmt not in FORMATS:
+        raise typer.BadParameter(f"one of {', '.join(FORMATS)}", param_hint="--format")
     baseline_path = baseline or workspace / BASELINE_FILE
     targets = list(files) if files else _article_files(workspace)
 
@@ -300,16 +386,41 @@ def validate(
         return
 
     new_failures, now_passing, checked = _run_validate(
-        targets, workspace, baseline_path, verbose, menu=not files
+        targets, workspace, baseline_path, verbose, menu=not files, fmt=fmt
     )
+    # In the gcc and json formats standard output holds the diagnostics only.
+    err = fmt != "text"
     for rel in now_passing:
-        typer.echo(f"PASSING, remove from baseline: {rel}")
+        typer.echo(f"PASSING, remove from baseline: {rel}", err=err)
     if new_failures:
         typer.echo(
-            f"\n{len(new_failures)} file(s) fail outside the baseline ({checked} checked)."
+            f"\n{len(new_failures)} file(s) fail outside the baseline ({checked} checked).",
+            err=err,
         )
         raise typer.Exit(1)
-    typer.echo(f"OK: {checked} file(s) checked, no failures outside the baseline.")
+    typer.echo(
+        f"OK: {checked} file(s) checked, no failures outside the baseline.", err=err
+    )
+
+
+@app.command()
+def lsp():
+    """Serve the findings of ol validate to an editor, over standard input and output.
+
+    A language server: an editor that starts it shows each finding on its line as
+    a page is opened or saved, with a quick fix that writes the bend comment.
+    Needs the lsp extra, open-language[lsp].
+    """
+    try:
+        from ol.lsp import main as serve
+    except ImportError as exc:
+        typer.echo(
+            f"ol lsp needs the lsp extra ({exc.name} is missing): install "
+            "open-language[lsp]",
+            err=True,
+        )
+        raise typer.Exit(1) from exc
+    serve()
 
 
 @app.command()

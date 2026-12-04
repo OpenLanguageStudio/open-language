@@ -1,0 +1,282 @@
+# Every check `ol validate` runs, by code.
+#
+# A finding prints its code in front of its message, as in
+# `OL-S1: title 'Verbs with sein: 11 to 20' is 6 words (maximum 5)`, and a page
+# bends one finding with `<!-- OL-S1 bent: reason -->` on the line above it
+# (docs/reference/linting.md). A check that enforces a writing rule is cited by
+# the rule's ID instead (OL-W26, DE-W1), so the writing rules are not listed here.
+#
+# Families:
+#   OL-A  audio tracks: the audio-examples blocks and where they stand
+#   OL-B  bends: the bend comments themselves
+#   OL-C  components: directives, roles, notices, tabs, cards, examples boxes
+#   OL-F  front matter
+#   OL-G  the glossary and the Terminology page
+#   OL-I  index pages: category and level indexes, the Introduction, the menu
+#   OL-L  links, labels and Related articles
+#   OL-S  article structure: titles, headings, sections, tables, page hygiene
+#
+# severity is the one the check reports: error, warning or info. anchor is the
+# line a finding points at when its message names none: the title (the H1), the
+# lead paragraph, the first toctree, a front matter key (front-matter:<key>) or a
+# heading (heading:<text>). Without one, a finding points at line 1. A code is
+# never reused for another check, and a retired check keeps its number unused.
+
+OL-A1: {severity: error, summary: "Every audio-examples block can be read."}
+OL-A2: {severity: error, summary: "A block earns no refusal: the refusal code follows in the message."}
+OL-A3: {severity: error, summary: "A block that writes its track has a :title:."}
+OL-A4: {severity: warning, summary: "A block that writes its track has a :title-en:."}
+OL-A5: {severity: warning, summary: "A how-to track is ':mode: examples' with one presenter."}
+OL-A6: {severity: error, summary: "The model text of a writing track is at least `min_model_text_words` words."}
+OL-A7: {severity: warning, summary: "A pack's track has `min_track_examples` examples or more."}
+OL-A8: {severity: error, summary: "A track carries `min_audio_examples` to `max_audio_examples` examples."}
+OL-A9: {severity: error, summary: "A page has at least the category's `min_audio_examples` audio blocks."}
+OL-A10: {severity: error, summary: "track-tags.yml is two lists of strings."}
+OL-A11: {severity: error, summary: "A block that writes a track has :tags:."}
+OL-A12: {severity: error, summary: "Every tag of a track is in track-tags.yml."}
+OL-A13: {severity: error, summary: "A situation's track is one of the scene modes."}
+OL-A14: {severity: error, summary: "A situation's dialogue has the scene's number of lines."}
+OL-A15: {severity: error, summary: "A situation has at most `max_tracks` audio blocks."}
+OL-A16: {severity: error, summary: "A page has a track at the end of a body section.", anchor: title}
+OL-A17: {severity: error, summary: "A writing example ends in its track."}
+OL-A18: {severity: error, summary: "A writing track closes its example, after the model text and its note."}
+OL-A19: {severity: error, summary: "'The words' ends in the pack's track, after its last table."}
+
+OL-B1: {severity: error, summary: "A bend names a code `ol validate --list-codes` lists, or a writing rule."}
+OL-B2: {severity: error, summary: "A bend gives its reason."}
+OL-B3: {severity: info, summary: "A bend, listed for review."}
+OL-B4: {severity: warning, summary: "A bend suppresses a finding: one that suppresses nothing is stale."}
+
+OL-C1: {severity: error, summary: "A register badge holds one of the registers in specs.yml."}
+OL-C2: {severity: error, summary: "A role is one of the components."}
+OL-C3: {severity: error, summary: "No inline markup the components leave out: footnotes, strike-through and the like."}
+OL-C4: {severity: error, summary: "No dropdown directive: nothing on a page is collapsible."}
+OL-C5: {severity: error, summary: "No ':class: dropdown' on a notice: a notice is always open."}
+OL-C6: {severity: error, summary: "A block quote holds the model text of a writing article and nothing else."}
+OL-C7: {severity: error, summary: "A directive is one of the components."}
+OL-C8: {severity: error, summary: "Only the named notices carry a title."}
+OL-C9: {severity: error, summary: "A titled notice takes its own :class:."}
+OL-C10: {severity: error, summary: "A component stands only on the pages it belongs to."}
+OL-C11: {severity: error, summary: "A notice holds no other notice."}
+OL-C12: {severity: error, summary: "A notice is at most `notice_max_words` words."}
+OL-C13: {severity: error, summary: "A page has at most `max_culture_notes` culture notes."}
+OL-C14: {severity: warning, summary: "A page has `max_notices` notices or fewer."}
+OL-C15: {severity: warning, summary: "A page has `max_important` important notices or fewer."}
+OL-C16: {severity: error, summary: "A culture note is at most `culture_note_max_words` words."}
+OL-C17: {severity: error, summary: "A culture note takes no title and no options."}
+OL-C18: {severity: error, summary: "No paragraph of bold text standing in for a label."}
+OL-C19: {severity: error, summary: "A level badge follows a link to another level's page and names its level."}
+OL-C20: {severity: error, summary: "A link to another level's page is followed by its level badge."}
+OL-C21: {severity: error, summary: "A register badge stands in a Notes cell."}
+OL-C22: {severity: error, summary: "A page has at most `max_tab_sets` tab sets."}
+OL-C23: {severity: error, summary: "A tab set holds only tab items."}
+OL-C24: {severity: error, summary: "A tab set has the number of tabs `tabs` gives."}
+OL-C25: {severity: error, summary: "A tab label is at most `tab_label_max_words` words."}
+OL-C26: {severity: error, summary: "A tab holds a phrase table or an example block."}
+OL-C27: {severity: error, summary: "Every tab of a set holds the same kind of thing."}
+OL-C28: {severity: error, summary: "A card grid is '::::{grid}' with the columns and gutter in specs.yml."}
+OL-C29: {severity: error, summary: "A card grid holds only cards."}
+OL-C30: {severity: error, summary: "A card takes ':link:' to a page and ':link-type: doc'."}
+OL-C31: {severity: error, summary: "A card has no header, footer or picture."}
+OL-C32: {severity: error, summary: "A card links a page that exists."}
+OL-C33: {severity: error, summary: "A card is titled as the page it opens."}
+OL-C34: {severity: error, summary: "A card holds one sentence."}
+OL-C35: {severity: error, summary: "A card is at most the words its grid allows."}
+OL-C36: {severity: error, summary: "An examples box holds at most `max_examples_per_block` examples."}
+OL-C37: {severity: error, summary: "An examples box gives each sentence once."}
+OL-C38: {severity: error, summary: "A sentence carries at most `max_roles_per_sentence` different marks."}
+OL-C39: {severity: error, summary: "An examples box carries at most `max_roles_per_block` different marks."}
+OL-C40: {severity: error, summary: "An examples box names its presenters, and a dialogue box is one short exchange."}
+OL-C41: {severity: error, summary: "A page of the category has an ':::{ol-examples}' box."}
+OL-C42: {severity: warning, summary: "Example pairs are an ':::{ol-examples}' box, not bullets."}
+
+OL-F1: {severity: error, summary: "A page has YAML front matter."}
+OL-F2: {severity: error, summary: "The front matter parses."}
+OL-F3: {severity: error, summary: "html_meta nests under 'myst:'.", anchor: "front-matter:html_meta"}
+OL-F4: {severity: error, summary: "html_meta has a description.", anchor: "front-matter:myst"}
+OL-F5: {severity: error, summary: "html_meta.description is at most `description_max_chars` characters.", anchor: "front-matter:description"}
+OL-F6: {severity: error, summary: "html_meta has keywords.", anchor: "front-matter:myst"}
+OL-F7: {severity: error, summary: "'target-title:' is one line of text.", anchor: "front-matter:target-title"}
+OL-F8: {severity: error, summary: "An article does not remove its on-this-page navigation.", anchor: "front-matter:html_theme.sidebar_secondary.remove"}
+OL-F9: {severity: error, summary: "An index page removes its on-this-page navigation."}
+OL-F10: {severity: error, summary: "No 'related:' in the front matter: Related articles lists the pages.", anchor: "front-matter:related"}
+OL-F11: {severity: error, summary: "A situation names its how-to articles in 'how-to:'."}
+OL-F12: {severity: error, summary: "'how-to:' names the situation's number of articles.", anchor: "front-matter:how-to"}
+OL-F13: {severity: error, summary: "Every 'how-to:' entry is a how-to article.", anchor: "front-matter:how-to"}
+OL-F14: {severity: error, summary: "Every 'how-to:' entry exists.", anchor: "front-matter:how-to"}
+OL-F15: {severity: error, summary: "No 'how-to:' entry is above the situation's level.", anchor: "front-matter:how-to"}
+OL-F16: {severity: warning, summary: "An article names the skills it teaches in 'skills:'."}
+OL-F17: {severity: error, summary: "'skills:' is a list of skill ids.", anchor: "front-matter:skills"}
+OL-F18: {severity: error, summary: "'skills:' names the article's number of skills.", anchor: "front-matter:skills"}
+OL-F19: {severity: error, summary: "Every 'skills:' id is a skill of the level page.", anchor: "front-matter:skills"}
+OL-F20: {severity: warning, summary: "An article lists its tags in 'tags:'."}
+OL-F21: {severity: error, summary: "'tags:' is a list of strings.", anchor: "front-matter:tags"}
+OL-F22: {severity: error, summary: "Every tag in 'tags:' is in track-tags.yml.", anchor: "front-matter:tags"}
+
+OL-G1: {severity: error, summary: "The first use of a glossary term links its article or is written with the term role."}
+OL-G2: {severity: error, summary: "The Terminology page writes its entries in one glossary directive."}
+OL-G3: {severity: error, summary: "A glossary entry ends with its example."}
+OL-G4: {severity: error, summary: "A glossary entry is one sentence and one example."}
+OL-G5: {severity: error, summary: "A glossary entry is at most the words in specs.yml."}
+OL-G6: {severity: error, summary: "A term has one glossary entry."}
+OL-G7: {severity: error, summary: "Every listed term has a glossary entry."}
+
+OL-I1: {severity: error, summary: "External reading belongs in the level index, not a category index."}
+OL-I2: {severity: error, summary: "An index page has a toctree."}
+OL-I3: {severity: error, summary: "The toctree is not empty.", anchor: toctree}
+OL-I4: {severity: error, summary: "Every toctree entry is a page.", anchor: toctree}
+OL-I5: {severity: warning, summary: "Every article of the directory is in the toctree.", anchor: toctree}
+OL-I6: {severity: warning, summary: "Every subcategory is in the toctree.", anchor: toctree}
+OL-I7: {severity: info, summary: "The toctree of an ordered category is the learning sequence.", anchor: toctree}
+OL-I8: {severity: error, summary: "The cards link the pages of the toctree, in its order."}
+OL-I9: {severity: error, summary: "The toctree goes at the end of the page, after the overview sections."}
+OL-I10: {severity: error, summary: "A toctree after overview sections has a :caption:."}
+OL-I11: {severity: error, summary: "A category index opens with a few sentences on what its articles share.", anchor: title}
+OL-I12: {severity: error, summary: "A toctree of subcategories is hidden, with a card for each.", anchor: toctree}
+OL-I13: {severity: error, summary: "A toctree of articles is shown, without :hidden:.", anchor: toctree}
+OL-I14: {severity: error, summary: "No cards on an index of articles."}
+OL-I15: {severity: error, summary: "A section of the page has the template's number of bullets."}
+OL-I16: {severity: error, summary: "A bullet of the page is at most the words in specs.yml."}
+OL-I17: {severity: error, summary: "The page's sections are the template's, in order.", anchor: title}
+OL-I18: {severity: error, summary: "The toctree comes after the template's H2 sections.", anchor: toctree}
+OL-I19: {severity: error, summary: "The skills directive draws 'skills:' from the front matter, so the page has it."}
+OL-I20: {severity: warning, summary: "A level page lists its skills in the front matter, not as bullets."}
+OL-I21: {severity: error, summary: "The level page's 'skills:' is well formed.", anchor: "front-matter:skills"}
+OL-I22: {severity: error, summary: "A skills section draws its list with the skills directive."}
+OL-I23: {severity: error, summary: "The skills directive of a section draws that section's kind."}
+OL-I24: {severity: error, summary: "No hand-written list beside the skills directive."}
+OL-I25: {severity: error, summary: "A level page's lead is at most `lead_max_words` words."}
+OL-I26: {severity: error, summary: "A level page's bullet starts with a verb in its base form."}
+OL-I27: {severity: error, summary: "A level page's lead and lists are at most `overview_max_words` words together.", anchor: lead}
+OL-I28: {severity: error, summary: "'Additional reading' has links."}
+OL-I29: {severity: error, summary: "'Additional reading' holds external links only."}
+OL-I30: {severity: error, summary: "The Introduction's lead is at most `lead_max_words` words."}
+OL-I31: {severity: error, summary: "'How the course works' is at most `how_max_words` words."}
+OL-I32: {severity: error, summary: "'Levels' has a card for each level, in order."}
+OL-I33: {severity: error, summary: "'Categories' has a card for each category of the first level."}
+OL-I34: {severity: error, summary: "Every 'Where to start' bullet has a link."}
+OL-I35: {severity: error, summary: "The last 'Where to start' bullet links to the glossary."}
+OL-I36: {severity: error, summary: "The Introduction is at most `page_max_words` words."}
+OL-I37: {severity: error, summary: "The site menu lists every level and every page once.", anchor: toctree}
+OL-I38: {severity: error, summary: "A level page's title is the bare level name.", anchor: title}
+OL-I39: {severity: error, summary: "An index title carries no CEFR level.", anchor: title}
+
+OL-L1: {severity: error, summary: "A page has a label on the line above its title.", anchor: title}
+OL-L2: {severity: error, summary: "A label is lower-case letters and digits joined by hyphens."}
+OL-L3: {severity: error, summary: "Every page has its own label."}
+OL-L4: {severity: error, summary: "A page is linked by its label, never its path."}
+OL-L5: {severity: error, summary: "A page not written yet is linked by the label it will have."}
+OL-L6: {severity: error, summary: "A link to a label close to an existing one is a broken link."}
+OL-L7: {severity: error, summary: "Related articles lists a page once."}
+OL-L8: {severity: error, summary: "Related articles lists the labels of pages that exist."}
+OL-L9: {severity: error, summary: "Related articles does not list the page itself."}
+OL-L10: {severity: error, summary: "Related articles does not link an article of the same subcategory.", anchor: "heading:Related articles"}
+OL-L11: {severity: error, summary: "'Related articles' lists the pages by label in ':::{related-articles}'."}
+OL-L12: {severity: error, summary: "'Related articles' holds one ':::{related-articles}'."}
+OL-L13: {severity: error, summary: "'Related articles' holds only ':::{related-articles}'."}
+OL-L14: {severity: error, summary: "':::{related-articles}' stands under '## Related articles', after the Summary."}
+
+OL-S1: {severity: error, summary: "A title is at most `h1_max_words` words.", anchor: title}
+OL-S2: {severity: error, summary: "A pack title carries only its ranks or its pack number.", anchor: title}
+OL-S3: {severity: error, summary: "A title carries no number.", anchor: title}
+OL-S4: {severity: error, summary: "A how-to title opens on a verb in its base form, not an -ing form.", anchor: title}
+OL-S5: {severity: error, summary: "A how-to title opens on a verb.", anchor: title}
+OL-S6: {severity: error, summary: "The title of a closed set names the set alone, without ranks.", anchor: title}
+OL-S7: {severity: error, summary: "A pack title gives the ranks of its pack number.", anchor: title}
+OL-S8: {severity: error, summary: "A pack title ends in the number its file name gives.", anchor: title}
+OL-S9: {severity: error, summary: "A title carries no CEFR level.", anchor: title}
+OL-S10: {severity: error, summary: "A title carries no category prefix.", anchor: title}
+OL-S11: {severity: error, summary: "A page has exactly one H1.", anchor: title}
+OL-S12: {severity: error, summary: "No blockquote subtitle under the H1.", anchor: title}
+OL-S13: {severity: error, summary: "The H1 is followed by prose before the first subheading.", anchor: title}
+OL-S14: {severity: error, summary: "Only H1, H2 and H3 headings."}
+OL-S15: {severity: error, summary: "'Hear it in practice' is not a heading."}
+OL-S16: {severity: error, summary: "A heading is at most `heading_max_words` words."}
+OL-S17: {severity: error, summary: "A heading carries no number."}
+OL-S18: {severity: error, summary: "A heading does not end in punctuation."}
+OL-S19: {severity: error, summary: "A heading does not repeat the heading above it."}
+OL-S20: {severity: error, summary: "A word of the language taught in a heading is in italics."}
+OL-S21: {severity: warning, summary: "A page has `max_h2` H2 sections or fewer."}
+OL-S22: {severity: warning, summary: "A page has `max_h3` H3s or fewer."}
+OL-S23: {severity: error, summary: "An H3 stands only where the category's template has one."}
+OL-S24: {severity: error, summary: "A subtitle is the subtitle directive, not HTML."}
+OL-S25: {severity: error, summary: "The title's subtitle is 'target-title:' in the front matter, not a subtitle directive."}
+OL-S26: {severity: error, summary: "A subtitle is one line, with nothing inside."}
+OL-S27: {severity: error, summary: "A subtitle stands straight under an H2 or H3, never inside another block."}
+OL-S28: {severity: error, summary: "A page of the category goes straight from its title to its first section."}
+OL-S29: {severity: error, summary: "The first thing under the title is the lead paragraph.", anchor: title}
+OL-S30: {severity: warning, summary: "The lead paragraph is `lead_min_words` to `lead_max_words` words."}
+OL-S31: {severity: warning, summary: "The lead paragraph is `lead_max_sentences` sentences or fewer."}
+OL-S32: {severity: error, summary: "The lead holds no links."}
+OL-S33: {severity: error, summary: "The lead uses one of the phrasings in html_meta.keywords."}
+OL-S34: {severity: error, summary: "The second paragraph under the title is the opening paragraph.", anchor: lead}
+OL-S35: {severity: warning, summary: "The opening paragraph is `opening_paragraph_max_words` words or fewer."}
+OL-S36: {severity: warning, summary: "The lead and opening paragraph are `opening_max_words` words or fewer together.", anchor: lead}
+OL-S37: {severity: error, summary: "Only a Prerequisites admonition stands between the opening and the first H2."}
+OL-S38: {severity: error, summary: "A Prerequisites admonition stands after the lead and the opening paragraph."}
+OL-S39: {severity: error, summary: "A Prerequisites admonition lists at most `max_prerequisites` pages."}
+OL-S40: {severity: warning, summary: "Words of the language taught in the prose are written with its role, not italics."}
+OL-S41: {severity: error, summary: "A section is one of the category's template."}
+OL-S42: {severity: error, summary: "The category's required sections are there.", anchor: title}
+OL-S43: {severity: warning, summary: "A repeated section appears no more often than the template aims for."}
+OL-S44: {severity: error, summary: "A repeated section appears no more often than the template allows."}
+OL-S45: {severity: error, summary: "The sections run in the template's order."}
+OL-S46: {severity: error, summary: "No References, Further reading or See also section in an article."}
+OL-S47: {severity: error, summary: "The Summary holds at most one notice of each kind."}
+OL-S48: {severity: error, summary: "The Summary holds a Key points notice."}
+OL-S49: {severity: error, summary: "The Summary has a Common mistakes notice.", anchor: "heading:Summary"}
+OL-S50: {severity: error, summary: "Common mistakes stand in the last body section or in the Summary."}
+OL-S51: {severity: error, summary: "A grammar section has at most the inline examples in specs.yml."}
+OL-S52: {severity: warning, summary: "'When to use it' is a notice, not a section."}
+OL-S53: {severity: error, summary: "'Key phrases' groups its phrases under H3 group names."}
+OL-S54: {severity: error, summary: "A phrase table has two columns, Phrase and Notes."}
+OL-S55: {severity: error, summary: "The note of a writing example is at most the words in specs.yml."}
+OL-S56: {severity: error, summary: "A table has at most the columns in specs.yml."}
+OL-S57: {severity: error, summary: "A table's header row is not empty."}
+OL-S58: {severity: error, summary: "A table's first header cell is empty only in a grammar table of forms."}
+OL-S59: {severity: error, summary: "Every column of a table has a header."}
+OL-S60: {severity: error, summary: "No translation column: a translation stacks under its phrase."}
+OL-S61: {severity: warning, summary: "A paragraph has `paragraph_max_sentences` sentences or fewer."}
+OL-S62: {severity: error, summary: "A word table has the columns in specs.yml."}
+OL-S63: {severity: error, summary: "Every row of a word table has a word."}
+OL-S64: {severity: error, summary: "A word in a word table is written with the stack role."}
+OL-S65: {severity: error, summary: "A column of words stacks a translation in every cell."}
+OL-S66: {severity: error, summary: "'The words' holds its H3s and nothing above them."}
+OL-S67: {severity: error, summary: "An H3 under 'The words' is one of the template's."}
+OL-S68: {severity: error, summary: "'The words' repeats no H3."}
+OL-S69: {severity: error, summary: "The H3s under 'The words' run in the template's order."}
+OL-S70: {severity: error, summary: "'The words' starts with the template's first H3."}
+OL-S71: {severity: error, summary: "A word group holds one word table, and the track after the last."}
+OL-S72: {severity: warning, summary: "A pack holds about `pack_words` words."}
+OL-S73: {severity: warning, summary: "A closed set's pack holds the whole set."}
+OL-S74: {severity: error, summary: "No {practice} block."}
+OL-S75: {severity: error, summary: "No HTML comment other than a bend: comments leak into the built HTML."}
+OL-S76: {severity: error, summary: "No mention of content agents."}
+OL-S77: {severity: error, summary: "No reference to a private planning file."}
+OL-S78: {severity: error, summary: "No seealso block."}
+OL-S79: {severity: error, summary: "No unfilled {{PLACEHOLDER}}."}
+OL-S80: {severity: error, summary: "No TODO or FIXME note."}
+OL-S81: {severity: warning, summary: "The file does not start with a byte order mark."}
+OL-S82: {severity: info, summary: "A stub, not yet written: the template checks are skipped."}
+OL-S83: {severity: error, summary: "The content type is one of the categories."}
+OL-S84: {severity: error, summary: "An article sits in a category directory."}
+OL-S85: {severity: error, summary: "The content type can be read from the path, or --type gives it."}
+OL-S86: {severity: error, summary: "A file name is English, without umlauts or ß."}
+OL-S87: {severity: error, summary: "The file name of a writing, vocabulary or topics article ends in a running number."}
+OL-S88: {severity: error, summary: "The how-to box stands straight after a situation's lead."}
+OL-S89: {severity: error, summary: "Only the how-to box and the scene's audio blocks stand before a situation's first section."}
+OL-S90: {severity: error, summary: "A situation has one how-to box."}
+OL-S91: {severity: error, summary: "The retired situations and how-to boxes are gone where Related articles draws the links."}
+OL-S92: {severity: warning, summary: "The retired situations and how-to boxes are removed."}
+OL-S93: {severity: error, summary: "A situation has no table."}
+OL-S94: {severity: error, summary: "A situation has no examples box."}
+OL-S95: {severity: error, summary: "A situation has no summary and no list of mistakes."}
+OL-S96: {severity: error, summary: "'What to listen for' is one list of bullets."}
+OL-S97: {severity: error, summary: "'What to listen for' has the scene's number of bullets."}
+OL-S98: {severity: error, summary: "A 'What to listen for' bullet is at most the words in specs.yml."}
+OL-S99: {severity: error, summary: "The situations and how-to boxes take no options and no body."}
+OL-S100: {severity: error, summary: "An article a situation names drops 'When to use it'."}
+OL-S101: {severity: error, summary: "The situations box stands only on an article a situation names."}
+OL-S102: {severity: error, summary: "'When to use it' and the situations box do not stand together."}
+OL-S103: {severity: error, summary: "An article has one situations box."}
+OL-S104: {severity: error, summary: "The situations box stands in the opening."}

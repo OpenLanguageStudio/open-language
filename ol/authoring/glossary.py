@@ -199,7 +199,8 @@ def check_terms(
                     rep.error(
                         f"line {line}: first use of the term '{term}' is not "
                         "linked: link the sentence to the article that covers "
-                        f"it, or write it as {{term}}`{term}`"
+                        f"it, or write it as {{term}}`{term}`",
+                        code="OL-G1",
                     )
 
 
@@ -246,7 +247,8 @@ def check_terminology(rep, body: str, workspace: Path | None, offset: int = 0):
     if not entries and len(body.strip()) >= SPECS["common"]["stub_body_bytes"]:
         rep.error(
             "no {glossary} directive: the entries of the Terminology page are "
-            "written in one, see `ol templates terminology.md`"
+            "written in one, see `ol templates terminology.md`",
+            code="OL-G2",
         )
     counts: dict[str, int] = {}
     for line, terms, definition in entries:
@@ -256,23 +258,28 @@ def check_terminology(rep, body: str, workspace: Path | None, offset: int = 0):
         if not example:
             rep.error(
                 f"line {line}: the entry '{terms[0]}' has no example: end it with "
-                "*Example: ...*"
+                "*Example: ...*",
+                code="OL-G3",
             )
         meaning = plain(definition[: example.start()] if example else definition)
         if len(sentences(meaning)) != 1:
             rep.error(
                 f"line {line}: the entry '{terms[0]}' is "
                 f"{len(sentences(meaning))} sentences: an entry is one sentence "
-                "and one example"
+                "and one example",
+                code="OL-G4",
             )
         if word_count(meaning) > limit:
             rep.error(
                 f"line {line}: the entry '{terms[0]}' is {word_count(meaning)} "
-                f"words (maximum {limit})"
+                f"words (maximum {limit})",
+                code="OL-G5",
             )
     for term, count in sorted(counts.items()):
         if count > 1:
-            rep.error(f"the term '{term}' has {count} entries: keep one")
+            rep.error(f"the term '{term}' has {count} entries: keep one", code="OL-G6")
     for term in sorted(set(load_terms(workspace).values())):
         if term not in counts:
-            rep.error(f"the listed term '{term}' has no glossary entry: add one")
+            rep.error(
+                f"the listed term '{term}' has no glossary entry: add one", code="OL-G7"
+            )

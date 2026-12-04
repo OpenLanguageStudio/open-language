@@ -177,13 +177,15 @@ def check_opening(rep, opening, fm, language, level, category):
         for block in opening:
             rep.error(
                 f"line {block.line}: a {category} page goes straight from its "
-                "title to its first section: nothing stands between them"
+                "title to its first section: nothing stands between them",
+                code="OL-S28",
             )
         return
     if not opening or opening[0].kind != "paragraph":
         rep.error(
             "the first thing under the title is the lead paragraph: one or two "
-            "sentences on what the page covers"
+            "sentences on what the page covers",
+            code="OL-S29",
         )
         return
     lead = opening[0]
@@ -194,24 +196,28 @@ def check_opening(rep, opening, fm, language, level, category):
     if not low <= lead_words <= high:
         rep.warn(
             f"line {lead.line}: lead paragraph is {lead_words} words (aim for "
-            f"{low} to {high})"
+            f"{low} to {high})",
+            code="OL-S30",
         )
     count = len(sentences(lead_text))
     if count > most:
         rep.warn(
             f"line {lead.line}: lead paragraph is {count} sentences (aim for "
-            f"{most} or fewer)"
+            f"{most} or fewer)",
+            code="OL-S31",
         )
     if lead_links(lead.text):
         rep.error(
             f"line {lead.line}: the lead holds no links: link the term at its "
-            "first use in the body"
+            "first use in the body",
+            code="OL-S32",
         )
     phrasings = _learner_phrasings(fm, language, level, category)
     if phrasings and not any(p in lead_text.lower() for p in phrasings):
         rep.error(
             f"line {lead.line}: the lead paragraph uses none of the phrasings in "
-            "html_meta.keywords: use the main one a learner would search with"
+            "html_meta.keywords: use the main one a learner would search with",
+            code="OL-S33",
         )
     if category == "situations":
         return
@@ -223,7 +229,8 @@ def check_opening(rep, opening, fm, language, level, category):
     elif len(opening) < 2 or opening[1].kind != "paragraph":
         rep.error(
             "the second paragraph under the title is the opening paragraph: the "
-            "one idea of the page in plain language"
+            "one idea of the page in plain language",
+            code="OL-S34",
         )
     else:
         held, start = _opening_paragraph(opening)
@@ -232,12 +239,14 @@ def check_opening(rep, opening, fm, language, level, category):
         if words > high:
             rep.warn(
                 f"line {held[0].line}: opening paragraph is {words} words (aim "
-                f"for {high} or fewer)"
+                f"for {high} or fewer)",
+                code="OL-S35",
             )
         if lead_words + words > COMMON["opening_max_words"]:
             rep.warn(
                 f"the lead and opening paragraph are {lead_words + words} words "
-                f"together (aim for {COMMON['opening_max_words']} or fewer)"
+                f"together (aim for {COMMON['opening_max_words']} or fewer)",
+                code="OL-S36",
             )
     for block in opening[start:]:
         if block.is_directive("admonition", "Prerequisites"):
@@ -254,7 +263,8 @@ def check_opening(rep, opening, fm, language, level, category):
         )
         rep.error(
             f"line {block.line}: only a Prerequisites admonition{also} stands "
-            "between the opening paragraph, with its examples box, and the first H2"
+            "between the opening paragraph, with its examples box, and the first H2",
+            code="OL-S37",
         )
 
 
@@ -283,7 +293,8 @@ def check_prerequisites_place(rep, opening, found, category=None):
         )
         rep.error(
             f"line {block.line}: {what} after the lead and the opening "
-            "paragraph, before the first H2"
+            "paragraph, before the first H2",
+            code="OL-S38",
         )
 
 
@@ -305,7 +316,8 @@ def check_subtitles(rep, body: str, blocks: list[Block], offset: int = 0):
         if _RAW_SUBTITLE.search(line):
             rep.error(
                 f"line {i}: a subtitle written in HTML: write ':::{{subtitle}} "
-                "<text>' and ':::' straight under the heading"
+                "<text>' and ':::' straight under the heading",
+                code="OL-S24",
             )
     top = set()
     for i, block in enumerate(blocks):
@@ -316,18 +328,21 @@ def check_subtitles(rep, body: str, blocks: list[Block], offset: int = 0):
         if before is None or before.kind != "heading" or before.level not in (2, 3):
             rep.error(
                 f"line {block.line}: a subtitle stands straight under an H2 or H3 "
-                "heading: the title's subtitle is 'target-title:' in the front matter"
+                "heading: the title's subtitle is 'target-title:' in the front matter",
+                code="OL-S25",
             )
         if not block.arg.strip() or block.text.strip():
             rep.error(
                 f"line {block.line}: a subtitle is one line, written ':::{{subtitle}} "
-                "<text>', with nothing inside"
+                "<text>', with nothing inside",
+                code="OL-S26",
             )
     for block in walk(blocks):
         if block.is_directive(SUBTITLE) and id(block) not in top:
             rep.error(
                 f"line {block.line}: a subtitle stands straight under an H2 or H3 "
-                "heading, never inside another block"
+                "heading, never inside another block",
+                code="OL-S27",
             )
 
 
@@ -359,7 +374,8 @@ def check_taught_in_prose(rep, blocks: list[Block], code: str | None):
         rep.warn(
             f"{len(found)} phrases in the language taught are in italics in the "
             f"prose ({shown}{more}): write each with the {{{code}}} role, as in "
-            f"{{{code}}}`{found[0]}`"
+            f"{{{code}}}`{found[0]}`",
+            code="OL-S40",
         )
 
 
@@ -371,7 +387,10 @@ def check_title(rep, title, ctype=None, spec=None, path=None):
     """
     limit = COMMON["h1_max_words"]
     if word_count(title) > limit:
-        rep.error(f"title '{title}' is {word_count(title)} words (maximum {limit})")
+        rep.error(
+            f"title '{title}' is {word_count(title)} words (maximum {limit})",
+            code="OL-S1",
+        )
     rest = title
     if ctype in PACK_CATEGORIES and path is not None:
         rest = title_without_numbers(rep, title, spec or {}, ctype, path)
@@ -380,10 +399,11 @@ def check_title(rep, title, ctype=None, spec=None, path=None):
     if ctype in PACK_CATEGORIES:
         rep.error(
             f"title '{title}' has a number: a pack title carries only its ranks, "
-            "as in 'Regular verbs: 11 to 20', or its pack number, as in 'Family 1'"
+            "as in 'Regular verbs: 11 to 20', or its pack number, as in 'Family 1'",
+            code="OL-S2",
         )
     else:
-        rep.error(f"title '{title}' has a number: a title carries none")
+        rep.error(f"title '{title}' has a number: a title carries none", code="OL-S3")
 
 
 _ING_VERBS = {"bring", "cling", "fling", "ring", "sing", "sling", "spring", "sting"}
@@ -404,12 +424,14 @@ def check_how_to_title(rep, title):
         rep.error(
             f"title '{title}' opens on '{words[0]}': a how-to title finishes "
             '"How to ...", so write the verb in its base form, as in '
-            "'Introduce yourself'"
+            "'Introduce yourself'",
+            code="OL-S4",
         )
     elif first in _NOT_A_VERB:
         rep.error(
             f"title '{title}' opens on '{words[0]}': a how-to title finishes "
-            "\"How to ...\", so it opens on a verb, as in 'Order food and drink'"
+            "\"How to ...\", so it opens on a verb, as in 'Order food and drink'",
+            code="OL-S5",
         )
 
 
@@ -450,7 +472,10 @@ def check_headings(rep, blocks, parent_title):
         if block.level == 1:
             continue
         if block.level > 3:
-            rep.error(f"{where}: H{block.level} '{text}': only H1, H2 and H3 exist")
+            rep.error(
+                f"{where}: H{block.level} '{text}': only H1, H2 and H3 exist",
+                code="OL-S14",
+            )
             continue
         counts[block.level] += 1
         if text.casefold() == RETIRED_TRACK_HEADING:
@@ -459,22 +484,26 @@ def check_headings(rep, blocks, parent_title):
                 "labels every track. Put the track at the end of the section it "
                 "practises.",
                 baseline=False,
+                code="OL-S15",
             )
             continue
         if word_count(text) > COMMON["heading_max_words"]:
             rep.error(
                 f"{where}: heading '{text}' is {word_count(text)} words (maximum "
-                f"{COMMON['heading_max_words']})"
+                f"{COMMON['heading_max_words']})",
+                code="OL-S16",
             )
         if _DIGIT.search(text):
-            rep.error(f"{where}: heading '{text}' has a number")
+            rep.error(f"{where}: heading '{text}' has a number", code="OL-S17")
         if _CLOSING_PUNCTUATION.search(text):
-            rep.error(f"{where}: heading '{text}' ends in punctuation")
+            rep.error(f"{where}: heading '{text}' ends in punctuation", code="OL-S18")
         if _SECOND_PERSON.search(_QUOTED.sub(" ", _EMPHASIS.sub(" ", block.text))):
             rep.error(f"{where}: heading '{text}' addresses the reader", rule="OL-W27")
         parent = parents.get(block.level - 1, "")
         if text.lower() == parent.lower():
-            rep.error(f"{where}: heading '{text}' repeats the heading above it")
+            rep.error(
+                f"{where}: heading '{text}' repeats the heading above it", code="OL-S19"
+            )
         parents[block.level] = text
         if text in TEMPLATE_HEADINGS:
             continue
@@ -483,15 +512,17 @@ def check_headings(rep, blocks, parent_title):
             if word.lower() in taught and word.lower() not in english:
                 rep.error(
                     f"{where}: the word '{word}' in heading '{text}' is in the "
-                    "language taught: put it in italics"
+                    "language taught: put it in italics",
+                    code="OL-S20",
                 )
     if counts[2] > COMMON["max_h2"]:
         rep.warn(
             f"{counts[2]} H2 (aim for {COMMON['max_h2']} or fewer): a page that "
-            "needs more may be two pages"
+            "needs more may be two pages",
+            code="OL-S21",
         )
     if counts[3] > COMMON["max_h3"]:
-        rep.warn(f"{counts[3]} H3 (aim for {COMMON['max_h3']} or fewer)")
+        rep.warn(f"{counts[3]} H3 (aim for {COMMON['max_h3']} or fewer)", code="OL-S22")
 
 
 def _h3_allowed(section: Section, ctype: str) -> bool:
@@ -513,7 +544,8 @@ def check_h3_places(rep, found, ctype):
             if block.kind == "heading" and block.level == 3:
                 rep.error(
                     f"line {block.line}: H3 '{plain(block.text)}' under "
-                    f"'{section.title}': a {ctype} article has no H3 there"
+                    f"'{section.title}': a {ctype} article has no H3 there",
+                    code="OL-S23",
                 )
 
 
@@ -527,25 +559,28 @@ def check_table(rep, block, ctype, translation_headers):
         limit = SPECS["types"][ctype]["word_table_columns"][1]
     columns = len(block.header)
     if columns > limit:
-        rep.error(f"{where}: {columns} columns (maximum {limit})")
+        rep.error(f"{where}: {columns} columns (maximum {limit})", code="OL-S56")
     if not any(cell.strip() for cell in block.header):
-        rep.error(f"{where}: the header row is empty")
+        rep.error(f"{where}: the header row is empty", code="OL-S57")
     elif not block.header[0].strip() and ctype != "grammar":
         rep.error(
             f"{where}: the first header cell is empty: only a table of forms "
-            "in a grammar article leaves it empty"
+            "in a grammar article leaves it empty",
+            code="OL-S58",
         )
     elif not all(cell.strip() for cell in block.header[1:]):
         rep.error(
             f"{where}: a column has an empty header cell: name every column, and "
-            "put a translation under its phrase with the stack role"
+            "put a translation under its phrase with the stack role",
+            code="OL-S59",
         )
     for cell in block.header:
         if translation_headers.search(plain(cell)):
             rep.error(
                 f"{where}: '{plain(cell)}' is a column for the translation: put "
                 "the translation under its phrase with the stack role, and "
-                "anything else in a Notes column"
+                "anything else in a Notes column",
+                code="OL-S60",
             )
     if ctype in PACK_CATEGORIES:
         return
@@ -607,7 +642,8 @@ def check_prose(rep, blocks):
             if count > limit:
                 rep.warn(
                     f"line {block.line}: paragraph of {count} sentences (aim for "
-                    f"{limit} or fewer)"
+                    f"{limit} or fewer)",
+                    code="OL-S61",
                 )
     average = total_words / total_sentences if total_sentences else 0
     if average > COMMON["sentence_average_words"]:
@@ -689,7 +725,8 @@ def check_section_order(rep, found, ctype, parts):
             rep.error(
                 f"line {section.line}: '{section.title}' is not a section of a "
                 f"{ctype} article: its sections are "
-                f"{', '.join(_label(part) for part in parts)}"
+                f"{', '.join(_label(part) for part in parts)}",
+                code="OL-S41",
             )
             continue
         slots.append((slot, section))
@@ -702,16 +739,22 @@ def check_section_order(rep, found, ctype, parts):
                 if part.get("other")
                 else f"the section '## {_label(part)}'"
             )
-            rep.error(f"a {ctype} article needs {what}")
+            rep.error(f"a {ctype} article needs {what}", code="OL-S42")
         elif count > high and part.get("other"):
-            rep.warn(f"{count} '{_label(part)}' sections (aim for {high} or fewer)")
+            rep.warn(
+                f"{count} '{_label(part)}' sections (aim for {high} or fewer)",
+                code="OL-S43",
+            )
         elif count > high:
-            rep.error(f"{count} '{_label(part)}' sections (maximum {high})")
+            rep.error(
+                f"{count} '{_label(part)}' sections (maximum {high})", code="OL-S44"
+            )
     for (earlier, _), (later, section) in pairwise(slots):
         if later < earlier:
             rep.error(
                 f"line {section.line}: '{section.title}' is out of order: a "
-                f"{ctype} article runs {', '.join(_label(part) for part in parts)}"
+                f"{ctype} article runs {', '.join(_label(part) for part in parts)}",
+                code="OL-S45",
             )
             break
 
@@ -738,24 +781,28 @@ def check_related(rep, blocks, found):
         if not directives:
             rep.error(
                 f"line {section.line}: 'Related articles' holds the pages by label "
-                "in ':::{related-articles}', one label on each line"
+                "in ':::{related-articles}', one label on each line",
+                code="OL-L11",
             )
         elif len(directives) > 1:
             rep.error(
                 f"line {directives[1].line}: 'Related articles' holds one "
-                ":::{related-articles}"
+                ":::{related-articles}",
+                code="OL-L12",
             )
         for block in section.blocks:
             if not block.is_directive(RELATED):
                 rep.error(
                     f"line {block.line}: 'Related articles' holds only "
-                    ":::{related-articles}, which lists the pages by label"
+                    ":::{related-articles}, which lists the pages by label",
+                    code="OL-L13",
                 )
     for block in walk(blocks):
         if block.is_directive(RELATED) and id(block) not in held:
             rep.error(
                 f"line {block.line}: :::{{related-articles}} stands under "
-                "'## Related articles', after the Summary"
+                "'## Related articles', after the Summary",
+                code="OL-L14",
             )
 
 
@@ -792,12 +839,14 @@ def check_summary(rep, found):
         if kinds[kind] == 2:
             rep.error(
                 f"line {block.line}: a second '{kind}' in the Summary: it holds "
-                "at most one notice of each kind"
+                "at most one notice of each kind",
+                code="OL-S47",
             )
     if "Key points" not in kinds:
         rep.error(
             f"line {summary.line}: the Summary holds a ':::{{admonition}} Key "
-            "points' notice"
+            "points' notice",
+            code="OL-S48",
         )
 
 
@@ -813,7 +862,8 @@ def check_grammar(rep, found):
             if block.is_directive("admonition", "Common mistakes"):
                 rep.error(
                     f"line {block.line}: Common mistakes stand in the last body "
-                    "section or in the Summary"
+                    "section or in the Summary",
+                    code="OL-S50",
                 )
     limit = SPECS["types"]["grammar"]["max_examples_per_section"]
     for section in body:
@@ -827,7 +877,8 @@ def check_grammar(rep, found):
         if pairs > limit:
             rep.error(
                 f"line {section.line}: '{section.title}' has {pairs} inline "
-                f"examples (maximum {limit})"
+                f"examples (maximum {limit})",
+                code="OL-S51",
             )
 
 
@@ -844,7 +895,8 @@ def check_how_to(rep, found):
         rep.warn(
             f"line {when.line}: '## {WHEN_TO_USE}' is a section: write it as the "
             f"':::{{admonition}} {WHEN_TO_USE}' notice, with ':class: note', after "
-            "the opening paragraph and before the first H2"
+            "the opening paragraph and before the first H2",
+            code="OL-S52",
         )
     phrases = _section(found, "Key phrases")
     if phrases and not any(
@@ -852,7 +904,8 @@ def check_how_to(rep, found):
     ):
         rep.error(
             f"line {phrases.line}: 'Key phrases' groups its phrases by "
-            "situation, under H3 group names"
+            "situation, under H3 group names",
+            code="OL-S53",
         )
     for section in found:
         if section.title in CLOSING:
@@ -862,7 +915,8 @@ def check_how_to(rep, found):
                 rep.error(
                     f"table (line {block.line}): {len(block.header)} columns "
                     f"under '{section.title}': a phrase table has two, Phrase "
-                    "and Notes"
+                    "and Notes",
+                    code="OL-S54",
                 )
 
 
@@ -938,7 +992,8 @@ def check_section_tracks(rep, found):
         rep.error(
             "no track: end the body section each track practises with its audio "
             "block, and a track for the whole page the last body section, before "
-            "the Summary"
+            "the Summary",
+            code="OL-A16",
         )
 
 
@@ -960,14 +1015,16 @@ def check_writing(rep, found):
         if end == len(section.blocks):
             rep.error(
                 f"line {section.line}: '{section.title}' ends in its track: put the "
-                "audio block after the model text and its note"
+                "audio block after the model text and its note",
+                code="OL-A17",
             )
         before = section.blocks[:end]
         for block in walk(before):
             if _is_track(block):
                 rep.error(
                     f"audio block (line {block.line}) inside '{section.title}': "
-                    "the track closes the example, after the model text and its note"
+                    "the track closes the example, after the model text and its note",
+                    code="OL-A18",
                 )
         quotes = [i for i, block in enumerate(before) if block.kind == "quote"]
         note = before[quotes[-1] + 1 :] if quotes else before
@@ -977,7 +1034,8 @@ def check_writing(rep, found):
         if words > limit:
             rep.error(
                 f"line {section.line}: the note in '{section.title}' is {words} "
-                f"words (maximum {limit})"
+                f"words (maximum {limit})",
+                code="OL-S55",
             )
 
 
@@ -996,7 +1054,8 @@ def _check_word_table(rep, table, ctype):
     if not low <= len(table.header) <= high:
         rep.error(
             f"{where}: the word table has {low} to {high} columns, found "
-            f"{len(table.header)}"
+            f"{len(table.header)}",
+            code="OL-S62",
         )
     for row in table.rows:
         first = row[0] if row else ""
@@ -1005,13 +1064,15 @@ def _check_word_table(rep, table, ctype):
                 rep.error(
                     f"{where}: a row has no word: leave the first cell empty "
                     "only where the word has no such form, with the word and "
-                    "its translation in another cell"
+                    "its translation in another cell",
+                    code="OL-S63",
                 )
                 break
             continue
         if "{stack}`" not in first:
             rep.error(
-                f"{where}: '{plain(first)[:30]}' is not written with the stack role"
+                f"{where}: '{plain(first)[:30]}' is not written with the stack role",
+                code="OL-S64",
             )
             break
     for i, name in enumerate(table.header[1:], start=1):
@@ -1021,7 +1082,8 @@ def _check_word_table(rep, table, ctype):
             rep.error(
                 f"{where}: column '{plain(name)}' stacks a translation in some "
                 "cells and not in others: a column of words carries one in every "
-                "cell, a column of forms or examples in none"
+                "cell, a column of forms or examples in none",
+                code="OL-S65",
             )
 
 
@@ -1047,34 +1109,41 @@ def check_word_pack(rep, found, ctype):
             if parts[0]:
                 rep.error(
                     f"line {section.line}: 'The words' holds its H3s and nothing "
-                    "above them"
+                    "above them",
+                    code="OL-S66",
                 )
             for name in h3s:
                 if name not in headings:
                     allowed = ", ".join(headings)
                     rep.error(
                         f"line {section.line}: H3 '{name}' under 'The words': "
-                        f"its H3s are {allowed}"
+                        f"its H3s are {allowed}",
+                        code="OL-S67",
                     )
             if len(set(h3s)) != len(h3s):
-                rep.error(f"line {section.line}: 'The words' repeats an H3")
+                rep.error(
+                    f"line {section.line}: 'The words' repeats an H3", code="OL-S68"
+                )
             known = [name for name in h3s if name in headings]
             if known != sorted(known, key=headings.index):
                 rep.error(
                     f"line {section.line}: the H3s under 'The words' run in the "
-                    f"order {', '.join(headings)}"
+                    f"order {', '.join(headings)}",
+                    code="OL-S69",
                 )
             if headings and headings[0] not in h3s:
                 rep.error(
                     f"line {section.line}: 'The words' splits into H3s, so it "
-                    f"starts with '{headings[0]}'"
+                    f"starts with '{headings[0]}'",
+                    code="OL-S70",
                 )
             parts = parts[1:]
         end = _trailing_tracks(parts[-1]) if parts else 0
         if not parts or end == len(parts[-1]):
             rep.error(
                 f"line {section.line}: 'The words' ends in the pack's track, after "
-                "its last table"
+                "its last table",
+                code="OL-A19",
             )
         else:
             parts[-1] = parts[-1][:end]
@@ -1086,7 +1155,8 @@ def check_word_pack(rep, found, ctype):
                     f"line {section.line}: {where} holds one word table and "
                     f"nothing else but the track after the last table, found "
                     f"{kinds.count('table')} table(s)"
-                    + (" and other blocks" if "other" in kinds else "")
+                    + (" and other blocks" if "other" in kinds else ""),
+                    code="OL-S71",
                 )
         for block in section.walk():
             if block.kind == "table":
@@ -1179,7 +1249,8 @@ def check_article(rep, body, fm, ctype, spec, context):
     if fm is not None and SIDEBAR_KEY in fm:
         rep.error(
             f"front matter has {SIDEBAR_KEY}: on-this-page navigation shows on "
-            "every article"
+            "every article",
+            code="OL-F8",
         )
     return found
 
@@ -1189,7 +1260,8 @@ def check_index_sidebar(rep, fm):
     if fm is None or SIDEBAR_KEY not in fm:
         rep.error(
             f"front matter needs {SIDEBAR_KEY}: an index page has no on-this-page "
-            "navigation"
+            "navigation",
+            code="OL-F9",
         )
 
 
@@ -1220,7 +1292,8 @@ def _check_cards_follow(rep, held, entries, where):
     if linked != entries:
         rep.error(
             f"{where}: the cards link the pages of the toctree, in its order: "
-            f"{', '.join(entries)}"
+            f"{', '.join(entries)}",
+            code="OL-I8",
         )
 
 
@@ -1243,12 +1316,14 @@ def _check_overview_toctree(rep, blocks):
     if any(h2.line > tree.line for h2 in h2s):
         rep.error(
             f"line {tree.line}: the toctree goes at the end of the page, after "
-            "the overview sections"
+            "the overview sections",
+            code="OL-I9",
         )
     elif "caption" not in options(tree):
         rep.error(
             f"line {tree.line}: a toctree after overview sections has a "
-            ":caption: that names the list of articles"
+            ":caption: that names the list of articles",
+            code="OL-I10",
         )
 
 
@@ -1276,7 +1351,8 @@ def check_category_index(rep, body, offset=0):
     if not 1 <= count <= limit:
         rep.error(
             f"the page opens with {count} sentences before its first section or "
-            f"toctree (it has 1 to {limit}): say what its articles have in common"
+            f"toctree (it has 1 to {limit}): say what its articles have in common",
+            code="OL-I11",
         )
     _check_overview_toctree(rep, blocks)
     found = toctree(blocks)
@@ -1287,19 +1363,22 @@ def check_category_index(rep, body, offset=0):
         if not hidden:
             rep.error(
                 "the toctree lists subcategories: hide it with :hidden: and show a "
-                "card for each subcategory"
+                "card for each subcategory",
+                code="OL-I12",
             )
         _check_cards_follow(rep, blocks, entries, "the subcategories")
     else:
         if hidden:
             rep.error(
                 "the toctree lists the articles: show it, without :hidden:, as the "
-                "page's list of articles"
+                "page's list of articles",
+                code="OL-I13",
             )
         if cards(blocks):
             rep.error(
                 "cards on an index of articles: its toctree is the list, which is "
-                "shorter on a phone than a card for each article"
+                "shorter on a phone than a card for each article",
+                code="OL-I14",
             )
 
 
@@ -1320,14 +1399,16 @@ def _bullets(rep, section, low, high, max_words, items=None):
         expected = f"{low}" if low == high else f"{low} to {high}"
         rep.error(
             f"line {section.line}: '{section.title}' has {len(items)} bullets "
-            f"(it has {expected})"
+            f"(it has {expected})",
+            code="OL-I15",
         )
     for item in items:
         if word_count(plain(item)) > max_words:
             rep.error(
                 f"line {section.line}: a bullet of '{section.title}' is "
                 f"{word_count(plain(item))} words (maximum {max_words}): "
-                f"'{plain(item)[:40]}'"
+                f"'{plain(item)[:40]}'",
+                code="OL-I16",
             )
     return items
 
@@ -1342,7 +1423,8 @@ def _expect_titles(rep, found, expected):
         rep.error(
             "the sections are "
             f"{', '.join(repr(t) for t in expected)}, in that order, and no "
-            f"others (found {', '.join(repr(t) for t in titles) or 'none'})"
+            f"others (found {', '.join(repr(t) for t in titles) or 'none'})",
+            code="OL-I17",
         )
 
 
@@ -1354,7 +1436,8 @@ def _check_toctree_place(rep, blocks, h2s_before):
             if seen != h2s_before:
                 rep.error(
                     f"the toctree comes after {h2s_before} H2 sections, found "
-                    f"{seen} before it"
+                    f"{seen} before it",
+                    code="OL-I18",
                 )
             return
         if block.kind == "heading" and block.level == 2:
@@ -1377,7 +1460,8 @@ def _check_skills_front_matter(rep, fm, sections):
             if section and any(b.is_directive(SKILLS) for b in section.blocks):
                 rep.error(
                     f"line {section.line}: the {SKILLS} directive draws the "
-                    "front matter's 'skills:', and this page has none"
+                    "front matter's 'skills:', and this page has none",
+                    code="OL-I19",
                 )
         if any(
             b.kind == "list" for section in sections if section for b in section.blocks
@@ -1385,11 +1469,12 @@ def _check_skills_front_matter(rep, fm, sections):
             rep.warn(
                 "the level page lists its skills as bullets: move them into "
                 "'skills:' in the front matter and draw them with the "
-                f"{SKILLS} directive"
+                f"{SKILLS} directive",
+                code="OL-I20",
             )
         return None
     if problem := skills_list_problem(fm["skills"]):
-        rep.error(f"front matter: {problem}")
+        rep.error(f"front matter: {problem}", code="OL-I21")
         return None
     return fm["skills"]
 
@@ -1411,7 +1496,8 @@ def _drawn_texts(rep, section, kind, skills):
     if skills is not None and not boxes:
         rep.error(
             f"line {section.line}: '{section.title}' needs ':::{{{SKILLS}}} "
-            f"{kind}': the page's skills are drawn from its front matter"
+            f"{kind}': the page's skills are drawn from its front matter",
+            code="OL-I22",
         )
         return None
     if not boxes:
@@ -1420,13 +1506,15 @@ def _drawn_texts(rep, section, kind, skills):
         if box.arg != kind:
             rep.error(
                 f"line {box.line}: ':::{{{SKILLS}}} {box.arg}' under "
-                f"'{section.title}': this section draws '{kind}'"
+                f"'{section.title}': this section draws '{kind}'",
+                code="OL-I23",
             )
     if any(b.kind == "list" for b in section.blocks):
         rep.error(
             f"line {section.line}: '{section.title}' has a hand-written list "
             "beside the skills directive: the text is written once, in the "
-            "front matter"
+            "front matter",
+            code="OL-I24",
         )
     return [s["text"] for s in skills or [] if s["kind"] == kind]
 
@@ -1437,16 +1525,22 @@ def check_level_index(rep, body, level, offset=0, fm=None):
     blocks = parse(body, offset)
     titles = [b for b in heading_blocks(blocks) if b.level == 1]
     if titles and plain(titles[0].text) != level.upper():
-        rep.error(f"the title of a level page is the bare level name, {level.upper()}")
+        rep.error(
+            f"the title of a level page is the bare level name, {level.upper()}",
+            code="OL-I38",
+        )
     opening, found = sections(blocks)
     lead = opening[0] if opening and opening[0].kind == "paragraph" else None
     words = word_count(plain(lead.text)) if lead else 0
     if not lead:
-        rep.error("the first thing under the title is the lead paragraph")
+        rep.error(
+            "the first thing under the title is the lead paragraph", code="OL-S29"
+        )
     elif words > limits["lead_max_words"]:
         rep.error(
             f"line {lead.line}: lead paragraph is {words} words (maximum "
-            f"{limits['lead_max_words']})"
+            f"{limits['lead_max_words']})",
+            code="OL-I25",
         )
     _expect_titles(
         rep,
@@ -1477,7 +1571,8 @@ def check_level_index(rep, body, level, offset=0, fm=None):
                 if _NOT_BASE_FORM.search(first):
                     rep.error(
                         f"line {section.line}: the bullet '{plain(item)[:40]}' does "
-                        "not start with a verb in its base form"
+                        "not start with a verb in its base form",
+                        code="OL-I26",
                     )
         if drawn is None:
             total += _section_words(section)
@@ -1486,7 +1581,8 @@ def check_level_index(rep, body, level, offset=0, fm=None):
     if total > limits["overview_max_words"]:
         rep.error(
             f"the lead and the two lists are {total} words together (maximum "
-            f"{limits['overview_max_words']})"
+            f"{limits['overview_max_words']})",
+            code="OL-I27",
         )
     _check_toctree_place(rep, blocks, 2)
     tree = toctree(blocks)
@@ -1502,12 +1598,15 @@ def check_level_index(rep, body, level, offset=0, fm=None):
             for target in link_targets(item)
         ]
         if not links:
-            rep.error(f"line {reading.line}: 'Additional reading' has no links")
+            rep.error(
+                f"line {reading.line}: 'Additional reading' has no links", code="OL-I28"
+            )
         for target in links:
             if not target.startswith(("http://", "https://")):
                 rep.error(
                     f"line {reading.line}: 'Additional reading' holds external "
-                    f"links only, found {target}"
+                    f"links only, found {target}",
+                    code="OL-I29",
                 )
 
 
@@ -1532,11 +1631,14 @@ def check_introduction(rep, body, workspace: Path, offset=0):
     opening, found = sections(blocks)
     lead = opening[0] if opening and opening[0].kind == "paragraph" else None
     if not lead:
-        rep.error("the first thing under the title is the lead paragraph")
+        rep.error(
+            "the first thing under the title is the lead paragraph", code="OL-S29"
+        )
     elif word_count(plain(lead.text)) > limits["lead_max_words"]:
         rep.error(
             f"line {lead.line}: lead is {word_count(plain(lead.text))} words "
-            f"(maximum {limits['lead_max_words']})"
+            f"(maximum {limits['lead_max_words']})",
+            code="OL-I30",
         )
     _expect_titles(
         rep, found, ["How the course works", "Levels", "Categories", "Where to start"]
@@ -1547,7 +1649,8 @@ def check_introduction(rep, body, workspace: Path, offset=0):
     if how and _section_words(how) > limits["how_max_words"]:
         rep.error(
             f"line {how.line}: 'How the course works' is {_section_words(how)} "
-            f"words (maximum {limits['how_max_words']})"
+            f"words (maximum {limits['how_max_words']})",
+            code="OL-I31",
         )
 
     levels = [lvl for lvl in LEVELS if (workspace / lvl / "index.md").is_file()]
@@ -1556,7 +1659,8 @@ def check_introduction(rep, body, workspace: Path, offset=0):
         if linked != [f"{level}/index" for level in levels]:
             rep.error(
                 f"line {section.line}: 'Levels' has a card for each level that "
-                "exists, in order, each linking to its level page"
+                "exists, in order, each linking to its level page",
+                code="OL-I32",
             )
     if section := _section(found, "Categories"):
         expected = [
@@ -1569,13 +1673,17 @@ def check_introduction(rep, body, workspace: Path, offset=0):
         if linked != expected:
             rep.error(
                 f"line {section.line}: 'Categories' has a card for each category "
-                f"the first level has, linking in order to {', '.join(expected)}"
+                f"the first level has, linking in order to {', '.join(expected)}",
+                code="OL-I33",
             )
     if section := _section(found, "Where to start"):
         low, high = limits["start_bullets"]
         items = _bullets(rep, section, low, high, limits["page_max_words"])
         if any(not link_targets(item) for item in items):
-            rep.error(f"line {section.line}: every 'Where to start' bullet has a link")
+            rep.error(
+                f"line {section.line}: every 'Where to start' bullet has a link",
+                code="OL-I34",
+            )
         glossary = _glossary_label(workspace)
         last = link_targets(items[-1]) if items else []
         if items and not any(
@@ -1583,8 +1691,12 @@ def check_introduction(rep, body, workspace: Path, offset=0):
         ):
             rep.error(
                 f"line {section.line}: the last 'Where to start' bullet links to "
-                f"the glossary, [...](#{glossary})"
+                f"the glossary, [...](#{glossary})",
+                code="OL-I35",
             )
     total = sum(word_count(plain(text)) for _, text in prose(blocks))
     if total > limits["page_max_words"]:
-        rep.error(f"the page is {total} words (maximum {limits['page_max_words']})")
+        rep.error(
+            f"the page is {total} words (maximum {limits['page_max_words']})",
+            code="OL-I36",
+        )

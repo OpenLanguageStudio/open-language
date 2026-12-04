@@ -38,6 +38,10 @@ Usage:
 - A link in the text to a page that does not exist yet is a wanted page: it
   fails nothing, and `ol wanted` lists it (ol/authoring/wanted.py).
 - Stub files (< 200 bytes of body) are reported as STUB, not failed line by line.
+- Every finding carries a code (ol/authoring/codes.yml, or a writing rule's
+  ID) and marks a line, and a page bends a finding with
+  `<!-- OL-S1 bent: reason -->`: on the line above it for that line, anywhere
+  else for the page. See docs/reference/linting.md.
 
 Exit code: 1 if any ERROR, else 0. Dependency: PyYAML.
 """
@@ -52,6 +56,7 @@ from pathlib import Path
 import yaml
 
 from ol.authoring import (
+    codes,
     labels,
     packs,
     related,
@@ -61,6 +66,7 @@ from ol.authoring import (
     standard,
     tags,
 )
+from ol.authoring.codes import Finding
 from ol.authoring.components import Page, check_components, unfenced_lines
 from ol.authoring.glossary import check_terminology
 from ol.authoring.specs_data import SPECS
@@ -78,32 +84,87 @@ STUB_BODY_BYTES = SPECS["common"]["stub_body_bytes"]
 class Report:
     """The findings on one page.
 
-    A finding that enforces a writing rule names it with ``rule=``, and the
-    message then starts with the rule's ID (``OL-W26: em dash on line 4``).
-    An error given ``baseline=False`` fails its page even when the page is
-    in the baseline, and sets ``unbaselined``.
+    Every finding carries a code: a check names its own with ``code=``
+    (``codes.yml``), and a check that enforces a writing rule names the rule
+    with ``rule=`` instead, so the message starts with the rule's ID
+    (``OL-W26: em dash on line 4``). A finding marks the line ``line=`` gives,
+    else the line its message names, else its code's anchor (see
+    :mod:`ol.authoring.codes`). An error given ``baseline=False`` fails its page
+    even when the page is in the baseline, and sets ``unbaselined``.
     """
 
     def __init__(self, path: Path, workspace: Path | None = None):
         self.path = path
         self.workspace = workspace
-        self.items: list[tuple[str, str]] = []
-        self.unbaselined = False
+        self.findings: list[Finding] = []
+        self._source: str | None = None
 
-    def error(self, msg, rule: str | None = None, baseline: bool = True):
-        self.items.append(("ERROR", rules.cite(rule, msg, self.workspace)))
-        if not baseline:
-            self.unbaselined = True
+    @property
+    def source(self) -> str:
+        """The page's source, read once, or nothing when there is no file."""
+        if self._source is None:
+            try:
+                self._source = self.path.read_text(encoding="utf-8")
+            except OSError:
+                self._source = ""
+        return self._source
 
-    def warn(self, msg, rule: str | None = None):
-        self.items.append(("WARN", rules.cite(rule, msg, self.workspace)))
+    def anchor(self, anchor: str | None) -> int:
+        """The line ``anchor`` names on this page (see ``codes.anchor_line``)."""
+        return codes.anchor_line(self.source, anchor)
 
-    def info(self, msg, rule: str | None = None):
-        self.items.append(("INFO", rules.cite(rule, msg, self.workspace)))
+    def add(
+        self,
+        level: str,
+        msg: str,
+        rule: str | None = None,
+        code: str | None = None,
+        line: int | None = None,
+        baseline: bool = True,
+    ):
+        """Record a finding. Prefer :meth:`error`, :meth:`warn` and :meth:`info`."""
+        anchor = None
+        if rule is not None:
+            code = rules.require(rule, self.workspace)
+        elif code is None:
+            raise TypeError("a finding names its check with code= or rule=")
+        else:
+            anchor = codes.require(code).anchor
+        if line is None:
+            line = codes.line_in(msg)
+        if line is None:
+            line = self.anchor(anchor)
+        self.findings.append(Finding(level, code, msg, line, baseline=baseline))
+
+    def error(
+        self,
+        msg,
+        rule: str | None = None,
+        baseline: bool = True,
+        code: str | None = None,
+        line: int | None = None,
+    ):
+        self.add("ERROR", msg, rule, code, line, baseline)
+
+    def warn(self, msg, rule: str | None = None, code=None, line: int | None = None):
+        self.add("WARN", msg, rule, code, line)
+
+    def info(self, msg, rule: str | None = None, code=None, line: int | None = None):
+        self.add("INFO", msg, rule, code, line)
+
+    @property
+    def items(self) -> list[tuple[str, str]]:
+        """Each finding as (level, message with its code in front)."""
+        return [(f.level, f.text) for f in self.findings]
+
+    @property
+    def unbaselined(self) -> bool:
+        """Whether an error that fails the page even in the baseline remains."""
+        return any(not f.baseline for f in self.findings)
 
     @property
     def failed(self):
-        return any(lvl == "ERROR" for lvl, _ in self.items)
+        return any(f.level == "ERROR" for f in self.findings)
 
 
 def read_page(path: Path) -> str:
@@ -183,7 +244,7 @@ def read_blocks(
     try:
         return BlockReader().find(page_name(path, workspace), text)
     except BlockFormatError as exc:
-        rep.error(f"audio-examples: {exc}")
+        rep.error(f"audio-examples: {exc}", code="OL-A1")
         return None
 
 
@@ -196,7 +257,8 @@ def check_refusals(rep: Report, block: Block):
     """
     for code in block.refusals:
         rep.error(
-            f"audio-examples (line {block.line}): {code}: {Refusal.DETAILS[code]}"
+            f"audio-examples (line {block.line}): {code}: {Refusal.DETAILS[code]}",
+            code="OL-A2",
         )
 
 
@@ -214,10 +276,14 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
         return
     if not block.title:
         rep.error(
-            f"{where}: missing required :title: (native title, spoken in the intro)"
+            f"{where}: missing required :title: (native title, spoken in the intro)",
+            code="OL-A3",
         )
     if not block.title_en:
-        rep.warn(f"{where}: no :title-en: (store title falls back to the native title)")
+        rep.warn(
+            f"{where}: no :title-en: (store title falls back to the native title)",
+            code="OL-A4",
+        )
     limits = SPECS["common"]
 
     # Store titles follow the "Accusative Case (German A1)" style, which has no
@@ -236,7 +302,8 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
     if ctype == "how-to" and block.mode != "examples":
         rep.warn(
             f"{where}: a how-to track is ':mode: examples' with one presenter, "
-            f"not {block.mode}: dialogues belong to the scene pages"
+            f"not {block.mode}: dialogues belong to the scene pages",
+            code="OL-A5",
         )
     if block.mode in ("passage", "correspondence"):
         if ctype == "writing":
@@ -245,7 +312,8 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
                 rep.error(
                     f"{where}: model text is {words} words (minimum "
                     f"{limits['min_model_text_words']}): shorter texts make a "
-                    "track too short for the stores"
+                    "track too short for the stores",
+                    code="OL-A6",
                 )
         return
     if block.mode == "dialogue":
@@ -255,14 +323,16 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
         if len(block.examples) < floor:
             rep.warn(
                 f"{where}: {len(block.examples)} examples (a pack's track runs "
-                f"long, {floor} or more: about six lines a verb)"
+                f"long, {floor} or more: about six lines a verb)",
+                code="OL-A7",
             )
         return
     lo, hi = limits["min_audio_examples"], limits["max_audio_examples"]
     if not lo <= len(block.examples) <= hi:
         rep.error(
             f"{where}: {len(block.examples)} examples (a track carries {lo} to "
-            f"{hi}; aim for about 20)"
+            f"{hi}; aim for about 20)",
+            code="OL-A8",
         )
 
 
@@ -283,14 +353,16 @@ def check_label(rep: Report, body: str, path: Path, workspace: Path | None, offs
         wanted = labels.label_of(page_name(path, workspace))
         rep.error(
             f"the page has no label: put '({wanted})=' on the line above its title, "
-            "its path when it is first written, and never change it"
+            "its path when it is first written, and never change it",
+            code="OL-L1",
         )
         return
     line, label = found
     if not labels.LABEL.fullmatch(label):
         rep.error(
             f"line {line + offset}: label '{label}' is lower-case letters and digits "
-            "joined by hyphens"
+            "joined by hyphens",
+            code="OL-L2",
         )
     others = [
         name
@@ -300,7 +372,8 @@ def check_label(rep: Report, body: str, path: Path, workspace: Path | None, offs
     if others:
         rep.error(
             f"line {line + offset}: label '{label}' is also the label of "
-            f"{', '.join(others)}: every page has its own"
+            f"{', '.join(others)}: every page has its own",
+            code="OL-L3",
         )
 
 
@@ -335,13 +408,15 @@ def check_doc_links(
             label = known[0] if known else labels.label_of(page)
             rep.error(
                 f"line {line}: a link by path to {page}: link a page by its label, "
-                f"[{text or '...'}](#{label}), which stays when the page moves"
+                f"[{text or '...'}](#{label}), which stays when the page moves",
+                code="OL-L4",
             )
         else:
             rep.error(
                 f"line {line}: a link by path to {page}, which does not exist: link "
                 f"a page not written yet by the label it will have, "
-                f"[{text or '...'}](#{labels.label_of(page)})"
+                f"[{text or '...'}](#{labels.label_of(page)})",
+                code="OL-L5",
             )
     for line_no, line in unfenced_lines(body, offset):
         for m in labels.LABEL_LINK.finditer(line):
@@ -359,7 +434,8 @@ def check_doc_links(
             near = labels.near_label(label, index)
             if near:
                 rep.error(
-                    f"line {line_no}: broken link to {label}, did you mean {near}?"
+                    f"line {line_no}: broken link to {label}, did you mean {near}?",
+                    code="OL-L6",
                 )
             elif not text.strip():
                 rep.error(
@@ -397,44 +473,78 @@ def check_target_title(rep: Report, fm: dict | None, spec: dict):
                 "language taught, as in 'target-title: Sich vorstellen', and the "
                 "build draws it under the title",
                 rule="OL-W7",
+                line=rep.anchor("title"),
             )
         return
     if not isinstance(value, str) or not value.strip() or "\n" in value.strip():
         rep.error(
             f"front matter '{TARGET_TITLE}:' is one line of text, the title in "
-            "the other language"
+            "the other language",
+            code="OL-F7",
         )
     elif "\u2014" in value:
-        rep.error(f"front matter '{TARGET_TITLE}:' has an em dash", rule="OL-W26")
+        rep.error(
+            f"front matter '{TARGET_TITLE}:' has an em dash",
+            rule="OL-W26",
+            line=rep.anchor(f"front-matter:{TARGET_TITLE}"),
+        )
 
 
-def check_common(rep: Report, body: str):
-    """Convention checks shared by articles and indexes."""
-    if "{practice}" in body:
+def check_common(rep: Report, body: str, offset: int = 0):
+    """Convention checks shared by articles and indexes.
+
+    Args:
+        rep: The page's report.
+        body: The page's Markdown, without its front matter.
+        offset: Lines above ``body`` in the file.
+    """
+
+    def at(pattern: str, flags=0) -> int | None:
+        """The file line of the first match of ``pattern`` in the body, or None."""
+        m = re.search(pattern, body, flags)
+        return body.count("\n", 0, m.start()) + offset + 1 if m else None
+
+    if line := at(r"\{practice\}"):
         rep.error(
             "contains a {practice} block: ChatGPT practice sections are banned "
-            "(keep learners on our platforms)"
+            "(keep learners on our platforms)",
+            code="OL-S74",
+            line=line,
         )
-    if "<!--" in body:
-        rep.error("contains an HTML comment: comments leak into the built HTML")
-    if re.search(r"content agents?", body, re.I):
-        rep.error("mentions 'content agents': tooling wording is never reader-facing")
-    if re.search(r"\ba\d-outline\.yml", body, re.I):
+    if line := at("<!--"):
         rep.error(
-            "references a private planning file (outline yml) in user-facing content"
+            "contains an HTML comment: comments leak into the built HTML",
+            code="OL-S75",
+            line=line,
         )
-    if ":::{seealso}" in body or "```{seealso}" in body:
+    if line := at(r"content agents?", re.I):
+        rep.error(
+            "mentions 'content agents': tooling wording is never reader-facing",
+            code="OL-S76",
+            line=line,
+        )
+    if line := at(r"\ba\d-outline\.yml", re.I):
+        rep.error(
+            "references a private planning file (outline yml) in user-facing content",
+            code="OL-S77",
+            line=line,
+        )
+    if line := at(r"(:::|```)\{seealso\}"):
         rep.error(
             "uses a seealso block: use a Prerequisites admonition (true dependency) "
-            "or Related articles (everything else)"
+            "or Related articles (everything else)",
+            code="OL-S78",
+            line=line,
         )
-    if "{{" in body:
-        rep.error("unfilled {{PLACEHOLDER}} left in file")
-    if re.search(r"\b(TODO|FIXME)\b", body):
+    if line := at(r"\{\{"):
+        rep.error("unfilled {{PLACEHOLDER}} left in file", code="OL-S79", line=line)
+    if line := at(r"\b(TODO|FIXME)\b"):
         rep.error(
-            "contains a TODO or FIXME note: notes for authors leak into the built HTML"
+            "contains a TODO or FIXME note: notes for authors leak into the built HTML",
+            code="OL-S80",
+            line=line,
         )
-    for i, line in enumerate(body.splitlines(), 1):
+    for i, line in enumerate(body.splitlines(), offset + 1):
         # Sphinx generates prev/next navigation from the toctree and the theme
         # renders it in the page footer. Hand-written neighbour links duplicate
         # it and go stale whenever the curriculum order changes.
@@ -447,7 +557,7 @@ def check_common(rep: Report, body: str):
                 rule="OL-W32",
             )
             break
-    for i, line in enumerate(body.splitlines(), 1):
+    for i, line in enumerate(body.splitlines(), offset + 1):
         if "\u2014" in line:
             # Frozen store titles inside audio-examples options may carry em
             # dashes (published track titles are never retitled); prose may not.
@@ -471,7 +581,7 @@ _STOCK_OPENER = re.compile(
 )
 
 
-def check_direct_address(rep: Report, body: str):
+def check_direct_address(rep: Report, body: str, offset: int = 0):
     """OL-W27: body prose does not address the reader.
 
     Only the LEAD paragraph is checked here, and headings in the standard's
@@ -482,8 +592,9 @@ def check_direct_address(rep: Report, body: str):
     m = re.search(r"^# [^\n]+\n+", body, re.M)
     if not m:
         return
-    lead, depth = [], 0
-    for line in body[m.end() :].splitlines():
+    lead, depth, first = [], 0, None
+    above = body.count("\n", 0, m.end())
+    for number, line in enumerate(body[m.end() :].splitlines(), above + offset + 1):
         s = line.strip()
         if s.startswith("#"):
             break
@@ -497,6 +608,7 @@ def check_direct_address(rep: Report, body: str):
                 break
             continue
         lead.append(s)
+        first = first or number
     text = " ".join(lead)
     if not text:
         return
@@ -506,6 +618,7 @@ def check_direct_address(rep: Report, body: str):
             "content itself: the situation, the pattern, or the key word. Swapping "
             "one formula for another is the same problem",
             rule="OL-W27",
+            line=first,
         )
     elif _SECOND_PERSON.search(text):
         # WARN, not ERROR: generic "you" describing real German use is allowed, and
@@ -516,6 +629,7 @@ def check_direct_address(rep: Report, body: str):
             "speaker does, wrong if it addresses the reader about the course "
             "('you will learn', 'the forms you already know'). Check it",
             rule="OL-W27",
+            line=first,
         )
 
 
@@ -527,32 +641,38 @@ NUMBERED_HEADING = re.compile(r"\d+[.)]\s")
 PREREQUISITES = re.compile(r"^:::\{admonition\} Prerequisites\n(.*?)^:::", re.M | re.S)
 
 
-def check_article_headings(rep: Report, body: str):
+def check_article_headings(rep: Report, body: str, offset: int = 0):
     """Titles and sections carry no navigation the path or the build provides."""
     h1s = headings(body, 1)
     if h1s and re.search(r"\b[ABC][12]\b", h1s[0]):
         rep.error(
-            f"title '{h1s[0]}' contains the CEFR level: the article's path carries it"
+            f"title '{h1s[0]}' contains the CEFR level: the article's path carries it",
+            code="OL-S9",
         )
     if h1s and CATEGORY_PREFIX.match(h1s[0]):
         rep.error(
-            f"title '{h1s[0]}' has a category prefix: the article's path carries it"
+            f"title '{h1s[0]}' has a category prefix: the article's path carries it",
+            code="OL-S10",
         )
     if m := EXTERNAL_SECTION.search(body):
         rep.error(
             f"'{m.group(1)}' section in an article: links to other articles go "
-            "under Related articles, and external reading belongs in the level index"
+            "under Related articles, and external reading belongs in the level index",
+            code="OL-S46",
+            line=body.count("\n", 0, m.start()) + offset + 1,
         )
-    for h in headings(body, 2) + headings(body, 3):
-        if NUMBERED_HEADING.match(h):
+    for number, line in enumerate(body.splitlines(), offset + 1):
+        h = line.lstrip("#").strip()
+        if line.startswith(("## ", "### ")) and NUMBERED_HEADING.match(h):
             rep.error(
                 f"numbered heading '{h}': never number sections by hand",
                 rule="OL-W32",
+                line=number,
             )
             break
 
 
-def check_prerequisites(rep: Report, body: str):
+def check_prerequisites(rep: Report, body: str, offset: int = 0):
     """A Prerequisites admonition names only the article's true dependencies."""
     limit = SPECS["common"]["max_prerequisites"]
     for m in PREREQUISITES.finditer(body):
@@ -560,7 +680,9 @@ def check_prerequisites(rep: Report, body: str):
         if count > limit:
             rep.error(
                 f"{count} prerequisites (maximum {limit}): list only what the "
-                "article cannot be read without"
+                "article cannot be read without",
+                code="OL-S39",
+                line=body.count("\n", 0, m.start()) + offset + 1,
             )
 
 
@@ -661,6 +783,7 @@ def check_related_neighbours(
                 f"Related articles links {link}, next to this article in the "
                 "toctree: the build already links it as previous or next",
                 rule="OL-W32",
+                line=rep.anchor("heading:Related articles"),
             )
 
 
@@ -679,7 +802,8 @@ def check_related_subcategory(
         if target.stem != "index" and subcategory(target, workspace) == own:
             rep.error(
                 f"Related articles links {link}, an article in the same "
-                "subcategory: its index already links it"
+                "subcategory: its index already links it",
+                code="OL-L10",
             )
 
 
@@ -687,8 +811,11 @@ _EXAMPLES_DIV = re.compile(r"^:::\{ol-examples\}\s*$")
 _ROLE = re.compile(r"\{([a-z-]+)\}`[^`]+`")
 
 
-def find_example_blocks(body: str):
-    """Yield (line number, [lines]) per ``:::{ol-examples}`` box."""
+def find_example_blocks(body: str, offset: int = 0):
+    """Yield (line number, [lines]) per ``:::{ol-examples}`` box.
+
+    ``offset`` is the number of lines above ``body`` in the file.
+    """
     lines = body.splitlines()
     i = 0
     while i < len(lines):
@@ -701,18 +828,18 @@ def find_example_blocks(body: str):
         while i < len(lines) and lines[i].strip() != ":::":
             block.append(lines[i])
             i += 1
-        yield start + 1, block
+        yield start + 1 + offset, block
         i += 1
 
 
-def check_example_blocks(rep: Report, body: str):
+def check_example_blocks(rep: Report, body: str, offset: int = 0):
     """Size and marking limits for inline example blocks.
 
     A block is one passage in the marking scheme: the reader has to hold every
     marked role in it at once, so the limits count distinct roles, not marks.
     """
     limits = SPECS["common"]
-    for line_no, block in find_example_blocks(body):
+    for line_no, block in find_example_blocks(body, offset):
         where = f"examples block (line {line_no})"
         box = check_box(rep, where, block)
         pairs = sum(1 for ln in block if ln.startswith(": "))
@@ -720,7 +847,8 @@ def check_example_blocks(rep: Report, body: str):
             rep.error(
                 f"{where}: {pairs} examples (maximum "
                 f"{limits['max_examples_per_block']}; aim for 3 and move the rest "
-                "to the audio track)"
+                "to the audio track)",
+                code="OL-C36",
             )
         roles = set()
         sentences = set()
@@ -731,19 +859,23 @@ def check_example_blocks(rep: Report, body: str):
             said = named.group(2) if box.mode == "dialogue" and named else None
             spoken = BlockReader.spoken(said or ln)
             if spoken in sentences:
-                rep.error(f"{where}: gives the sentence {spoken[:50]!r} twice")
+                rep.error(
+                    f"{where}: gives the sentence {spoken[:50]!r} twice", code="OL-C37"
+                )
             sentences.add(spoken)
             in_line = set(_ROLE.findall(ln))
             roles |= in_line
             if len(in_line) > limits["max_roles_per_sentence"]:
                 rep.error(
                     f"{where}: {len(in_line)} different marks in one sentence "
-                    f"(maximum {limits['max_roles_per_sentence']}): {ln.strip()[:50]!r}"
+                    f"(maximum {limits['max_roles_per_sentence']}): {ln.strip()[:50]!r}",
+                    code="OL-C38",
                 )
         if len(roles) > limits["max_roles_per_block"]:
             rep.error(
                 f"{where}: {len(roles)} different marks in one block (maximum "
-                f"{limits['max_roles_per_block']})"
+                f"{limits['max_roles_per_block']})",
+                code="OL-C39",
             )
 
 
@@ -765,11 +897,11 @@ def check_box(rep: Report, where: str, block: list[str]) -> Box:
     options, start = BlockReader().options(block)
     box = Box.read(options, block[start:])
     for problem in box.problems:
-        rep.error(f"{where}: {problem}")
+        rep.error(f"{where}: {problem}", code="OL-C40")
     return box
 
 
-def prose_lines(body: str):
+def prose_lines(body: str, offset: int = 0):
     """Yield (line number, text) for running prose.
 
     Skips what is not the author's own English: example and audio blocks
@@ -789,7 +921,7 @@ def prose_lines(body: str):
             while i < len(lines) and not lines[i].strip().startswith("```"):
                 i += 1
         elif s and not s.startswith(("#", "|", ":")):
-            yield i + 1, lines[i]
+            yield i + 1 + offset, lines[i]
         i += 1
 
 
@@ -798,14 +930,14 @@ _AI_VOCABULARY = re.compile(
 )
 
 
-def check_ai_vocabulary(rep: Report, body: str):
+def check_ai_vocabulary(rep: Report, body: str, offset: int = 0):
     """Stock machine-writing vocabulary in prose is an error.
 
     The list holds only words with no honest use in a grammar explanation.
     Words that also gloss German ("in order to" for um ... zu, "not only" for
     nicht nur) are left to the review rubric, which can read the context.
     """
-    for line_no, line in prose_lines(body):
+    for line_no, line in prose_lines(body, offset):
         m = _AI_VOCABULARY.search(line)
         if m:
             rep.error(
@@ -822,13 +954,13 @@ _DISCLOSURE = re.compile(
 )
 
 
-def check_disclosures(rep: Report, body: str):
+def check_disclosures(rep: Report, body: str, offset: int = 0):
     """No line of the page discloses how its audio or cast was made (OL-W31).
 
     The app says so. A page that does repeats it on every page and goes stale
     when the production changes.
     """
-    for line_no, line in prose_lines(body):
+    for line_no, line in prose_lines(body, offset):
         if m := _DISCLOSURE.search(line):
             rep.error(
                 f"line {line_no}: '{m.group(0)}' is a disclosure line: the app "
@@ -850,68 +982,75 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     rep = Report(path, workspace)
     spec = SPECS["types"].get(ctype)
     if spec is None:
-        rep.error(f"unknown content type: {ctype}")
+        rep.error(f"unknown content type: {ctype}", code="OL-S83")
         return rep
     common = SPECS["common"]
     text = read_page(path)
     if text.startswith("﻿"):
-        rep.warn("file starts with a BOM (\\ufeff): remove it")
+        rep.warn("file starts with a BOM (\\ufeff): remove it", code="OL-S81")
     fm, body = split_frontmatter(text)
 
     if len(body.strip()) < STUB_BODY_BYTES:
-        rep.info("STUB: not yet authored (skipping template checks)")
+        rep.info("STUB: not yet authored (skipping template checks)", code="OL-S82")
         for block in read_blocks(rep, path, text, workspace) or []:
             check_refusals(rep, block)
         # even stubs must not leak notes into the built HTML
         if "<!--" in body:
             rep.error(
-                "stub contains an HTML comment: comments leak into the built HTML"
+                "stub contains an HTML comment: comments leak into the built HTML",
+                code="OL-S75",
             )
         return rep
 
     # frontmatter
     if fm is None:
-        rep.error("missing YAML frontmatter (--- block)")
+        rep.error("missing YAML frontmatter (--- block)", code="OL-F1")
     elif "__parse_error__" in fm:
-        rep.error(f"frontmatter does not parse: {fm['__parse_error__']}")
+        rep.error(f"frontmatter does not parse: {fm['__parse_error__']}", code="OL-F2")
     else:
         if "html_meta" in fm:
-            rep.error("top-level 'html_meta' is deprecated: nest it under 'myst:'")
+            rep.error(
+                "top-level 'html_meta' is deprecated: nest it under 'myst:'",
+                code="OL-F3",
+            )
         hm = (fm.get("myst") or {}).get("html_meta") or fm.get("html_meta") or {}
         desc = hm.get("description", "")
         if not desc:
-            rep.error("html_meta.description missing/empty")
+            rep.error("html_meta.description missing/empty", code="OL-F4")
         elif len(desc) > common["description_max_chars"]:
             rep.error(
                 f"html_meta.description is {len(desc)} characters (maximum "
-                f"{common['description_max_chars']})"
+                f"{common['description_max_chars']})",
+                code="OL-F5",
             )
         if not hm.get("keywords"):
-            rep.error("html_meta.keywords missing/empty")
+            rep.error("html_meta.keywords missing/empty", code="OL-F6")
         check_target_title(rep, fm, spec)
 
-    check_common(rep, body)
     offset = text.count("\n", 0, len(text) - len(body))
+    check_common(rep, body, offset)
     check_components(rep, body, Page("article", path, workspace, ctype), offset)
 
     # H1: exactly one, no blockquote subtitle beneath it, followed by prose
     # except on a pack, which goes straight to its first section
     h1s = headings(body, 1)
     if len(h1s) != 1:
-        rep.error(f"expected exactly one H1, found {len(h1s)}")
+        rep.error(f"expected exactly one H1, found {len(h1s)}", code="OL-S11")
     if re.search(r"^# [^\n]+\n+> ", body, re.M):
         rep.error(
             "blockquote subtitle under the H1: subtitles were removed; "
-            "English titles are self-explanatory"
+            "English titles are self-explanatory",
+            code="OL-S12",
         )
     if not spec.get("no_lead") and re.search(r"^# [^\n]+\n+#{1,6} ", body, re.M):
         rep.error(
             "H1 is immediately followed by a heading with no intro paragraph: "
-            "add at least one sentence of plain prose under the title before any subheading"
+            "add at least one sentence of plain prose under the title before any subheading",
+            code="OL-S13",
         )
 
-    check_article_headings(rep, body)
-    check_prerequisites(rep, body)
+    check_article_headings(rep, body, offset)
+    check_prerequisites(rep, body, offset)
     track_tags = tags.load_tags(workspace)
     tags.check_file(rep, track_tags)
     tags.check_article_tags(rep, fm if isinstance(fm, dict) else None, track_tags)
@@ -927,10 +1066,10 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     check_related_neighbours(rep, links, path, workspace)
     check_related_subcategory(rep, links, path, workspace)
     check_related_sources(rep, body, fm_dict, path, workspace, offset)
-    check_direct_address(rep, body)
-    check_example_blocks(rep, body)
-    check_ai_vocabulary(rep, body)
-    check_disclosures(rep, body)
+    check_direct_address(rep, body, offset)
+    check_example_blocks(rep, body, offset)
+    check_ai_vocabulary(rep, body, offset)
+    check_disclosures(rep, body, offset)
 
     parts = page_path(path, workspace) if workspace else None
     config = language_config(workspace)
@@ -957,13 +1096,15 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     if spec.get("require_examples_div") and n_divs == 0:
         rep.error(
             "no ':::{ol-examples}' box: example pairs must use the "
-            "standardized definition-list format"
+            "standardized definition-list format",
+            code="OL-C41",
         )
     # legacy bullet example pairs (native line + italic translation line)
     if re.search(r"^- [^\n]*\n  \*[^\n]*\*\s*$", body, re.M):
         rep.warn(
             "bullet-style example pairs found: convert to the ol-examples "
-            "definition-list format"
+            "definition-list format",
+            code="OL-C42",
         )
 
     if spec.get("require_summary_admonitions"):
@@ -972,18 +1113,21 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         spec.get("require_common_mistakes")
         and "admonition} Common mistakes" not in body
     ):
-        rep.error("Summary lacks ':::{admonition} Common mistakes' block")
+        rep.error(
+            "Summary lacks ':::{admonition} Common mistakes' block", code="OL-S49"
+        )
 
     if "pack_words" in spec:
         packs.check_size(rep, standard.word_table_words(found, spec), spec, path)
 
     # english filename rule
     if spec.get("english_filename") and re.search(r"[äöüß]", path.stem):
-        rep.error("filename must be English kebab-case (found umlaut/ß)")
+        rep.error("filename must be English kebab-case (found umlaut/ß)", code="OL-S86")
     if spec.get("numbered_filename") and not re.search(r"-\d+$", path.stem):
         rep.error(
             f"filename '{path.stem}' needs a running number (at-the-beach-1): "
-            "the next article on the same theme continues it"
+            "the next article on the same theme continues it",
+            code="OL-S87",
         )
 
     # audio-examples blocks
@@ -992,7 +1136,8 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         if len(blocks) < spec.get("min_audio_examples", 0):
             rep.error(
                 f"needs >= {spec['min_audio_examples']} audio-examples block(s), "
-                f"found {len(blocks)} (every article carries its track)"
+                f"found {len(blocks)} (every article carries its track)",
+                code="OL-A9",
             )
         for block in blocks:
             check_audio_block(rep, block, ctype)
@@ -1012,7 +1157,7 @@ def validate_index(path: Path, ctype: str | None, workspace: Path | None) -> Rep
     text = read_page(path)
     fm, body = split_frontmatter(text)
     offset = text.count("\n", 0, len(text) - len(body))
-    check_common(rep, body)
+    check_common(rep, body, offset)
     check_components(rep, body, Page("index", path, workspace), offset)
     standard.check_index_sidebar(rep, fm)
 
@@ -1024,7 +1169,8 @@ def validate_index(path: Path, ctype: str | None, workspace: Path | None) -> Rep
     if h1s and not is_level_index and re.match(r"^[ABC][12]\b", h1s[0]):
         rep.error(
             f"index title '{h1s[0]}' contains the CEFR level: use the bare "
-            "section name (e.g. 'Grammar')"
+            "section name (e.g. 'Grammar')",
+            code="OL-I39",
         )
 
     # References/Additional reading placement
@@ -1033,36 +1179,38 @@ def validate_index(path: Path, ctype: str | None, workspace: Path | None) -> Rep
     ):
         rep.error(
             "external-links section belongs in the LEVEL index "
-            "(<level>/index.md, '## Additional reading'), not here"
+            "(<level>/index.md, '## Additional reading'), not here",
+            code="OL-I1",
         )
 
     entries = toctree_entries(body)
     if entries is None:
-        rep.error("no toctree found")
+        rep.error("no toctree found", code="OL-I2")
         return rep
     if is_level_index:
         standard.check_level_index(rep, body, path.parent.name, offset, fm)
     else:
         standard.check_category_index(rep, body, offset)
     if not entries:
-        rep.error("toctree is empty")
+        rep.error("toctree is empty", code="OL-I3")
     directory = path.parent
     for e in entries:
         if not (
             (directory / f"{e}.md").exists()
             or (directory / e).with_suffix(".md").exists()
         ):
-            rep.error(f"toctree entry does not resolve: {e}")
+            rep.error(f"toctree entry does not resolve: {e}", code="OL-I4")
     listed = set(entries)
     for f in sorted(directory.glob("*.md")):
         if f.name != "index.md" and f.stem not in listed:
-            rep.warn(f"article not in toctree (orphan): {f.name}")
+            rep.warn(f"article not in toctree (orphan): {f.name}", code="OL-I5")
     for d in sorted(p for p in directory.iterdir() if p.is_dir()):
         if (d / "index.md").exists() and f"{d.name}/index" not in listed:
-            rep.warn(f"subcategory not in toctree: {d.name}/index")
+            rep.warn(f"subcategory not in toctree: {d.name}/index", code="OL-I6")
     if ctype and SPECS["types"].get(ctype, {}).get("ordered"):
         rep.info(
-            "ordered category: toctree order IS the learning sequence: review deliberately"
+            "ordered category: toctree order IS the learning sequence: review deliberately",
+            code="OL-I7",
         )
     if SPECS["common"].get("check_doc_links"):
         check_doc_links(rep, body, path, workspace, offset)
@@ -1075,9 +1223,9 @@ def validate_introduction(path: Path, workspace: Path) -> Report:
     rep = Report(path, workspace)
     text = read_page(path)
     fm, body = split_frontmatter(text)
-    check_common(rep, body)
-    standard.check_index_sidebar(rep, fm)
     offset = text.count("\n", 0, len(text) - len(body))
+    check_common(rep, body, offset)
+    standard.check_index_sidebar(rep, fm)
     limits = SPECS["introduction_page"]
     check_components(
         rep,
@@ -1098,8 +1246,8 @@ def validate_terminology(path: Path, workspace: Path) -> Report:
     rep = Report(path, workspace)
     text = read_page(path)
     _fm, body = split_frontmatter(text)
-    check_common(rep, body)
     offset = text.count("\n", 0, len(text) - len(body))
+    check_common(rep, body, offset)
     check_components(rep, body, Page("terminology", path, workspace), offset)
     check_terminology(rep, body, workspace, offset)
     return rep
@@ -1116,15 +1264,27 @@ def validate_standard_page(path: Path, workspace: Path, kind: str) -> Report:
 
 
 def validate_file(
-    path: Path, workspace: Path | None = None, ctype: str | None = None
+    path: Path,
+    workspace: Path | None = None,
+    ctype: str | None = None,
+    more=None,
 ) -> Report:
     """Validate one article or index file and return its report.
 
     The bends the page declares are applied last: see :func:`apply_bends`.
+
+    Args:
+        path: The page's file.
+        workspace: The language repository's root, found from ``path`` if None.
+        ctype: The page's category, read from its path if None.
+        more: A function given the report to add findings that need more than
+            the page, before the bends are applied.
     """
     ws, _level, category = infer_context(path, workspace)
     rep = check_file(path, ws, ctype or category)
-    apply_bends(rep, path.read_text(encoding="utf-8"), ws)
+    if more is not None:
+        more(rep)
+    apply_bends(rep, rep.source, ws)
     return rep
 
 
@@ -1144,24 +1304,31 @@ def check_file(path: Path, ws: Path | None, ctype: str | None) -> Report:
         if parts and len(parts) > 2:
             rep.error(
                 f"{parts[0]}/{parts[1]}/ is not a category: move the article into "
-                f"one of {', '.join(f'{c}/' for c in CATEGORIES)}"
+                f"one of {', '.join(f'{c}/' for c in CATEGORIES)}",
+                code="OL-S84",
             )
         else:
-            rep.error("cannot infer content type from path; pass --type")
+            rep.error("cannot infer content type from path; pass --type", code="OL-S85")
         return rep
     return validate_article(path, ctype, ws)
 
 
-BENT = "bent"
+def known_code(code: str, workspace: Path | None) -> bool:
+    """Whether ``code`` is a check's code or a writing rule's ID."""
+    return code in codes.CODES or code in rules.known(workspace)
 
 
 def apply_bends(rep: Report, text: str, workspace: Path | None):
-    """Drop the findings of each rule the page bends, and list every bend.
+    """Drop the findings each bend covers, and list every bend.
 
-    A bend is ``<!-- OL-W8 bent: reason -->``. Bending a global rule also
-    bends the language rules that narrow it. Each bend is reported as
-    information, so it shows in the output whether or not it hid a finding.
-    A bend of a rule no rules file defines, or with no reason, is an error.
+    A bend is ``<!-- OL-S1 bent: reason -->``, naming a check's code or a
+    writing rule. On a line of its own directly above a line of text it covers
+    that line, anywhere else the whole page (``rules.bends``). Bending a global
+    rule also bends the language rules that narrow it. Each bend is listed as
+    information, so it shows in the output whether or not it hid a finding, and one
+    that hides nothing is a stale bend, warned about. A bend of a code nothing
+    defines, or with no reason, is an error. The bends' own findings are never
+    bent.
 
     Args:
         rep: The page's report.
@@ -1171,40 +1338,63 @@ def apply_bends(rep: Report, text: str, workspace: Path | None):
     declared = rules.bends(text)
     if not declared:
         return
-    known = rules.known(workspace)
     valid = []
-    for line, rule, reason in declared:
-        if rule not in known:
-            rep.error(f"line {line}: bends {rule}, which no writing rules file defines")
-        elif not reason:
-            rep.error(f"line {line}: the bend of {rule} gives no reason")
+    for bend in declared:
+        if not known_code(bend.code, workspace):
+            rep.error(
+                f"line {bend.line}: bends {bend.code}, which is no check's code and "
+                "no writing rule: see ol validate --list-codes",
+                code="OL-B1",
+            )
+        elif not bend.reason:
+            rep.error(
+                f"line {bend.line}: the bend of {bend.code} gives no reason",
+                code="OL-B2",
+            )
         else:
-            valid.append((line, rule, reason))
+            valid.append(bend)
+    used: set[int] = set()
     kept = []
-    for level, msg in rep.items:
-        cited = rules.cited(msg)
-        if cited and any(rules.covers(bent, cited, workspace) for _, bent, _ in valid):
-            continue
-        kept.append((level, msg))
-    rep.items = kept
-    for line, rule, reason in valid:
-        rep.info(f"line {line}: {rule} {BENT}: {reason}")
+    for finding in rep.findings:
+        covering = [
+            i
+            for i, bend in enumerate(valid)
+            if not finding.code.startswith("OL-B")
+            and rules.covers(bend.code, finding.code, workspace)
+            and bend.target in (None, finding.line)
+        ]
+        used.update(covering)
+        if not covering:
+            kept.append(finding)
+    rep.findings = kept
+    for i, bend in enumerate(valid):
+        scope = f" on line {bend.target}" if bend.target else ""
+        rep.info(
+            f"line {bend.line}: {bend.code} {BENT}{scope}: {bend.reason}", code="OL-B3"
+        )
+        if i not in used:
+            where = f"line {bend.target}" if bend.target else "this page"
+            rep.warn(
+                f"line {bend.line}: the bend of {bend.code} hides no finding on "
+                f"{where}: remove it, or put it on the line directly above the "
+                "line it bends",
+                code="OL-B4",
+            )
+
+
+BENT = "bent"
 
 
 def page_bends(rep: Report) -> list[str]:
     """The bends listed in a report, as printed."""
-    return [
-        msg
-        for level, msg in rep.items
-        if level == "INFO" and re.search(rf": {rules.RULE_ID} {BENT}: ", msg)
-    ]
+    return [f.text for f in rep.findings if f.code == "OL-B3"]
 
 
 def report_status(rep: Report) -> str:
     """OK, STUB or FAIL, as printed in the summary line."""
     if rep.failed:
         return "FAIL"
-    return "STUB" if any("STUB" in m for _, m in rep.items) else "OK"
+    return "STUB" if any(f.code == "OL-S82" for f in rep.findings) else "OK"
 
 
 def main(argv=None):

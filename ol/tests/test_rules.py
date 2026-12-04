@@ -82,7 +82,7 @@ def test_a_bend_hides_the_rule_and_is_listed(tmp_path):
     assert [m for lvl, m in found if lvl == "ERROR"] == []
     assert (
         "INFO",
-        "line 20: OL-W26 bent: the quoted title keeps its dash",
+        "OL-B3: line 20: OL-W26 bent: the quoted title keeps its dash",
     ) in found
 
 
@@ -101,16 +101,17 @@ def test_a_bend_of_an_undefined_rule_is_an_error(tmp_path):
         "<!-- OL-W99 bent: no such rule -->\nAlways learn a noun",
         1,
     )
-    assert "line 20: bends OL-W99, which no writing rules file defines" in errors(
-        tmp_path, "grammar", text
-    )
+    assert (
+        "OL-B1: line 20: bends OL-W99, which is no check's code and no writing "
+        "rule: see ol validate --list-codes"
+    ) in errors(tmp_path, "grammar", text)
 
 
 def test_a_bend_with_no_reason_is_an_error(tmp_path):
     text = fixture("grammar").replace(
         "Always learn a noun", "<!-- OL-W26 bent: -->\nAlways learn a noun", 1
     )
-    assert "line 20: the bend of OL-W26 gives no reason" in errors(
+    assert "OL-B2: line 20: the bend of OL-W26 gives no reason" in errors(
         tmp_path, "grammar", text
     )
 
