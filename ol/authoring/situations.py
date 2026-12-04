@@ -13,6 +13,7 @@ from pathlib import Path
 
 import yaml
 
+from ol.authoring.components import WHEN_TO_USE
 from ol.authoring.page import Block, Section, plain, walk, word_count
 from ol.authoring.specs_data import SPECS
 from ol.levels import LEVELS
@@ -266,17 +267,21 @@ def check_situations_box(
     path: Path,
     workspace: Path | None,
 ):
-    """A how-to article keeps ``## When to use it`` until a situation names it.
+    """A how-to article's When to use it and the situations that name it.
 
-    Once a situation names the article, the situations are drawn under Related
-    articles and take the section's place. The retired box is allowed where it
-    stood, in the opening, after the opening paragraph and any Prerequisites.
+    When to use it is the notice of that title, or on an older page the
+    section. Once a situation names the article, the situations are drawn
+    under Related articles and take its place. The retired box is allowed
+    where it stood, in the opening, after the opening paragraph and any
+    Prerequisites.
     """
     boxes = _boxes(blocks, SITUATIONS_BOX)
     parts = page_path(path, workspace) if workspace else None
     name = "/".join(parts) if parts else None
     naming = situations_naming(workspace, name) if name else []
-    when = next((s for s in found if s.title == "When to use it"), None)
+    when = next((s for s in found if s.title == WHEN_TO_USE), None) or next(
+        (b for b in walk(blocks) if b.is_directive("admonition", WHEN_TO_USE)), None
+    )
     if naming and when and not boxes:
         rep.error(
             f"line {when.line}: {', '.join(naming)} names this article, so the "
@@ -285,15 +290,13 @@ def check_situations_box(
     if boxes and workspace and not naming:
         rep.error(
             f"line {boxes[0].line}: the {SITUATIONS_BOX} box on an article no "
-            "situation names: keep '## When to use it' until one does"
+            f"situation names: keep '{WHEN_TO_USE}' until one does"
         )
     if boxes and when:
         rep.error(
             f"line {when.line}: 'When to use it' and the {SITUATIONS_BOX} box: the "
-            "box takes the section's place, remove the section"
+            "box takes its place, so remove When to use it"
         )
-    if not naming and not when and not boxes:
-        rep.error("a how-to article needs the section '## When to use it'")
     if len(boxes) > 1:
         rep.error(
             f"line {boxes[1].line}: {len(boxes)} {SITUATIONS_BOX} boxes (one only)"

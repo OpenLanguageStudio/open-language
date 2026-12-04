@@ -254,14 +254,17 @@ types:
 
   how-to:
     # The H1 finishes "How to ...": a verb in its base form opens it.
-    # "When to use it" gives way to the :::{situations} box once a situation
-    # names the article (ADR 2), so it is checked against the situations.
-    # The opening paragraph is optional, and a culture note is the
-    # culture-note directive, not a section.
+    # When to use it is a titled notice in the opening, not a section: the
+    # old section is still accepted, with a warning. Each body section is one
+    # function of the goal, opened by its phrase table and closed by its
+    # track, and Key phrases is accepted on older pages. The opening paragraph
+    # is optional, and a culture note is the culture-note directive, not a
+    # section.
     sections:
       - heading: When to use it
         count: [0, 1]
       - heading: Key phrases
+        count: [0, 1]
       - other: true
         count: [0, 3]
       - heading: Summary

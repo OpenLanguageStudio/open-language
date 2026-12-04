@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-04
+
+### Changed: checks that can fail content that passed 0.27.0 (breaking)
+
+- A phrase table in any body section of a how-to article has two columns, `Phrase` and `Notes`. Before, only tables under `## Key phrases` were held to two.
+
+### Changed
+
+- When to use it on a how-to article is a titled notice, `:::{admonition} When to use it` with `:class: note`, after the opening paragraph and any Prerequisites, before the first H2. It holds a bullet list of links to the scene pages the goal arises in. Out of that place it fails, and any other category refuses the title as before. The old `## When to use it` section still passes, with a warning that points at the notice, and a how-to article no longer needs either.
+- A how-to article no longer needs `## Key phrases`. Each body section is one function of the goal, opened by its phrase table and closed by its track. A page that still has `## Key phrases` passes as before.
+- A how-to track in any mode other than `examples` is warned about: how-to tracks are `:mode: examples` with one presenter, and dialogues belong to the scene pages.
+- The how-to template follows the new shape and names `german/a1/how-to/shops-and-services/order-food-and-drink.md` as its exemplar. Its Common mistakes name the rule that is broken, then give a short example, with any link inside the sentence. The page standard, the authoring rules, the components reference and ADR 2 describe the same shape.
+
+### Added
+
+- Writing rule OL-W39: headings are compact noun phrases, with no leading article and no possessive, and never name anyone.
+
 ## [0.27.0] - 2026-12-03
 
 ### Changed: checks that can fail content that passed 0.26.0 (breaking)

@@ -34,8 +34,8 @@ myst:
      or below. This list is the only place the link is written: the build draws
      it under Related articles on this page AND lists this situation under
      Related articles on each how-to article named here. Never write those
-     links by hand. Each how-to article named here drops its '## When to use
-     it' section (ol validate says so). -->
+     links by hand. Each how-to article named here drops its When to use it
+     notice (ol validate says so). -->
 
 ({{label}})=
 # {{ENGLISH_TITLE}}
