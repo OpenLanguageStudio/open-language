@@ -45,9 +45,13 @@ HOW_TO_NOTICES = {WHEN_TO_USE: "note"}
 CULTURE_NOTE = "culture-note"
 """A short note on how people live with the language, titled by the build."""
 CULTURE_NOTE_PAGES = ("how-to", "grammar", "writing")
+SCENE = "scene"
+"""One or two sentences that set a scene: who writes to whom and why, or who is where."""
+SCENE_PAGES = ("writing", "situations")
 DIRECTIVES = {
     "ol-examples",
     CULTURE_NOTE,
+    SCENE,
     "audio-examples",
     "situations",
     "how-to-links",
@@ -383,20 +387,23 @@ def _place(block: Block, page: Page) -> str | None:
         article and page.category in CULTURE_NOTE_PAGES
     ):
         return "a culture note is for how-to, grammar and writing articles"
+    if block.name == SCENE and not (article and page.category in SCENE_PAGES):
+        return "a scene is for writing and situation articles"
     return None
 
 
 def check_directives(rep, blocks: list[Block], page: Page):
     """Only the listed directives, each where it belongs."""
     for block in walk(blocks):
-        if block.kind == "quote" and not (
-            page.kind == "article" and page.category == "writing"
-        ):
-            rep.error(
-                f"line {block.line}: a block quote holds the model text of a "
-                "writing article and nothing else",
-                code="OL-C6",
+        if block.kind == "quote":
+            why = (
+                "the app draws the model text from the track, so the example "
+                "opens on ':::{scene}', one or two sentences on who writes to "
+                "whom and why"
+                if page.kind == "article" and page.category == "writing"
+                else "a page holds no block quote"
             )
+            rep.error(f"line {block.line}: a block quote: {why}", code="OL-C6")
         if block.kind != "directive" or block.name == "dropdown":
             continue
         where = f"line {block.line}"
@@ -463,6 +470,9 @@ def check_notices(rep, blocks: list[Block], page: Page):
                 )
         elif block.name == CULTURE_NOTE:
             check_culture_note(rep, block)
+    for block in walk(blocks):
+        if block.is_directive(SCENE):
+            check_scene(rep, block)
     if page.kind != "article":
         return
     notes = [b for b in walk(blocks) if b.is_directive(CULTURE_NOTE)]
@@ -509,6 +519,44 @@ def check_culture_note(rep, block: Block):
             f"line {block.line}: a culture note takes no title and no options: "
             "write ':::{culture-note}' on its own line, and the build titles it",
             code="OL-C17",
+        )
+
+
+def check_scene(rep, block: Block):
+    """A scene is one or two sentences of text, with no title and no options.
+
+    Args:
+        rep: The page's report.
+        block: The ``scene`` directive.
+    """
+    if block.arg or options(block):
+        rep.error(
+            f"line {block.line}: a scene takes no title and no options: write "
+            "':::{scene}' on its own line, then its sentences",
+            code="OL-C43",
+        )
+    if any(child.kind != "paragraph" for child in block.children):
+        rep.error(
+            f"line {block.line}: a scene holds its sentences and nothing else: no "
+            "list, table, quote or directive",
+            code="OL-C44",
+        )
+    text = " ".join(
+        plain(child.text) for child in block.children if child.kind == "paragraph"
+    )
+    count, words = len(sentences(text)), word_count(text)
+    most, limit = LIMITS["scene_max_sentences"], LIMITS["scene_max_words"]
+    if not text.strip():
+        rep.error(
+            f"line {block.line}: the scene is empty: one or two sentences on who "
+            "writes to whom and why, or who is where",
+            code="OL-C45",
+        )
+    elif count > most or words > limit:
+        rep.error(
+            f"line {block.line}: the scene is {count} sentences and {words} words "
+            f"(maximum {most} sentences and {limit} words)",
+            code="OL-C45",
         )
 
 

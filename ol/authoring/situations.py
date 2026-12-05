@@ -147,13 +147,14 @@ def _check_empty_box(rep, block: Block):
 def check_situation_opening(rep, opening: list[Block], blocks: list[Block]):
     """After the lead come the how-to-links box, if there is one, and the scene.
 
-    The scene is the page's audio blocks, which stand before the first H2.
-    The lead itself is checked with every article's lead.
+    The scene is the page's audio blocks, which stand before the first H2, each
+    of them after a ``:::{scene}`` where the page sets one. The lead itself is
+    checked with every article's lead.
     """
     boxes = _boxes(blocks, HOW_TO_BOX)
     heard = False
     for block in opening[1:]:
-        if block.is_directive("audio-examples"):
+        if block.is_directive("audio-examples") or block.is_directive("scene"):
             heard = True
         elif block.is_directive(HOW_TO_BOX) and heard:
             rep.error(
@@ -164,8 +165,9 @@ def check_situation_opening(rep, opening: list[Block], blocks: list[Block]):
         elif not block.is_directive(HOW_TO_BOX):
             rep.error(
                 f"line {block.line}: a situation sets its scene in the lead and "
-                f"plays it in its track: only the {HOW_TO_BOX} box and the "
-                "scene's audio blocks stand between the lead and the first H2",
+                f"plays it in its track: only the {HOW_TO_BOX} box, a "
+                ":::{scene} and the scene's audio blocks stand between the lead "
+                "and the first H2",
                 code="OL-S89",
             )
     if len(boxes) > 1:

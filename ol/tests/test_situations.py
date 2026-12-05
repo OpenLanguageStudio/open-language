@@ -160,6 +160,24 @@ def test_a_situation_may_have_two_versions_after_the_lead(tmp_path):
     assert errors(tmp_path, "situations", two) == []
 
 
+def test_a_situation_may_set_its_scene_before_each_track(tmp_path):
+    text = fixture("situations")
+    block = _scene(text)
+    scene = ":::{scene}\nLina meets Tom at a friend's party.\n:::\n\n"
+    assert errors(tmp_path, "situations", text.replace(block, scene + block)) == []
+
+
+def test_the_how_to_links_box_stands_before_a_scene(tmp_path):
+    text = fixture("situations")
+    block = _scene(text)
+    scene = ":::{scene}\nLina meets Tom at a friend's party.\n:::\n\n"
+    late = text.replace(block, scene + ":::{how-to-links}\n:::\n\n" + block)
+    found = errors(tmp_path, "situations", late)
+    assert any(
+        "the how-to-links box stands straight after the lead" in m for m in found
+    ), found
+
+
 def test_the_scene_follows_the_lead_with_no_heading(tmp_path):
     text = fixture("situations")
     block = _scene(text)
@@ -167,7 +185,8 @@ def test_the_scene_follows_the_lead_with_no_heading(tmp_path):
         tmp_path, "situations", text.replace(block, f"### With *du*\n\n{block}")
     )
     assert any(
-        "only the how-to-links box and the scene's audio blocks" in m for m in found
+        "only the how-to-links box, a :::{scene} and the scene's audio blocks" in m
+        for m in found
     ), found
 
 

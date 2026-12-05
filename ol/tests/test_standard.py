@@ -458,15 +458,126 @@ WRITING = {
         ),
         "'Example: Asking for time off' ends in its track",
     ),
-    "a track before the model text": (
+    "a track before the note": (
         lambda s: s.replace(
-            "> Sehr geehrte Frau Weber,\n",
+            "The request comes first",
             ":::{audio-examples}\n:track: a1/writing/early\n:presenters: emilia\n"
             ":title: Früh\n:title-en: Early\n:mode: passage\n\nHallo.\n: Hello.\n"
-            ":::\n\n> Sehr geehrte Frau Weber,\n",
+            ":::\n\nThe request comes first",
             1,
         ),
-        "the track closes the example, after the model text and its note",
+        "the track closes the example, after the scene and its note",
+    ),
+    "building blocks after the example": (
+        lambda s: s.replace(
+            "## Summary",
+            "## Building blocks\n\n| Phrase | Notes |\n|---|---|\n"
+            "| {stack}`Hallo \\| Hi` | Informal. |\n\n## Summary",
+            1,
+        ).replace("## Building blocks\n", "## Other\n", 1),
+        "a writing article runs Building blocks, Example: <Situation>, Summary",
+    ),
+    "an example with no scene": (
+        lambda s: s.replace(
+            ":::{scene}\nAnna needs a week off in August and writes to her boss, "
+            "Frau Weber.\n:::\n\n",
+            "",
+            1,
+        ),
+        "'Example: Asking for time off' opens on ':::{scene}'",
+    ),
+    "a scene after the note": (
+        lambda s: s.replace(
+            "The request comes first, politely framed with *ich möchte gern*.\n",
+            "",
+            1,
+        ).replace(
+            ":::{scene}\n",
+            "The request comes first.\n\n:::{scene}\n",
+            1,
+        ),
+        "opens on ':::{scene}'",
+    ),
+    "a second scene in the example": (
+        lambda s: s.replace(
+            "The request comes first",
+            ":::{scene}\nFrau Weber reads it.\n:::\n\nThe request comes first",
+            1,
+        ),
+        "a scene opens an '## Example: ...' section and stands nowhere else",
+    ),
+    "a scene in the opening": (
+        lambda s: s.replace(
+            "## Building blocks",
+            ":::{scene}\nAnna is at work.\n:::\n\n## Building blocks",
+            1,
+        ),
+        "a scene opens an '## Example: ...' section and stands nowhere else",
+    ),
+    "a scene under Building blocks": (
+        lambda s: s.replace(
+            "## Example: Asking",
+            ":::{scene}\nAnna is at work.\n:::\n\n## Example: Asking",
+            1,
+        ),
+        "a scene opens an '## Example: ...' section and stands nowhere else",
+    ),
+    "a block quote of the model text": (
+        lambda s: s.replace(
+            "The request comes first",
+            "> Sehr geehrte Frau Weber,\n\nThe request comes first",
+            1,
+        ),
+        "a block quote: the app draws the model text from the track, so the "
+        "example opens on ':::{scene}'",
+    ),
+    "a scene of three sentences": (
+        lambda s: s.replace(
+            "writes to her boss, Frau Weber.\n",
+            "writes to her boss, Frau Weber. It is May. She is nervous.\n",
+            1,
+        ),
+        "the scene is 3 sentences",
+    ),
+    "a long scene": (
+        lambda s: s.replace(
+            "writes to her boss, Frau Weber.\n",
+            f"writes to her boss, Frau Weber, {WORDS_30[:-1]} {WORDS_30}\n",
+            1,
+        ),
+        "(maximum 2 sentences and 50 words)",
+    ),
+    "a scene with a title": (
+        lambda s: s.replace(":::{scene}\n", ":::{scene} At work\n", 1),
+        "a scene takes no title and no options",
+    ),
+    "a scene with an option": (
+        lambda s: s.replace(":::{scene}\n", ":::{scene}\n:class: tip\n", 1),
+        "a scene takes no title and no options",
+    ),
+    "a scene holding a list": (
+        lambda s: s.replace(
+            "writes to her boss, Frau Weber.\n",
+            "writes to her boss, Frau Weber.\n\n- A list.\n",
+            1,
+        ),
+        "a scene holds its sentences and nothing else",
+    ),
+    "a scene holding a directive": (
+        lambda s: s.replace(
+            "writes to her boss, Frau Weber.\n:::\n",
+            "writes to her boss, Frau Weber.\n\n```{note}\nA note.\n```\n:::\n",
+            1,
+        ),
+        "a scene holds its sentences and nothing else",
+    ),
+    "an empty scene": (
+        lambda s: s.replace(
+            "Anna needs a week off in August and writes to her boss, Frau Weber.\n",
+            "",
+            1,
+        ),
+        "the scene is empty",
     ),
     "H3 audio section": (
         lambda s: s.replace(
@@ -938,6 +1049,33 @@ def report_items(tmp_path, category, text, level):
     return [m for lvl, m in report(tmp_path, category, text).items if lvl == level]
 
 
+def test_building_blocks_over_six_rows_is_warned_about(tmp_path):
+    rows = "".join(
+        f"| {{stack}}`Satz {i} … \\| Sentence {i} …` | A frame. |\n" for i in range(4)
+    )
+    text = fixture("writing").replace(
+        "| {stack}`Mit freundlichen Grüßen",
+        rows + "| {stack}`Mit freundlichen Grüßen",
+        1,
+    )
+    assert errors(tmp_path, "writing", text) == []
+    warnings = report_items(tmp_path, "writing", text, "WARN")
+    assert any("'Building blocks' holds 7 phrases" in m for m in warnings), warnings
+
+
+def test_building_blocks_of_six_rows_is_not_warned_about(tmp_path):
+    rows = "".join(
+        f"| {{stack}}`Satz {i} … \\| Sentence {i} …` | A frame. |\n" for i in range(3)
+    )
+    text = fixture("writing").replace(
+        "| {stack}`Mit freundlichen Grüßen",
+        rows + "| {stack}`Mit freundlichen Grüßen",
+        1,
+    )
+    warnings = report_items(tmp_path, "writing", text, "WARN")
+    assert not any("Building blocks" in m for m in warnings), warnings
+
+
 def test_a_how_to_article_without_a_target_title_is_warned_about(tmp_path):
     text = fixture("how-to").replace("target-title: Jemanden begrüßen\n", "", 1)
     assert errors(tmp_path, "how-to", text) == []
@@ -975,7 +1113,7 @@ def test_a_culture_note_heading_is_warned_about_and_points_to_the_directive(tmp_
 
 @pytest.mark.parametrize(
     ("category", "anchor"),
-    [("grammar", "\n## Accusative"), ("writing", "\n## Summary")],
+    [("grammar", "\n## Accusative"), ("writing", "\n## Example: Asking")],
 )
 def test_a_culture_note_may_sit_in_a_grammar_or_writing_article(
     tmp_path, category, anchor

@@ -206,6 +206,9 @@ components:
   # Culture notes: the culture-note directive, in how-to, grammar and writing.
   max_culture_notes: 3
   culture_note_max_words: 80
+  # A scene: who writes to whom and why, or who is where.
+  scene_max_sentences: 2
+  scene_max_words: 50
 
 # The render check in `ol check`: no page scrolls sideways at this width.
 render:
@@ -305,16 +308,20 @@ types:
     listen_bullet_max_words: 30
 
   writing:
-    # Each example holds the model text, a note on it and, last, its track.
+    # Building blocks comes first: the reusable frames of the text type. Each
+    # example then opens on its :::{scene}, holds a note on why the text works
+    # and closes on its track, which the app draws as the model text.
     sections:
+      - heading: Building blocks
       - match: "^Example: [A-Z]"
         label: "Example: <Situation>"
         count: [1, 2]
-      - heading: Building blocks
       - heading: Summary
       - heading: Related articles
         count: [0, 1]
     example_note_max_words: 60
+    # Building blocks holds the frames, not the model text cut into rows.
+    building_blocks_max_rows: 6
     require_examples_div: false
     require_summary_admonitions: true
     require_common_mistakes: true

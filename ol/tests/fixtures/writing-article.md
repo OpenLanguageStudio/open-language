@@ -11,13 +11,19 @@ A formal email in German runs on a fixed frame: a greeting, one clear request, a
 
 The frame matters more than the words inside it. A German reader expects the request early and stated politely, then a reason, then the sign-off. Each part has a stock phrase, so an email at this level needs little else.
 
+## Building blocks
+
+| Phrase | Notes |
+|---|---|
+| {stack}`Sehr geehrte Frau … \| Dear Ms …` | The formal greeting. |
+| {stack}`Ich möchte gern … \| I would like to …` | The request, early and polite. |
+| {stack}`Mit freundlichen Grüßen \| Yours sincerely` | The formal closing. |
+
 ## Example: Asking for time off
 
-Anna needs a week off in August and writes to Frau Weber.
-
-> Sehr geehrte Frau Weber,
->
-> ich möchte gern im August eine Woche Urlaub nehmen.
+:::{scene}
+Anna needs a week off in August and writes to her boss, Frau Weber.
+:::
 
 The request comes first, politely framed with *ich möchte gern*.
 
@@ -41,13 +47,6 @@ Anna Kowalska
 : Yours sincerely,
 : Anna Kowalska
 :::
-
-## Building blocks
-
-| Phrase | Notes |
-|---|---|
-| {stack}`Sehr geehrte Frau Weber \| Dear Ms Weber` | The formal greeting. |
-| {stack}`Mit freundlichen Grüßen \| Yours sincerely` | The formal closing. |
 
 ## Summary
 

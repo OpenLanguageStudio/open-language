@@ -193,7 +193,7 @@ def setup(app):
     """Register the directive, the page's other parts and the hooks.
 
     The other parts are the removal of bend comments, the ``ol-examples`` box, the link boxes, Related
-    articles, the skills, the culture note, the target-language title and the
+    articles, the skills, the culture note, the scene, the target-language title and the
     drawing of wanted pages.
 
     The hooks match duplicates with their tracks.
@@ -208,6 +208,7 @@ def setup(app):
     app.setup_extension("ol.docs.related")
     app.setup_extension("ol.docs.skills")
     app.setup_extension("ol.docs.culture_note")
+    app.setup_extension("ol.docs.scene")
     app.setup_extension("ol.docs.target_title")
     app.setup_extension("ol.docs.heading_subtitle")
     app.setup_extension("ol.docs.wanted")
