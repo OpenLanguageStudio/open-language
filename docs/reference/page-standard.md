@@ -151,7 +151,8 @@ Terms that are only a German word being taught, such as *der* or *Konjunktiv II*
 A page is built from the components in [components](components.md), which shows how to write each one. The kit is small on purpose: a reader who has seen one page knows what every box, table and card on the next one means.
 
 - A page uses no directive and no role that the components page does not list. [V: an unlisted directive or role is an error]
-- A component that the components page limits to some pages appears on those pages only: card grids on index pages and the Introduction, the block quote in writing, forms tables in grammar, interface roles on How to use and Contributing. [V]
+- A component that the components page limits to some pages appears on those pages only: card grids on index pages and the Introduction, the scene in writing and situation articles, forms tables in grammar, interface roles on How to use and Contributing. [V]
+- No page holds a block quote. A writing example's situation is a scene. [V]
 - Inline, a page has no footnotes, no strikethrough, no highlighted span and no abbreviation role. [V]
 - A paragraph is never made of bold text alone, such as `**Examples:**`. A label that is needed is an H3, where the category's template names one; otherwise the block speaks for itself. [V]
 
@@ -227,7 +228,7 @@ One everyday scene, heard. A situation article shows a how-to goal reached and t
 | 1 | Front matter `how-to:` | One to three links to how-to articles at the article's level or below, in the form `/a1/how-to/introduce-yourself.md`. [V] |
 | 2 | Lead | One or two sentences, aiming for 20 to 50 words, setting the scene: who, where, what is happening. There is no opening paragraph. [V] |
 | 3 | Related articles | The how-to articles named in `how-to:` are linked under Related articles, at the end of the page. The retired `:::{how-to-links}` box is allowed straight after the lead and is warned about. [V] |
-| 4 | The scene | One `dialogue`, `correspondence` or `passage` block, or two for two versions of one scene, straight after the lead (and the retired box), before the first H2, with no heading. A dialogue has 6 to 20 lines. [V] |
+| 4 | The scene | One `dialogue`, `correspondence` or `passage` block, or two for two versions of one scene, straight after the lead (and the retired box), before the first H2, with no heading. A `:::{scene}` of one or two sentences may stand before a block to set it. A dialogue has 6 to 20 lines. [V] |
 | 5 | `## What to listen for` | Two to four bullets of 30 words or fewer, each pointing at one line of the scene. [V] |
 | 6 | Closing | Related articles, optional. |
 
@@ -238,9 +239,11 @@ A situation article has no tables, no examples boxes, no Key points and no Commo
 | Order | Section | Rule |
 |---|---|---|
 | 1 | Opening | The lead and the opening paragraph: what the text type is and when it is needed. |
-| 2 | `## Example: <Situation>` | The model text, a note of 60 words or fewer on why it works, and its track, the section's last block. No H3. One or two examples. The model text has 60 words or more. [V] |
-| 3 | `## Building blocks` | The phrases that frame the register. |
+| 2 | `## Building blocks` | A `Phrase \| Notes` phrase table of the 4 to 6 frames a learner reuses in their own text of this type, with … where their own content goes: *Seit … ist … kaputt*. It is never the model text cut into rows. [V: the section and its place] [V: warning over 6 rows] [R: frames, not the text] |
+| 3 | `## Example: <Situation>` | A `:::{scene}` of one or two sentences, 50 words or fewer, on who writes to whom and why, then a note of 60 words or fewer on why the text works, then the track, the section's last block. Nothing else: the app draws the model text from the track, so no block quote repeats it. No H3. One or two examples. The model text has 60 words or more. An exchange of messages is `:mode: correspondence`. [V] |
 | 4 | Closing | Summary, Related articles. |
+
+A scene stands at the top of an Example section and nowhere else in a writing article. [V]
 
 ### Vocabulary
 

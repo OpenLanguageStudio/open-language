@@ -52,7 +52,7 @@ OL-C2: {severity: error, summary: "A role is one of the components."}
 OL-C3: {severity: error, summary: "No inline markup the components leave out: footnotes, strike-through and the like."}
 OL-C4: {severity: error, summary: "No dropdown directive: nothing on a page is collapsible."}
 OL-C5: {severity: error, summary: "No ':class: dropdown' on a notice: a notice is always open."}
-OL-C6: {severity: error, summary: "A block quote holds the model text of a writing article and nothing else."}
+OL-C6: {severity: error, summary: "A page holds no block quote: a writing example opens on a scene."}
 OL-C7: {severity: error, summary: "A directive is one of the components."}
 OL-C8: {severity: error, summary: "Only the named notices carry a title."}
 OL-C9: {severity: error, summary: "A titled notice takes its own :class:."}
@@ -89,6 +89,9 @@ OL-C39: {severity: error, summary: "An examples box carries at most `max_roles_p
 OL-C40: {severity: error, summary: "An examples box names its presenters, and a dialogue box is one short exchange."}
 OL-C41: {severity: error, summary: "A page of the category has an ':::{ol-examples}' box."}
 OL-C42: {severity: warning, summary: "Example pairs are an ':::{ol-examples}' box, not bullets."}
+OL-C43: {severity: error, summary: "A scene takes no title and no options."}
+OL-C44: {severity: error, summary: "A scene holds its sentences and nothing else."}
+OL-C45: {severity: error, summary: "A scene is at most `scene_max_sentences` sentences and `scene_max_words` words."}
 
 OL-F1: {severity: error, summary: "A page has YAML front matter."}
 OL-F2: {severity: error, summary: "The front matter parses."}
@@ -264,7 +267,7 @@ OL-S85: {severity: error, summary: "The content type can be read from the path, 
 OL-S86: {severity: error, summary: "A file name is English, without umlauts or ß."}
 OL-S87: {severity: error, summary: "The file name of a writing, vocabulary or topics article ends in a running number."}
 OL-S88: {severity: error, summary: "The how-to box stands straight after a situation's lead."}
-OL-S89: {severity: error, summary: "Only the how-to box and the scene's audio blocks stand before a situation's first section."}
+OL-S89: {severity: error, summary: "Only the how-to box, a scene and the scene's audio blocks stand before a situation's first section."}
 OL-S90: {severity: error, summary: "A situation has one how-to box."}
 OL-S91: {severity: error, summary: "The retired situations and how-to boxes are gone where Related articles draws the links."}
 OL-S92: {severity: warning, summary: "The retired situations and how-to boxes are removed."}
@@ -280,3 +283,6 @@ OL-S101: {severity: error, summary: "The situations box stands only on an articl
 OL-S102: {severity: error, summary: "'When to use it' and the situations box do not stand together."}
 OL-S103: {severity: error, summary: "An article has one situations box."}
 OL-S104: {severity: error, summary: "The situations box stands in the opening."}
+OL-S105: {severity: error, summary: "Each Example section of a writing article opens on a scene."}
+OL-S106: {severity: error, summary: "A scene in a writing article stands only at the top of an Example section."}
+OL-S107: {severity: warning, summary: "Building blocks holds at most `building_blocks_max_rows` phrases."}

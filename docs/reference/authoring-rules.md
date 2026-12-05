@@ -48,6 +48,8 @@ Each level has up to six categories, each a directory directly under the level: 
 
 **Writing.** One everyday scenario, in one register. There is no "The task" section, and no heading starts "Model text:". A levels cover emails, short messages and postcards. B levels add formal text types. A model text is written in flowing sentences to be read aloud, and it reaches its length with content, never filler.
 
+The page runs Opening, Building blocks, the Example sections, Summary and Related articles. `## Building blocks` comes before the first example: a `Phrase | Notes` phrase table of the 4 to 6 frames a learner reuses in their own text of this type, with … where their own content goes (*Seit … ist … kaputt*, not *Seit gestern ist die Heizung kaputt*). It is never the model text cut into rows, and over 6 rows is warned about. Each example opens on a `:::{scene}` of one or two sentences, 50 words or fewer, on who writes to whom and why, then a note of 60 words or fewer on why the text works, then the track. The app draws the model text from the track, so the page holds no block quote of it. An exchange of messages is `:mode: correspondence`.
+
 ## Phrase tables
 
 A table of phrases earns its place through its Notes column. Phrases with nothing to note go in an `ol-examples` block, which also makes them playable, and a table whose Notes cells are all empty fails. A table of phrases has two columns, `Phrase` and `Notes`, and no table has a column for the translation. A phone has no room for three. Each phrase uses the `stack` role, which shows the translation beneath the phrase:
@@ -67,7 +69,7 @@ The app labels every track, so no page has a heading for one.
 1. No heading, H2 or H3, on any page is titled "Hear it in practice". `ol validate` fails the page, even a page in the baseline.
 2. A track closes the section it practises. In grammar and how-to, a body section may end in its audio block, or in two of them: a page with a formal and an informal track gives each its own section and puts the track at the end of it, rather than stacking the tracks at the end of the page. A track that practises the whole page closes the last body section, just before the Summary. A grammar or how-to page has at least one track in its body.
 3. In a vocabulary or topics pack, `## The words` holds the table or tables and then the track, and nothing else.
-4. In writing, each `## Example: <Situation>` is the model text, the note on it, and its track, in that order. The audio block is the section's last block.
+4. In writing, each `## Example: <Situation>` is its `:::{scene}`, the note on why the text works, and its track, in that order. The audio block is the section's last block, and the app draws the model text from it, so no block quote repeats the text.
 5. In a situation, the scene's dialogue, correspondence or passage block follows the lead, after the retired how-to-links box where a page still has one, and stands before `## What to listen for`.
 
 A track written by an `examples` or `pairs` block carries 12 to 30 examples, about 20 for a 70 second track. A vocabulary or topics pack's track has no maximum and runs long on purpose, 40 to 60 lines or more: under 20 is a warning. Each half of a pair counts as one example. A `dialogue`, `passage` or `correspondence` block has no example count, so a text-message exchange of three to five examples is a whole track.

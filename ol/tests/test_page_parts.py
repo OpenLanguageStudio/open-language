@@ -1,4 +1,4 @@
-"""The build draws the title's subtitle, culture notes and wanted pages."""
+"""The build draws the title's subtitle, culture notes, scenes and wanted pages."""
 
 from __future__ import annotations
 
@@ -144,6 +144,31 @@ class TestCultureNote:
         assert "div.note_border-TeXcolor={HTML}{6B3D99}" in tex
         assert "\\begin{sphinxadmonition}{note}" in tex
         assert "\\end{sphinxadmonition}}" in tex
+
+
+SCENE = ":::{scene}\nJulia's heating stops, and she writes to *Herr Braun*.\n:::\n"
+
+
+class TestScene:
+    def test_it_is_its_sentences_in_a_container_of_its_own(self, build):
+        html = build(f"# Email\n\nThe lead.\n\n## Example: Heating\n\n{SCENE}").html()
+        assert '<div class="ol-scene docutils container">' in html
+        assert "Julia’s heating stops" in html or "Julia's heating stops" in html
+        assert "admonition" not in html
+
+    def test_the_latex_output_draws_its_sentences(self, build):
+        tex = build(f"# Email\n\nThe lead.\n\n{SCENE}", "latex").latex()
+        assert "heating stops" in tex
+
+    def test_the_stylesheet_sets_it_apart(self):
+        css = (
+            Path(__file__).parents[1] / "docs" / "_static" / "page-parts.css"
+        ).read_text(encoding="utf-8")
+        rule = css[css.index(".ol-scene {") :]
+        rule = rule[: rule.index("}")]
+        assert "font-style: italic" in rule
+        assert "border-left: 2px solid var(--rule-strong" in rule
+        assert "color: var(--text-muted" in rule
 
 
 class TestWantedPages:

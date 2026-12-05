@@ -135,9 +135,13 @@ GRAMMAR = {
         before(SECTION_2, "```{glossary}\nNoun\n  A word.\n```\n\n"),
         "the glossary is on the Terminology page",
     ),
-    "a block quote outside writing": (
+    "a block quote": (
         before(SECTION_2, "> Der Hafen ist groß.\n\n"),
-        "a block quote holds the model text of a writing article",
+        "a block quote: a page holds no block quote",
+    ),
+    "a scene in a grammar article": (
+        before(SECTION_2, ":::{scene}\nAnna is at the station.\n:::\n\n"),
+        "scene on this page: a scene is for writing and situation articles",
     ),
     # Hidden content.
     "a collapsible": (
