@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-05
+
+### Changed: checks that can fail content that passed 0.29.0 (breaking)
+
+- A writing article runs Opening, `## Building blocks`, the `## Example: ...` sections, Summary and Related articles. Building blocks now comes before the first example, and a page with it after the examples fails as out of order (`OL-S45`).
+- Each `## Example: ...` section of a writing article opens on a `:::{scene}`, then holds the note on why the text works, then the track (`OL-S105`).
+- No page holds a block quote (`OL-C6`). The app draws a writing article's model text from its track, so the quote showed the text twice. In a writing article the message points at `:::{scene}`.
+
+### Added
+
+- The `scene` directive: one or two sentences, 50 words or fewer, on who writes to whom and why, or who is where. It has no title and no options, and holds its sentences and nothing else (`OL-C43` to `OL-C45`). It opens each Example of a writing article, and a situation article may set its scene with one before a track. Anywhere else it fails (`OL-C10`, `OL-S106`). The site draws it in italics, in the muted text colour, behind a thin rule in the border colour, so it reads as neither body text nor a notice.
+- `## Building blocks` over 6 phrases is warned about (`OL-S107`): it holds the 4 to 6 frames a learner reuses, with … for their own content, not the model text cut into rows.
+
+### Changed
+
+- The writing template follows the new shape: Building blocks first, a scene, the note and the track in each example, and an example of `:mode: correspondence` for an exchange of messages. The page standard, the authoring rules and the components reference describe the same shape, and the components reference has an entry for the scene.
+
 ## [0.29.0] - 2026-12-04
 
 ### Added

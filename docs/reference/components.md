@@ -29,16 +29,16 @@ This page shows how to write each component. How many a page may hold, and where
 | Notice | `:::{tip}` and three others | A fact set apart from the text: a nuance, a memory aid, a trap. |
 | Titled notice | `:::{admonition} Common mistakes` | Prerequisites, Common mistakes and Key points, and When to use it on a how-to article. No other title. |
 | Culture note | `:::{culture-note}` | A short, concrete note on how people live with the language. How-to, grammar and writing. |
+| Scene | `:::{scene}` | One or two sentences on who writes to whom and why, or who is where. It opens each Example of a writing article, and may set the scene on a situation article. |
 | Phrase table | Markdown pipe table | Phrases with something to note, two columns. |
 | Forms table | Markdown pipe table | A paradigm: forms by gender, person or case. Grammar only. |
-| Block quote | `> ...` | The model text in a writing article. |
 | Tabs | `::::{tab-set}` | One set of phrases in two or three versions: *du* and *Sie*, spoken and written. |
 | Card grid | `::::{grid} 1 1 2 2` | The way into the pages below an index page. Index pages and the Introduction only. |
 | Toctree | `` ```{toctree} `` | The menu. Index pages only. |
 
 The full list, which `ol validate` holds a page to:
 
-- **Directives:** `ol-examples`, `audio-examples`, `note`, `tip`, `important`, `warning`, `admonition` (the three titles only), `culture-note` in how-to, grammar and writing, `skills` on level pages, `situations` on how-to articles and `how-to-links` on situation articles (both retired: see below), `tab-set`, `tab-item`, `grid`, `grid-item-card`, `toctree`, and `glossary` on the Terminology page.
+- **Directives:** `ol-examples`, `audio-examples`, `note`, `tip`, `important`, `warning`, `admonition` (the three titles only), `culture-note` in how-to, grammar and writing, `scene` in writing and situation articles, `skills` on level pages, `situations` on how-to articles and `how-to-links` on situation articles (both retired: see below), `tab-set`, `tab-item`, `grid`, `grid-item-card`, `toctree`, and `glossary` on the Terminology page.
 - **Roles:** the language repository's marking roles, `stack`, `term`, `level` and `bdg-light`; on How to use and Contributing also `kbd`, `guilabel`, `menuselection`, `file`, `command` and `samp`.
 
 ## Inline
@@ -231,6 +231,28 @@ At work, Germans often give only their surname: *Müller*, with a handshake.
 
 `hint`, `caution`, `attention`, `danger`, `error`, `seealso`, `todo` and the version notes never appear. `hint` and `caution` repeat `tip` and `warning`. `danger` and `error` say something cannot be undone, which nothing in a language course is, and a red alarm box makes a learner anxious about a slip that costs nothing. [Rule](page-standard.md#notices)
 
+### Scene
+
+A scene sets the situation in one or two sentences, 50 words or fewer: who writes to whom and why, or who is where. It has no title and no options, and it holds its sentences and nothing else: no list, no notice, no other directive.
+
+```markdown
+## Example: The heating is broken
+
+:::{scene}
+Julia shares a flat in Wedding. One cold November morning the heating stops, and she writes to the landlord, Herr Braun.
+:::
+
+The *Betreff* names the problem, so Herr Braun knows what it is about before he opens the email.
+
+:::{audio-examples}
+...
+:::
+```
+
+In a writing article it is the first block of every `## Example: ...` section, followed by the note on why the text works and then the track. The app draws the model text from the track, so the page shows no other copy of it. A situation article may set its scene the same way, before its track. A scene stands nowhere else.
+
+The site draws it set apart from the prose: italic, in the muted text colour, behind a thin rule in the border colour, with no box and no title, so it reads as neither body text nor a notice. A block quote is not used for it, or for anything else. [Rule](page-standard.md#writing)
+
 ### Tables
 
 A table is a Markdown pipe table, so the checks can count its columns. A phrase table has two columns, Phrase and Notes, with the translation stacked in the first. It earns its place through its Notes column: a table whose Notes cells are all empty fails, and its phrases go in an example block instead, where they also play. A forms table, in grammar only, leaves its first header cell empty and names each row in the first column:
@@ -243,10 +265,6 @@ A table is a Markdown pipe table, so the checks can count its columns. A phrase 
 ```
 
 The [page standard](page-standard.md#tables) holds the column limits.
-
-### Block quote
-
-A block quote holds the model text of a writing article, under its `## Example: ...` heading, with the text's own line breaks. It is used for nothing else.
 
 ### Tabs
 
@@ -314,8 +332,8 @@ The [page standard](page-standard.md) gives every page's sections in order, and 
 | Flat category index, subcategory index | Lead, visible toctree. |
 | Grammar article | Opening paragraphs, Prerequisites, form and use sections with forms tables, example blocks and a notice or culture note where one helps, each ending in its track where it has one, Common mistakes, the last body section closed by a track for the whole page where there is one, Summary with Key points, Related articles. |
 | How-to article | `target-title:`, the lead and an optional opening paragraph, Prerequisites, the When to use it notice linking the scene pages, then one section for each function of the goal, each opening on its phrase table (or one tab set) and closing on its `examples` track, culture notes where they fit, Summary, Related articles. |
-| Situation article | Lead, then one or two dialogue, correspondence or passage blocks, What to listen for as a list, Related articles. |
-| Writing article | Opening paragraphs, Prerequisites, one or two Example sections each with a block quote, its note and its track, Building blocks as a phrase table, Summary, Related articles. |
+| Situation article | Lead, then one or two dialogue, correspondence or passage blocks, each after a scene where one helps, What to listen for as a list, Related articles. |
+| Writing article | Opening paragraphs, Prerequisites, Building blocks as a phrase table of four to six frames, one or two Example sections each with a scene, its note and its track, Summary, Related articles. |
 | Vocabulary article | The words as one word table and then the track, Related articles. |
 | Topics article | The words as one to three word tables and then the track, Related articles. |
 
@@ -328,6 +346,7 @@ Everything else in the kitchen sink stays out of a Coursebook page. This page ca
 | Headings below H3 | A page that needs them is two pages. |
 | Bullet lists nested more than one level, task lists | A list that deep is a table or two sections. |
 | Definition lists outside an example block, field lists, option lists | They look like example blocks and are not spoken. |
+| Block quotes | The app draws a writing article's model text from its track, so a quote of it shows the text twice. The situation an example is written in is a scene. |
 | Epigraph, pull quote, highlights, line block | Decoration. A learner came for one problem. |
 | Topic, sidebar, rubric, horizontal rule | A sidebar squeezes the text column to half on a tablet. The rest stand in for headings, which the on-this-page list cannot reach. |
 | Footnotes, citations | They send a reader on a phone to the foot of the page and back. An aside goes in brackets or a note. |

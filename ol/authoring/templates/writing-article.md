@@ -43,13 +43,23 @@ Before reading this article, make sure you are comfortable with:
 :::
 <!-- CONDITIONAL: at most 3 links, omit unless genuinely required. -->
 
+## Building blocks
+
+| Phrase | Notes |
+|---|---|
+| {stack}`{{frame with … for the learner's own words}} \| {{translation}}` | {{where it goes in the text, or what changes}} |
+<!-- Four to six frames the learner reuses in their own text of this type,
+     each with … where their own content goes: Seit … ist … kaputt, not
+     Seit gestern ist die Heizung kaputt. Never the model text cut into rows:
+     the track below already shows the whole text. Over six rows is a warning. -->
+
 ## Example: {{Situation, with a capital: "Accepting an invitation"}}
 
-{{1-2 sentences setting the situation: who writes to whom, and why.}}
+:::{scene}
+{{One or two sentences, 50 words or fewer: who writes to whom, and why.}}
+:::
 
-> {{The model text, with its line breaks}}
-
-{{A note of 60 words or fewer on why it works.}}
+{{A note of 60 words or fewer on why the text works.}}
 
 :::{audio-examples}
 :track: {{level_lc}}/writing/{{example-name}}
@@ -59,24 +69,34 @@ Before reading this article, make sure you are comfortable with:
 :presenters: {{presenter-slug}}
 
 {{Model text line 1}}
-{{Model text line 2}}
 : {{Translation line 1}}
+
+{{Model text line 2}}
 : {{Translation line 2}}
 :::
-<!-- One or two "## Example: <Situation>" sections, each ending in its track:
-     a complete at-level model text of 60 words or more, read aloud, after
-     the note. No H3s: the app labels the track. Each block writes its own track, so give each a
-     name of its own in :track: (see templates/audio-examples-block.md);
-     :mode: passage keeps the text's line breaks on the page and in the audio, and
-     a blank line inside the text or its translation is a paragraph break. The
-     presenter wrote the text, so write it for their life. An exchange of
-     messages between presenters is :mode: correspondence. -->
+<!-- One or two "## Example: <Situation>" sections. Each is the scene, the
+     note and then its track, in that order, and nothing else: no block quote,
+     because the app draws the model text from the track. The track is a
+     complete at-level model text of 60 words or more, read aloud. No H3s: the
+     app labels the track. Each block writes its own track, so give each a
+     name of its own in :track: (see templates/audio-examples-block.md).
+     :mode: passage keeps the text's line breaks on the page and in the audio,
+     and a blank line inside the text or its translation is a paragraph break.
+     The presenter wrote the text, so write it for their life.
+     An exchange of messages is :mode: correspondence, with one presenter for
+     each writer and each message under its writer's slug:
 
-## Building blocks
+     :mode: correspondence
+     :presenters: emilia, roman
 
-| Phrase | Notes |
-|---|---|
-| {stack}`{{phrase}} \| {{translation}}` | {{where it goes in the text}} |
+     emilia:
+     {{First message}}
+     : {{Its translation}}
+
+     roman:
+     {{The reply}}
+     : {{Its translation}}
+-->
 
 ## Summary
 

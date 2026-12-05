@@ -14,6 +14,7 @@ from pathlib import Path
 from ol.authoring.components import (
     CULTURE_NOTE,
     FREE_NOTICES,
+    SCENE,
     WHEN_TO_USE,
     cards,
     options,
@@ -1005,17 +1006,46 @@ def _trailing_tracks(blocks: list[Block]) -> int:
     return end
 
 
-def check_writing(rep, found):
-    """Each example is its model text, a short note, and its track at the end."""
-    limit = SPECS["types"]["writing"]["example_note_max_words"]
+def check_writing(rep, found, opening):
+    """Building blocks first, then each example: its scene, a short note, its track.
+
+    The app draws the model text from the track, so an example opens on a
+    ``:::{scene}`` and shows no copy of the text. A scene stands nowhere else.
+
+    Args:
+        rep: The page's report.
+        found: The article's H2 sections.
+        opening: The blocks before the first H2.
+    """
+    spec = SPECS["types"]["writing"]
+    limit = spec["example_note_max_words"]
+    for block in walk(opening):
+        if block.is_directive(SCENE):
+            _misplaced_scene(rep, block)
     for section in found:
+        if section.title == "Building blocks":
+            check_building_blocks(rep, section, spec["building_blocks_max_rows"])
         if not section.title.startswith("Example: "):
+            for block in section.walk():
+                if block.is_directive(SCENE):
+                    _misplaced_scene(rep, block)
             continue
+        first = section.blocks[0] if section.blocks else None
+        opens = first is not None and first.is_directive(SCENE)
+        if not opens:
+            rep.error(
+                f"line {section.line}: '{section.title}' opens on ':::{{scene}}': "
+                "one or two sentences on who writes to whom and why",
+                code="OL-S105",
+            )
+        for block in walk(section.blocks[1:] if opens else section.blocks):
+            if block.is_directive(SCENE):
+                _misplaced_scene(rep, block)
         end = _trailing_tracks(section.blocks)
         if end == len(section.blocks):
             rep.error(
                 f"line {section.line}: '{section.title}' ends in its track: put the "
-                "audio block after the model text and its note",
+                "audio block after the scene and its note",
                 code="OL-A17",
             )
         before = section.blocks[:end]
@@ -1023,11 +1053,10 @@ def check_writing(rep, found):
             if _is_track(block):
                 rep.error(
                     f"audio block (line {block.line}) inside '{section.title}': "
-                    "the track closes the example, after the model text and its note",
+                    "the track closes the example, after the scene and its note",
                     code="OL-A18",
                 )
-        quotes = [i for i, block in enumerate(before) if block.kind == "quote"]
-        note = before[quotes[-1] + 1 :] if quotes else before
+        note = before[1:] if opens else before
         words = sum(
             word_count(plain(block.text)) for block in note if block.kind == "paragraph"
         )
@@ -1037,6 +1066,26 @@ def check_writing(rep, found):
                 f"words (maximum {limit})",
                 code="OL-S55",
             )
+
+
+def _misplaced_scene(rep, block):
+    rep.error(
+        f"line {block.line}: a scene opens an '## Example: ...' section and "
+        "stands nowhere else in a writing article",
+        code="OL-S106",
+    )
+
+
+def check_building_blocks(rep, section, most):
+    """Building blocks holds the reusable frames, not the model text cut into rows."""
+    rows = sum(len(block.rows) for block in section.walk() if block.kind == "table")
+    if rows > most:
+        rep.warn(
+            f"line {section.line}: 'Building blocks' holds {rows} phrases (aim for "
+            f"4 to {most}): give the frames the learner reuses, with ... for their "
+            "own content, not the model text line by line",
+            code="OL-S107",
+        )
 
 
 def _check_word_table(rep, table, ctype):
@@ -1185,7 +1234,6 @@ CATEGORY_CHECKS = {
     "grammar": check_grammar,
     "how-to": check_how_to,
     "situations": check_situation,
-    "writing": check_writing,
     "vocabulary": lambda rep, found: check_word_pack(rep, found, "vocabulary"),
     "topics": lambda rep, found: check_word_pack(rep, found, "topics"),
 }
@@ -1233,7 +1281,10 @@ def check_article(rep, body, fm, ctype, spec, context):
         check_section_tracks(rep, found)
     check_related(rep, blocks, found)
     check_retired_boxes(rep, blocks, fm)
-    CATEGORY_CHECKS[ctype](rep, found)
+    if ctype == "writing":
+        check_writing(rep, found, opening)
+    else:
+        CATEGORY_CHECKS[ctype](rep, found)
     if ctype == "situations":
         check_situation_opening(rep, opening, blocks)
     if ctype == "how-to" and context.get("path") is not None:
