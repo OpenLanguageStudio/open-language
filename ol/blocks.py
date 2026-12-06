@@ -48,6 +48,9 @@ MODES: dict[str, tuple[int, int | None]] = {
     "passage": (1, 1),
     "correspondence": (2, None),
 }
+#: How a block's examples are shown on a Coursebook page: ``sheet`` keeps them in
+#: the player, ``inline`` draws them on the page under the block's head.
+DISPLAYS: tuple[str, ...] = ("sheet", "inline")
 #: The modes in which the body names who says each example.
 NAMED_MODES: frozenset[str] = frozenset({"dialogue", "correspondence"})
 
@@ -75,6 +78,8 @@ class Block:
             its presenter and group.
         mode: The ``:mode:``, one of ``MODES`` unless the block is refused as
             ``unknown_mode``. ``examples`` when the block gives none.
+        display: The ``:display:``, one of ``DISPLAYS`` unless the block is
+            refused as ``unknown_display``. ``sheet`` when the block gives none.
         presenters: The ``:presenters:`` slugs, in the order the block lists
             them. The first speaks the track's spoken title.
         duplicate: Whether the block carries ``:duplicate:``.
@@ -89,6 +94,7 @@ class Block:
     tags: tuple[str, ...]
     examples: tuple[Example, ...]
     mode: str
+    display: str
     presenters: tuple[str, ...]
     duplicate: bool
     refusals: tuple[str, ...]
@@ -132,7 +138,8 @@ class Refusal:
     DETAILS: ClassVar[dict[str, str]] = {
         "unknown_option": (
             "The block has an option it does not take. A block takes :track:, "
-            ":title:, :title-en:, :tags:, :mode:, :presenters: and :duplicate:."
+            ":title:, :title-en:, :tags:, :mode:, :display:, :presenters: and "
+            ":duplicate:."
         ),
         "bad_address": (
             "The block has no :track:, or its value is not a level, a category "
@@ -142,6 +149,7 @@ class Refusal:
             "The block's :mode: is not examples, pairs, dialogue, passage or "
             "correspondence."
         ),
+        "unknown_display": "The block's :display: is not sheet or inline.",
         "missing_examples": (
             "The block gives no examples and is not a :duplicate:. Add the "
             "examples, or add :duplicate: if another block writes the track."
@@ -207,7 +215,16 @@ class BlockReader:
 
     DIRECTIVE: ClassVar[str] = "audio-examples"
     OPTIONS: ClassVar[frozenset[str]] = frozenset(
-        {"track", "title", "title-en", "tags", "mode", "presenters", "duplicate"}
+        {
+            "track",
+            "title",
+            "title-en",
+            "tags",
+            "mode",
+            "display",
+            "presenters",
+            "duplicate",
+        }
     )
     SLUG: ClassVar[re.Pattern] = re.compile(r"[-a-z0-9_]+")
     #: A body line that names a presenter: a slug and a colon, then the sentence
@@ -255,6 +272,7 @@ class BlockReader:
             tags=tuple(tag for tag in tags if tag),
             examples=(),
             mode=mode,
+            display=(options.get("display") or "").strip() or "sheet",
             presenters=tuple(slug for slug in listed if slug),
             duplicate="duplicate" in options,
             refusals=(),
@@ -287,7 +305,8 @@ class BlockReader:
 
         A block with a bad address earns nothing more, because it names no
         track to check against, and nor does a block with an unknown mode,
-        because its body is not read.
+        because its body is not read. An unknown display is reported beside
+        any other refusal, as it does not change how the body is read.
 
         Args:
             block: The block as read, with no refusals yet.
@@ -299,6 +318,8 @@ class BlockReader:
         found = []
         if set(options) - self.OPTIONS:
             found.append("unknown_option")
+        if block.display not in DISPLAYS:
+            found.append("unknown_display")
         if block.address is None:
             found.append("bad_address")
         elif block.mode not in MODES:

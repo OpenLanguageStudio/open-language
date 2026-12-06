@@ -66,6 +66,7 @@ Before reading this article, make sure you are comfortable with:
 :title: {{NATIVE_TITLE}}
 :title-en: {{ENGLISH_TITLE}}
 :mode: passage
+:display: inline
 :presenters: {{presenter-slug}}
 
 {{Model text line 1}}
@@ -80,6 +81,8 @@ Before reading this article, make sure you are comfortable with:
      complete at-level model text of 60 words or more, read aloud. No H3s: the
      app labels the track. Each block writes its own track, so give each a
      name of its own in :track: (see templates/audio-examples-block.md).
+     :display: inline draws the text on the page, since a letter or an email
+     is read whole.
      :mode: passage keeps the text's line breaks on the page and in the audio,
      and a blank line inside the text or its translation is a paragraph break.
      The presenter wrote the text, so write it for their life.

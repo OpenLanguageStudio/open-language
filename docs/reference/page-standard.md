@@ -240,7 +240,7 @@ A situation article has no tables, no examples boxes, no Key points and no Commo
 |---|---|---|
 | 1 | Opening | The lead and the opening paragraph: what the text type is and when it is needed. |
 | 2 | `## Building blocks` | A `Phrase \| Notes` phrase table of the 4 to 6 frames a learner reuses in their own text of this type, with … where their own content goes: *Seit … ist … kaputt*. It is never the model text cut into rows. [V: the section and its place] [V: warning over 6 rows] [R: frames, not the text] |
-| 3 | `## Example: <Situation>` | A `:::{scene}` of one or two sentences, 50 words or fewer, on who writes to whom and why, then a note of 60 words or fewer on why the text works, then the track, the section's last block. Nothing else: the app draws the model text from the track, so no block quote repeats it. No H3. One or two examples. The model text has 60 words or more. An exchange of messages is `:mode: correspondence`. [V] |
+| 3 | `## Example: <Situation>` | A `:::{scene}` of one or two sentences, 50 words or fewer, on who writes to whom and why, then a note of 60 words or fewer on why the text works, then the track, the section's last block. Nothing else: the app draws the model text from the track, so no block quote repeats it. No H3. One or two examples. The model text has 60 words or more. An exchange of messages is `:mode: correspondence`. The track carries `:display: inline`, so the text is drawn on the page where it is read whole. [V] |
 | 4 | Closing | Summary, Related articles. |
 
 A scene stands at the top of an Example section and nowhere else in a writing article. [V]

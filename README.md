@@ -190,6 +190,7 @@ Ich bleibe zu Hause, weil ich krank bin.
 | `:tags:` | Words that say what the track is about, separated by commas |
 | `:presenters:` | The slugs of the presenters who say the track, separated by commas, in the order the mode gives them a meaning. Every block that writes carries it, and the first presenter speaks the spoken title. |
 | `:mode:` | How the examples are read and spoken: `examples` (the default), `pairs`, `dialogue`, `passage` or `correspondence` |
+| `:display:` | How a Coursebook page shows the examples: `sheet` (the default) keeps them in the player and draws nothing on the page, `inline` draws them on the page directly under the block's head. Use `inline` for a text the learner reads whole, such as a letter or an email. A `:duplicate:` block may carry it. |
 | `:duplicate:` | The block shows a track another block writes and writes nothing. It carries only `:track:` and, if wanted, `:tags:`. |
 
 The body holds the examples: a sentence, then its translation on the next line after `: `. A sentence and its translation are plain text, with no role markup, backticks or braces.
@@ -224,9 +225,10 @@ A block is refused with one of these codes:
 
 | Code | The block |
 |---|---|
-| `unknown_option` | has an option it does not take, such as the retired `:album:`, `:name:`, `:voice:`, `:spotify:` or `:youtube-music:` |
+| `unknown_option` | has an option it does not take, such as the retired `:album:`, `:name:`, `:voice:`, `:spotify:` or `:youtube-music:`. A block takes `:track:`, `:title:`, `:title-en:`, `:tags:`, `:mode:`, `:display:`, `:presenters:` and `:duplicate:`. |
 | `bad_address` | has no `:track:`, or one that is not three lower-case names separated by `/` |
 | `unknown_mode` | has a `:mode:` that is not one of the five. Its body is not read. |
+| `unknown_display` | has a `:display:` that is not `sheet` or `inline` |
 | `missing_examples` | gives no examples and has no `:duplicate:` |
 | `duplicate_writes` | has `:duplicate:` and gives examples, a title, an English title, a mode or presenters |
 | `missing_presenters` | writes its track and has no `:presenters:` |
