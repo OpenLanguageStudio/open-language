@@ -73,6 +73,7 @@ class TestBlockReader:
                 ),
             ),
             mode="examples",
+            display="sheet",
             presenters=("lina",),
             duplicate=False,
             refusals=(),
@@ -117,6 +118,33 @@ class TestBlockReader:
     def test_a_block_with_an_unknown_option_still_gives_its_track(self):
         block = read({"track": "a2/grammar/weil", "album": "a2/grammar/part-1"})
         assert block.address == "a2/grammar/weil"
+
+    def test_a_block_shows_in_the_sheet_unless_it_says_otherwise(self):
+        assert read(WEIL).display == "sheet"
+
+    def test_a_block_can_show_its_examples_inline(self):
+        block = read({**WEIL, "display": "inline"})
+        assert (block.display, block.refusals) == ("inline", ())
+
+    @pytest.mark.parametrize("value", ["", " ", None])
+    def test_an_empty_display_is_the_sheet(self, value):
+        block = read({**WEIL, "display": value})
+        assert (block.display, block.refusals) == ("sheet", ())
+
+    def test_display_is_not_an_unknown_option(self):
+        assert "unknown_option" not in read({**WEIL, "display": "sheet"}).refusals
+
+    @pytest.mark.parametrize("value", ["page", "Inline", "hidden"])
+    def test_a_display_that_is_not_sheet_or_inline_is_refused(self, value):
+        block = read({**WEIL, "display": value})
+        assert block.refusals == ("unknown_display",)
+
+    def test_a_duplicate_block_may_say_how_it_shows(self):
+        block = read(
+            {"track": "a2/grammar/weil", "duplicate": None, "display": "inline"},
+            body=[],
+        )
+        assert (block.display, block.refusals) == ("inline", ())
 
     def test_a_block_with_no_examples_is_missing_them(self):
         block = read({"track": "a2/grammar/weil", "title": "Weil"}, body=[])

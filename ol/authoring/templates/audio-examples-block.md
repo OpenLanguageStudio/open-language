@@ -19,7 +19,7 @@ heading: the app labels every track. No heading repeats its
 : {{English translation 2}}
 :::
 
-<!-- Options. A block takes these seven and no others:
+<!-- Options. A block takes these eight and no others:
 - :track: {{level}}/{{category}}/{{name}} : the track's address, in lower
   case. All three parts are always written: the name is never taken from
   the page. Never change an address once the track has audio.
@@ -48,6 +48,11 @@ heading: the app labels every track. No heading repeats its
   - correspondence (2 or more): messages back and forth. Each message opens
     with a line holding only its presenter's slug and a colon, such as
     'lina:', then its sentence lines, then its translation lines.
+- :display: : how the examples are shown on the page. Leave it out for sheet:
+  the examples stay in the player and are not drawn on the page. inline draws
+  them on the page directly under the block's head: use it for a text the
+  learner reads whole, such as a letter or an email. A :duplicate: block may
+  carry it.
 - :duplicate: : shows a track another block writes, on this page too. It
   carries :track: and, if wanted, :tags:, and nothing else: no examples, no
   title, no English title, no mode and no presenters.

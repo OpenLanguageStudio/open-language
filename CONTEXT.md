@@ -148,6 +148,11 @@ after another; `pairs`, a question and its answer; `dialogue`, a conversation;
 messages sent back and forth. A pair, an exchange or a message thread is the
 example's group.
 
+**Display**:
+How a block's examples are shown on a Coursebook page: `sheet`, the default,
+keeps them in the player and draws nothing on the page; `inline` draws them on
+the page directly under the block's head.
+
 **Duplicate block**:
 A block that shows a track another block writes. It carries `:duplicate:` and
 the track's address, and it writes nothing.

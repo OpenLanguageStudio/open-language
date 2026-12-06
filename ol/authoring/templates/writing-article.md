@@ -66,13 +66,17 @@ Before reading this article, make sure you are comfortable with:
 :title: {{NATIVE_TITLE}}
 :title-en: {{ENGLISH_TITLE}}
 :mode: passage
+:display: inline
 :presenters: {{presenter-slug}}
 
 {{Model text line 1}}
-: {{Translation line 1}}
-
 {{Model text line 2}}
+
+{{Model text, next paragraph}}
+: {{Translation line 1}}
 : {{Translation line 2}}
+
+: {{Translation, next paragraph}}
 :::
 <!-- One or two "## Example: <Situation>" sections. Each is the scene, the
      note and then its track, in that order, and nothing else: no block quote,
@@ -80,8 +84,13 @@ Before reading this article, make sure you are comfortable with:
      complete at-level model text of 60 words or more, read aloud. No H3s: the
      app labels the track. Each block writes its own track, so give each a
      name of its own in :track: (see templates/audio-examples-block.md).
+     :display: inline draws the text on the page, since a letter or an email
+     is read whole.
      :mode: passage keeps the text's line breaks on the page and in the audio,
      and a blank line inside the text or its translation is a paragraph break.
+     The whole text is one example: all of its lines, then all of its
+     translation. Never follow each paragraph with its own translation, which
+     makes every paragraph an example of its own, drawn and played apart.
      The presenter wrote the text, so write it for their life.
      An exchange of messages is :mode: correspondence, with one presenter for
      each writer and each message under its writer's slug:

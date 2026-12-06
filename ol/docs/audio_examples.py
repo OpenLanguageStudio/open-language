@@ -73,6 +73,7 @@ class AudioExamplesDirective(Directive):
         "title-en": directives.unchanged,
         "tags": directives.unchanged,
         "mode": directives.unchanged,
+        "display": directives.unchanged,
         "presenters": directives.unchanged,
         "duplicate": directives.flag,
     }
