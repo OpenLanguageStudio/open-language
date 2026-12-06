@@ -1,0 +1,21 @@
+expect: accepted
+description: A block that shows its examples on the page, and a duplicate that says how it shows.
+pages:
+  a1/writing/email: |
+    :::{audio-examples}
+    :track: a1/writing/email
+    :mode: passage
+    :display: inline
+    :presenters: lina
+
+    Liebe Anna,
+    ich komme am Montag.
+    : Dear Anna,
+    : I am coming on Monday.
+    :::
+  a1/grammar/dativ: |
+    :::{audio-examples}
+    :track: a1/writing/email
+    :duplicate:
+    :display: inline
+    :::

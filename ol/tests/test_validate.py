@@ -249,6 +249,10 @@ BROKEN_ARTICLES = {
         lambda s: s.replace(TRACK, TRACK + ":album: a1/grammar/part-1\n", 1),
         "unknown_option",
     ),
+    "unknown display": (
+        lambda s: s.replace(TRACK, TRACK + ":display: page\n", 1),
+        "unknown_display",
+    ),
     "no track": (lambda s: s.replace(TRACK, "", 1), "bad_address"),
     "examples on a duplicate": (
         lambda s: s.replace(TRACK, TRACK + ":duplicate:\n", 1),

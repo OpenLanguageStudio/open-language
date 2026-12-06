@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-06
+
+### Added
+
+- The `audio-examples` block takes a `:display:` option that says how a Coursebook page shows its examples. `sheet`, the default when the option is absent or empty, keeps them in the player and draws nothing on the page, as every block does today. `inline` draws them on the page directly under the block's head. A `:duplicate:` block may carry it too, since it says how this block shows and not what the track holds.
+- A `:display:` that is neither `sheet` nor `inline` is refused as `unknown_display`, which `ol validate` reports under `OL-A2` like every other refusal. `Block.display` gives the value, and the Sphinx directive accepts the option.
+- The writing template sets `:display: inline` on its track, since a letter or an email is read whole. The README, the authoring rules, the page standard and the block template describe the option.
+
+### Fixed
+
+- The writing template's track wrote each paragraph followed by its own translation, which makes every paragraph an example of its own, drawn and played apart. It now writes the whole text, then its whole translation, with a blank line between paragraphs, so the text is one example. A writing page written from the 0.30.0 template should be rewritten in this shape.
+
+No valid content becomes invalid: a block without `:display:` reads as before.
+
 ## [0.30.0] - 2026-12-05
 
 ### Changed: checks that can fail content that passed 0.29.0 (breaking)
