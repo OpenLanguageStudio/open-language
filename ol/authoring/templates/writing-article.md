@@ -70,10 +70,13 @@ Before reading this article, make sure you are comfortable with:
 :presenters: {{presenter-slug}}
 
 {{Model text line 1}}
-: {{Translation line 1}}
-
 {{Model text line 2}}
+
+{{Model text, next paragraph}}
+: {{Translation line 1}}
 : {{Translation line 2}}
+
+: {{Translation, next paragraph}}
 :::
 <!-- One or two "## Example: <Situation>" sections. Each is the scene, the
      note and then its track, in that order, and nothing else: no block quote,
@@ -85,6 +88,9 @@ Before reading this article, make sure you are comfortable with:
      is read whole.
      :mode: passage keeps the text's line breaks on the page and in the audio,
      and a blank line inside the text or its translation is a paragraph break.
+     The whole text is one example: all of its lines, then all of its
+     translation. Never follow each paragraph with its own translation, which
+     makes every paragraph an example of its own, drawn and played apart.
      The presenter wrote the text, so write it for their life.
      An exchange of messages is :mode: correspondence, with one presenter for
      each writer and each message under its writer's slug:
