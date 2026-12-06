@@ -4,6 +4,8 @@ pages:
   a1/writing/email: |
     :::{audio-examples}
     :track: a1/writing/email
+    :title: Eine E-Mail
+    :title-en: An email
     :mode: passage
     :display: inline
     :presenters: lina
