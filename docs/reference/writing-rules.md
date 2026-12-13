@@ -154,7 +154,9 @@ notices and example translations. No stock openers ("Learn how to…", "After th
 **OL-W29.** Every phrase in `keywords` appears in a body sentence; a table cell does not count.
 Teaching takes precedence over search ranking.
 
-**OL-W30.** Every first-person sentence is true of the presenter who says it.
+**OL-W30.** Example lines are examples, not the presenter's biography: a first-person sentence
+need not be true of the presenter who says it. Gendered forms fit the speaker (a male voice does
+not say *Ich bin Lehrerin*).
 
 **OL-W31.** Content contains no disclosure lines (AI voices, fictional presenters). The site
 displays these.

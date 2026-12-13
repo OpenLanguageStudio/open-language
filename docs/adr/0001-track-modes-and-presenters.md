@@ -1,6 +1,6 @@
 # 1. Track modes, and presenters named on every block
 
-- **Status:** Accepted, 2026-11-17, after the app side was prototyped.
+- **Status:** Accepted, 2026-11-17, after the app side was prototyped. Amended 2026-12-14: example lines are examples, not the presenter's biography, so a first-person line need not be true of the presenter who says it (`OL-W30`). Only a gendered form has to fit them.
 
 ## Context
 
@@ -140,7 +140,7 @@ On import, the app makes the first presenter the track's presenter and gives eac
 
 ### Writing for a presenter
 
-Content in every mode is tied to the presenters where the lesson allows. The language being taught comes first. Within that, examples fit the life of the presenter who says them: their work, family, town and interests. This matters most for `dialogue`, `passage` and `correspondence`. An author reads the presenters' profiles from the app at the start of each authoring run. When a topic fits nobody, the author may add the detail to a presenter's profile in the app (for instance, Max becomes a basketball fan) and then write for them. That step goes into the authoring rules.
+A presenter presents examples. They are not telling their own story, so a first-person line need not be true of the presenter who says it: a presenter may say *Ich mache gerne Urlaub am Meer* whatever their profile says. The language being taught decides the examples. An author reads the presenters' profiles from the app at the start of each authoring run to pick presenters a gendered form fits: a male voice does not say *Ich bin Lehrerin*.
 
 ## Consequences
 

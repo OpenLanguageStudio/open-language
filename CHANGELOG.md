@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.31.1] - 2026-12-14
+
+### Changed
+
+- Writing rule `OL-W30` now reads: example lines are examples, not the presenter's biography, so a first-person sentence need not be true of the presenter who says it. Gendered forms still fit the speaker: a male voice does not say *Ich bin Lehrerin*. The authoring rules, the audio-examples block and writing templates, and ADR 0001 no longer ask authors to fit examples to a presenter's life or to add details to a presenter's profile to make a line fit.
+
+No check changes: content valid under 0.31.0 stays valid.
+
 ## [0.31.0] - 2026-12-06
 
 ### Added

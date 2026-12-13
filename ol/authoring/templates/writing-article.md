@@ -91,7 +91,6 @@ Before reading this article, make sure you are comfortable with:
      The whole text is one example: all of its lines, then all of its
      translation. Never follow each paragraph with its own translation, which
      makes every paragraph an example of its own, drawn and played apart.
-     The presenter wrote the text, so write it for their life.
      An exchange of messages is :mode: correspondence, with one presenter for
      each writer and each message under its writer's slug:
 
