@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.31.1] - 2026-12-14
+
+### Changed
+
+- Writing rule `OL-W30` now reads: give tracks to the presenters they suit where possible, and never write a first-person line that clashes with what a presenter's profile says. A line the profile doesn't mention is fine, and nobody extends a profile to fit an example. Gendered forms still fit the speaker. The authoring rules, the audio-examples block and writing templates, and ADR 0001 say the same, and no longer ask authors to add details to a presenter's profile to make a line fit.
+
+No check changes: content valid under 0.31.0 stays valid.
+
 ## [0.31.0] - 2026-12-06
 
 ### Added
