@@ -569,21 +569,29 @@ class TestTableNotes:
 
 
 class TestTrackDisplay:
-    """A vocabulary pack's track is always drawn inline on the page."""
+    """A vocabulary or topics pack's track is always drawn inline on the page."""
 
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
     @pytest.mark.parametrize(
         ("display", "found"),
         [("", "found none"), (":display: sheet\n", "found ':display: sheet'")],
     )
-    def test_a_vocabulary_track_not_drawn_inline_is_red(self, tmp_path, display, found):
-        text = fixture("vocabulary").replace(":display: inline\n", display, 1)
-        errors = findings(
-            pack(tmp_path, "vocabulary", "regular-verbs-1", text), "ERROR"
-        )
+    def test_a_pack_track_not_drawn_inline_is_red(
+        self, tmp_path, category, display, found
+    ):
+        text = fixture(category).replace(":display: inline\n", display, 1)
+        errors = findings(pack(tmp_path, category, NAMES[category], text), "ERROR")
         assert any(
             m.startswith("OL-A20") and "sets ':display: inline'" in m and found in m
             for m in errors
         ), errors
+
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_a_pack_track_drawn_inline_passes(self, tmp_path, category):
+        text = fixture(category)
+        assert ":display: inline\n" in text
+        errors = findings(pack(tmp_path, category, NAMES[category], text), "ERROR")
+        assert errors == []
 
     def test_every_track_on_a_vocabulary_page_is_drawn_inline(self, tmp_path):
         text = fixture("vocabulary")
@@ -599,13 +607,12 @@ class TestTrackDisplay:
         )
         assert any(m.startswith("OL-A20") for m in errors), errors
 
-    def test_the_vocabulary_template_draws_its_track_inline(self):
-        template = Path("ol/authoring/templates/vocabulary-article.md")
+    @pytest.mark.parametrize("category", ["vocabulary", "topics"])
+    def test_the_pack_template_draws_its_track_inline(self, category):
+        template = Path(f"ol/authoring/templates/{category}-article.md")
         text = (Path(__file__).parents[2] / template).read_text(encoding="utf-8")
         block = text[text.index(":::{audio-examples}") :]
         assert ":display: inline\n" in block[: block.index("\n\n") + 1]
 
-    def test_a_topics_track_may_stay_in_the_player(self, tmp_path):
-        text = fixture("topics")
-        assert ":display:" not in text
-        assert findings(pack(tmp_path, "topics", "family-1", text), "ERROR") == []
+    def test_a_situation_track_is_left_to_its_author(self):
+        assert "track_display" not in SPECS["types"]["situations"]

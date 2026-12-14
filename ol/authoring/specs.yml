@@ -393,6 +393,9 @@ types:
     min_audio_examples: 1
     # Topics tracks run 50 lines or more.
     min_track_examples: 20
+    # The track is drawn on the page, under the last table: its
+    # audio-examples block sets ':display: inline'.
+    track_display: inline
     ordered: false
     english_filename: true
     # About 20 words, every table together; outside 15 to 25 is a warning.

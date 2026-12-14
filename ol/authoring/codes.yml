@@ -41,7 +41,7 @@ OL-A16: {severity: error, summary: "A page has a track at the end of a body sect
 OL-A17: {severity: error, summary: "A writing example ends in its track."}
 OL-A18: {severity: error, summary: "A writing track closes its example, after the model text and its note."}
 OL-A19: {severity: error, summary: "'The words' ends in the pack's track, after its last table."}
-OL-A20: {severity: error, summary: "A vocabulary pack's track sets `:display: inline`."}
+OL-A20: {severity: error, summary: "A vocabulary or topics pack's track sets `:display: inline`."}
 
 OL-B1: {severity: error, summary: "A bend names a code `ol validate --list-codes` lists, or a writing rule."}
 OL-B2: {severity: error, summary: "A bend gives its reason."}

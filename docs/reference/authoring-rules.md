@@ -70,7 +70,7 @@ The app labels every track, so no page has a heading for one.
 
 1. No heading, H2 or H3, on any page is titled "Hear it in practice". `ol validate` fails the page, even a page in the baseline.
 2. A track closes the section it practises. In grammar and how-to, a body section may end in its audio block, or in two of them: a page with a formal and an informal track gives each its own section and puts the track at the end of it, rather than stacking the tracks at the end of the page. A track that practises the whole page closes the last body section, just before the Summary. A grammar or how-to page has at least one track in its body.
-3. In a vocabulary or topics pack, `## The words` holds the table or tables, each with its notes if it has any, and then the track, and nothing else. A vocabulary pack's track always sets `:display: inline`, so its lines are drawn on the page under the table, and `ol validate` fails one that does not.
+3. In a vocabulary or topics pack, `## The words` holds the table or tables, each with its notes if it has any, and then the track, and nothing else. A pack's track always sets `:display: inline`, so its lines are drawn on the page under the table, and `ol validate` fails one that does not. A situation's track is not a pack's, and keeps the default.
 4. In writing, each `## Example: <Situation>` is its `:::{scene}`, the note on why the text works, and its track, in that order. The audio block is the section's last block, and the app draws the model text from it, so no block quote repeats the text.
 5. In a situation, the scene's dialogue, correspondence or passage block follows the lead, after the retired how-to-links box where a page still has one, and stands before `## What to listen for`.
 
@@ -80,7 +80,7 @@ The audio block draws its own title. No heading repeats a track's `:title:` or `
 
 ## Presenters
 
-A page never names a presenter. Every audio block that writes its track names its presenters with `:presenters:`, and every `ol-examples` box names its one presenter the same way, or its two in a box with `:mode: dialogue`. A block may say how its examples are shown with `:display:`: `sheet`, the default, keeps them in the player, and `inline` draws them on the page under the block's head. Use `inline` for a text the learner reads whole, such as the letter or email of a writing article, and on every vocabulary pack's track, where it is required.
+A page never names a presenter. Every audio block that writes its track names its presenters with `:presenters:`, and every `ol-examples` box names its one presenter the same way, or its two in a box with `:mode: dialogue`. A block may say how its examples are shown with `:display:`: `sheet`, the default, keeps them in the player, and `inline` draws them on the page under the block's head. Use `inline` for a text the learner reads whole, such as the letter or email of a writing article, and on every vocabulary or topics pack's track, where it is required.
 
 The language being taught decides the examples. Give each track to the presenters it suits where possible, and never write a first-person line that clashes with what a presenter's profile says (`OL-W30`): an engineer does not say he doesn't understand computers. A line the profile doesn't mention is fine. Profiles are short on purpose, and nobody extends one to fit an example: a presenter may say *Ich füttere meine Katze mit Garnelen* without a cat in their profile.
 

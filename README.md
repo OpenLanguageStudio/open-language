@@ -190,7 +190,7 @@ Ich bleibe zu Hause, weil ich krank bin.
 | `:tags:` | Words that say what the track is about, separated by commas |
 | `:presenters:` | The slugs of the presenters who say the track, separated by commas, in the order the mode gives them a meaning. Every block that writes carries it, and the first presenter speaks the spoken title. |
 | `:mode:` | How the examples are read and spoken: `examples` (the default), `pairs`, `dialogue`, `passage` or `correspondence` |
-| `:display:` | How a Coursebook page shows the examples: `sheet` (the default) keeps them in the player and draws nothing on the page, `inline` draws them on the page directly under the block's head. Use `inline` for a text the learner reads whole, such as a letter or an email. A vocabulary pack's track always sets `inline`, and `ol validate` fails one that does not. A `:duplicate:` block may carry it. |
+| `:display:` | How a Coursebook page shows the examples: `sheet` (the default) keeps them in the player and draws nothing on the page, `inline` draws them on the page directly under the block's head. Use `inline` for a text the learner reads whole, such as a letter or an email. A vocabulary or topics pack's track always sets `inline`, and `ol validate` fails one that does not. A `:duplicate:` block may carry it. |
 | `:duplicate:` | The block shows a track another block writes and writes nothing. It carries only `:track:` and, if wanted, `:tags:`. |
 
 The body holds the examples: a sentence, then its translation on the next line after `: `. A sentence and its translation are plain text, with no role markup, backticks or braces.
