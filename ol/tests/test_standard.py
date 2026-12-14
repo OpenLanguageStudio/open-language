@@ -638,7 +638,7 @@ VOCABULARY = {
             "\n| Word | Plural |\n|---|---|\n\n:::{audio-examples}",
             1,
         ),
-        "holds one word table and nothing else",
+        "holds one word table, its notes and the track",
     ),
     "word without the stack role": (
         lambda s: s.replace("{stack}`machen \\| to do, to make`", "machen", 1),
@@ -702,7 +702,7 @@ VOCABULARY = {
     ),
     "text between the heading and the table": (
         lambda s: s.replace("## The words\n", "## The words\n\nText.\n", 1),
-        "holds one word table and nothing else",
+        "holds one word table, its notes and the track",
     ),
     "H3 in a vocabulary pack": (
         lambda s: s.replace("## The words\n", "## The words\n\n### Verbs\n", 1),
@@ -748,7 +748,7 @@ TOPICS = {
             "\n| Word | Plural |\n|---|---|\n| {stack}`a \\| b` | c |\n\n### Verbs",
             1,
         ),
-        "'Nouns' holds one word table and nothing else",
+        "'Nouns' holds one word table, its notes and the track",
     ),
     "a plural without its translation": (
         lambda s: s.replace("{stack}`die Väter \\| the fathers`", "die Väter", 1),

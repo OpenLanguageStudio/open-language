@@ -351,6 +351,9 @@ types:
     # A pack's track runs long on purpose: about six lines a verb, 40 to 60
     # lines in all. Below this it is warned about; it has no maximum.
     min_track_examples: 20
+    # The track is drawn on the page, under the table: its audio-examples
+    # block sets ':display: inline'.
+    track_display: inline
     ordered: false
     english_filename: true
     # A series pack holds 10 words; any other count is a warning.

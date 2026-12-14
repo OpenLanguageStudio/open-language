@@ -529,3 +529,83 @@ class TestPackPage:
         assert SPECS["common"]["lead_min_words"] == 20
         for category in ("grammar", "how-to", "writing", "situations"):
             assert "no_lead" not in SPECS["types"][category]
+
+
+HOEREN_NOTE = "¹ *Hören* is to hear, *zuhören* to listen to someone.\n"
+
+
+class TestTableNotes:
+    """A word table may mark a cell and explain it in a note under the table."""
+
+    def test_a_vocabulary_pack_may_note_a_word_under_its_table(self, tmp_path):
+        text = fixture("vocabulary").replace(
+            VOCABULARY_ROW,
+            VOCABULARY_ROW.replace("hörte |", "hörte¹ |") + "\n" + HOEREN_NOTE,
+            1,
+        )
+        report = pack(tmp_path, "vocabulary", "regular-verbs-1", text)
+        assert findings(report, "ERROR") == []
+
+    def test_a_topics_pack_may_note_a_word_under_each_table(self, tmp_path):
+        mark = "| {stack}`helfen \\| to help` | hat geholfen | half¹ |\n"
+        text = (
+            fixture("topics")
+            .replace(TOPICS_ROW, mark + "\n¹ *Helfen* takes the dative.\n", 1)
+            .replace(
+                "the grandmothers` |\n",
+                "the grandmothers`¹ |\n\n¹ The plural keeps the umlaut.\n",
+                1,
+            )
+        )
+        report = pack(tmp_path, "topics", "family-1", text)
+        assert findings(report, "ERROR") == []
+
+    def test_prose_under_the_table_is_still_refused(self, tmp_path):
+        text = fixture("vocabulary").replace(
+            VOCABULARY_ROW, VOCABULARY_ROW + "\nThese verbs are regular.\n", 1
+        )
+        report = pack(tmp_path, "vocabulary", "regular-verbs-1", text)
+        assert any(m.startswith("OL-S71") for m in findings(report, "ERROR"))
+
+
+class TestTrackDisplay:
+    """A vocabulary pack's track is always drawn inline on the page."""
+
+    @pytest.mark.parametrize(
+        ("display", "found"),
+        [("", "found none"), (":display: sheet\n", "found ':display: sheet'")],
+    )
+    def test_a_vocabulary_track_not_drawn_inline_is_red(self, tmp_path, display, found):
+        text = fixture("vocabulary").replace(":display: inline\n", display, 1)
+        errors = findings(
+            pack(tmp_path, "vocabulary", "regular-verbs-1", text), "ERROR"
+        )
+        assert any(
+            m.startswith("OL-A20") and "sets ':display: inline'" in m and found in m
+            for m in errors
+        ), errors
+
+    def test_every_track_on_a_vocabulary_page_is_drawn_inline(self, tmp_path):
+        text = fixture("vocabulary")
+        start = text.index(":::{audio-examples}")
+        end = text.index(":::\n", start + 4) + 4
+        duplicate = (
+            ":::{audio-examples}\n:track: a1/vocabulary/regular-verbs-1\n"
+            ":duplicate:\n:::\n"
+        )
+        text = text[:end] + "\n" + duplicate + text[end:]
+        errors = findings(
+            pack(tmp_path, "vocabulary", "regular-verbs-1", text), "ERROR"
+        )
+        assert any(m.startswith("OL-A20") for m in errors), errors
+
+    def test_the_vocabulary_template_draws_its_track_inline(self):
+        template = Path("ol/authoring/templates/vocabulary-article.md")
+        text = (Path(__file__).parents[2] / template).read_text(encoding="utf-8")
+        block = text[text.index(":::{audio-examples}") :]
+        assert ":display: inline\n" in block[: block.index("\n\n") + 1]
+
+    def test_a_topics_track_may_stay_in_the_player(self, tmp_path):
+        text = fixture("topics")
+        assert ":display:" not in text
+        assert findings(pack(tmp_path, "topics", "family-1", text), "ERROR") == []
