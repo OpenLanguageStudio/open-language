@@ -22,8 +22,6 @@ myst:
 | {stack}`brauchen \| to need` | hat gebraucht | brauchte |
 | {stack}`hören \| to hear` | hat gehört | hörte |
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: a1/vocabulary/regular-verbs-1
 :presenters: emilia

@@ -201,7 +201,7 @@ def warn_empty_boxes(app, env):
         if not situations_naming(env, docname):
             logger.warning(
                 "%s: no situation names this page in its 'how-to:' front matter, "
-                "so the box is empty: keep '## When to use it' until one does",
+                "so the box is empty: keep When to use it until one does",
                 SITUATIONS_BOX,
                 location=(docname, line),
             )

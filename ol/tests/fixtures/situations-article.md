@@ -11,8 +11,6 @@ myst:
 
 Lina is new in Freiburg and goes to a colleague's birthday party. At a party where she knows nobody, she meets Roman, who knows nobody either.
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: a1/situations/at-a-party
 :title: Auf einer Party

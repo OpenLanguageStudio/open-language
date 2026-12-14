@@ -11,7 +11,8 @@ Each language lives in its own workspace repository, which installs this package
 ## What it provides
 
 - **`ol check`** runs every content check in one pass: `ol validate`, a strict docs build with warnings as errors, then a render check that opens every built page at a 360 pixel viewport and fails if one scrolls sideways. This is the command CI runs. The render check needs the `render` extra (`open-language[render]`) and a Chrome on the machine, or Playwright's Chromium.
-- **`ol validate`** checks articles and category indexes against the templates: required sections in order, frontmatter, titles, banned characters, `audio-examples` blocks with a code for each refusal, example and marking limits, Prerequisites and Related articles links, vocabulary pack size, file names, and stock machine-writing vocabulary. It also holds every page to the [page standard](docs/reference/page-standard.md): the opening paragraphs, heading and table limits, sentence and paragraph limits, the sections of each category, the level and Introduction pages, and the glossary. The limits and the word list live in `ol/authoring/specs.yml`. Run without files, it also checks the site menu (below).
+- **`ol validate`** checks articles and category indexes against the templates: required sections in order, frontmatter, titles, banned characters, `audio-examples` blocks with a code for each refusal, example and marking limits, Prerequisites and Related articles links, vocabulary pack size, file names, and stock machine-writing vocabulary. It also holds every page to the [page standard](docs/reference/page-standard.md): the opening paragraphs, heading and table limits, sentence and paragraph limits, the sections of each category, the level and Introduction pages, and the glossary. The limits and the word list live in `ol/authoring/specs.yml`. Run without files, it also checks the site menu (below). Every finding starts with its code, such as `OL-S1` or the writing rule `OL-W26`, and marks a line. A page can bend one finding with `<!-- OL-S1 bent: reason -->` on the line above it. `--list-codes` lists the codes, and `--format gcc` or `--format json` prints every finding for an editor or CI. [Linting](docs/reference/linting.md) explains the codes, the bends and the editor setup.
+- **`ol lsp`** is a language server that shows the findings of `ol validate` in an editor as a page is saved, with a quick fix that writes the bend. It needs the `lsp` extra (`open-language[lsp]`). See [Linting](docs/reference/linting.md#the-language-server).
 - **`ol.blocks`** reads `audio-examples` blocks and says why a block is refused. The checks, the Sphinx extension and the Open Language app all read blocks through it. See [The audio-examples block](#the-audio-examples-block).
 - **`ol/authoring/review-rubric.yml`** is the checklist for the part a script cannot judge: level, correctness, teaching value and plain language. Each item is answered pass, concern or fail.
 - **[Authoring rules](docs/reference/authoring-rules.md)** holds the rules neither the checks nor the rubric cover. A language repository's `AGENTS.md` links it instead of restating it.
@@ -189,6 +190,7 @@ Ich bleibe zu Hause, weil ich krank bin.
 | `:tags:` | Words that say what the track is about, separated by commas |
 | `:presenters:` | The slugs of the presenters who say the track, separated by commas, in the order the mode gives them a meaning. Every block that writes carries it, and the first presenter speaks the spoken title. |
 | `:mode:` | How the examples are read and spoken: `examples` (the default), `pairs`, `dialogue`, `passage` or `correspondence` |
+| `:display:` | How a Coursebook page shows the examples: `sheet` (the default) keeps them in the player and draws nothing on the page, `inline` draws them on the page directly under the block's head. Use `inline` for a text the learner reads whole, such as a letter or an email. A `:duplicate:` block may carry it. |
 | `:duplicate:` | The block shows a track another block writes and writes nothing. It carries only `:track:` and, if wanted, `:tags:`. |
 
 The body holds the examples: a sentence, then its translation on the next line after `: `. A sentence and its translation are plain text, with no role markup, backticks or braces.
@@ -223,9 +225,10 @@ A block is refused with one of these codes:
 
 | Code | The block |
 |---|---|
-| `unknown_option` | has an option it does not take, such as the retired `:album:`, `:name:`, `:voice:`, `:spotify:` or `:youtube-music:` |
+| `unknown_option` | has an option it does not take, such as the retired `:album:`, `:name:`, `:voice:`, `:spotify:` or `:youtube-music:`. A block takes `:track:`, `:title:`, `:title-en:`, `:tags:`, `:mode:`, `:display:`, `:presenters:` and `:duplicate:`. |
 | `bad_address` | has no `:track:`, or one that is not three lower-case names separated by `/` |
 | `unknown_mode` | has a `:mode:` that is not one of the five. Its body is not read. |
+| `unknown_display` | has a `:display:` that is not `sheet` or `inline` |
 | `missing_examples` | gives no examples and has no `:duplicate:` |
 | `duplicate_writes` | has `:duplicate:` and gives examples, a title, an English title, a mode or presenters |
 | `missing_presenters` | writes its track and has no `:presenters:` |

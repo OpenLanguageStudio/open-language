@@ -51,8 +51,6 @@ Hallo, Anna.
 Regional greetings such as *Moin* in the north say more about a place than about the time of day.
 :::
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: a1/how-to/greetings
 :presenters: emilia

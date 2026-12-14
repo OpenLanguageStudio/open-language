@@ -1,7 +1,8 @@
 """Topics is a category, and word packs hold their words under titles that count (ADR 4).
 
 The vocabulary fixture is a finished series pack of 10 verbs, and the topics
-fixture a pack of 20 nouns and verbs under Nouns and Verbs. Both pass cleanly.
+fixture a pack of 20 nouns and verbs under Nouns and Verbs, to which a case
+may add an Adjectives table. Both pass cleanly.
 Each case changes the file name, the title, the word tables or the track and
 asserts the finding it should raise, or that it raises none.
 """
@@ -250,6 +251,26 @@ class TestPackTrack:
         assert "min_track_examples" not in SPECS["types"]["grammar"]
 
 
+TOPICS_ADJECTIVES = "### Adjectives\n\n| Adjective | Example |\n|---|---|\n" + "".join(
+    f"| {{stack}}`kalt{n} \\| cold` | Der Wind ist {{adj}}`kalt{n}`. |\n"
+    for n in range(6)
+)
+
+
+def topics_with_adjectives(root: Path, table: str = "", base: str = "", text: str = ""):
+    """Validate a topics pack with an Adjectives table, after Verbs unless ``text``."""
+    if not text:
+        text = base or fixture("topics")
+        end = text.index("\n:::{audio-examples}")
+        text = text[:end] + "\n" + table + text[end:]
+    repository(root)
+    (root / "conf.py").write_text('custom_roles = ["adj"]\n', encoding="utf-8")
+    path = root / "a1" / "topics" / "family-1.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return validate_file(path, root)
+
+
 ADJECTIVE_ROW = "| {stack}`lang \\| long` | {stack}`kurz \\| short` |\n"
 ADJECTIVES = (
     fixture("vocabulary")
@@ -257,7 +278,7 @@ ADJECTIVES = (
     .replace(
         fixture("vocabulary")[
             fixture("vocabulary").index("| Infinitiv") : fixture("vocabulary").index(
-                "\n## Hear it in practice"
+                "\n:::{audio-examples}"
             )
         ],
         "| Adjective | Opposite |\n|---|---|\n"
@@ -327,7 +348,7 @@ class TestPackTitle:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         errors = findings(validate_file(path, tmp_path), "ERROR")
-        assert "title 'Articles 1' has a number: a title carries none" in errors
+        assert "OL-S3: title 'Articles 1' has a number: a title carries none" in errors
 
 
 @pytest.mark.parametrize(
@@ -354,7 +375,7 @@ def verb_pack() -> str:
     """The vocabulary fixture with a Präsens column, as an irregular series has."""
     text = fixture("vocabulary")
     start = text.index("| Infinitiv | Perfekt")
-    end = text.index("\n\n## Hear it in practice")
+    end = text.index("\n\n:::{audio-examples}")
     return text[:start] + VERB_TABLE.rstrip("\n") + text[end:]
 
 
@@ -366,16 +387,16 @@ class TestPackPage:
         assert findings(report, "ERROR") == []
 
     @pytest.mark.parametrize("category", ["vocabulary", "topics"])
-    def test_the_sections_are_the_words_hear_it_and_related_articles(self, category):
+    def test_the_sections_are_the_words_and_related_articles(self, category):
         headings = [
             part.get("heading") for part in SPECS["types"][category]["sections"]
         ]
-        assert headings == ["The words", "Hear it in practice", "Related articles"]
+        assert headings == ["The words", "Related articles"]
 
     def test_a_preposition_table_holds_an_example_sentence(self, tmp_path):
         text = fixture("vocabulary")
         start = text.index("| Infinitiv | Perfekt")
-        end = text.index("\n\n## Hear it in practice")
+        end = text.index("\n\n:::{audio-examples}")
         table = (
             "| Preposition | Example |\n|---|---|\n"
             "| {stack}`durch \\| through` | Der Hund läuft {akk}`durch` den Garten. |\n"
@@ -395,10 +416,31 @@ class TestPackPage:
     def test_topics_may_hold_one_table_without_h3s(self, tmp_path):
         text = fixture("topics")
         start = text.index("\n### Verbs")
-        end = text.index("\n## Hear it in practice")
+        end = text.index("\n:::{audio-examples}")
         text = (text[:start] + text[end:]).replace("### Nouns\n\n", "", 1)
         report = pack(tmp_path, "topics", "family-1", text)
         assert findings(report, "ERROR") == []
+
+    def test_topics_may_add_an_adjectives_table_after_verbs(self, tmp_path):
+        report = topics_with_adjectives(tmp_path, TOPICS_ADJECTIVES)
+        assert findings(report, "ERROR") == [], report.items
+
+    def test_adjectives_before_verbs_fails(self, tmp_path):
+        text = fixture("topics")
+        verbs = text.index("\n### Verbs")
+        text = text[:verbs] + "\n" + TOPICS_ADJECTIVES.rstrip("\n") + text[verbs:]
+        found = findings(topics_with_adjectives(tmp_path, text=text), "ERROR")
+        assert any("run in the order Nouns, Verbs, Adjectives" in m for m in found)
+
+    def test_adjective_rows_count_toward_the_topics_word_count(self, tmp_path):
+        # 20 nouns and verbs and 6 adjectives make 26, above the band.
+        report = topics_with_adjectives(tmp_path, TOPICS_ADJECTIVES)
+        assert any(
+            "word list has 26 words" in msg for msg in findings(report, "WARN")
+        ), report.items
+        trimmed = rows("topics", 14)
+        report = topics_with_adjectives(tmp_path, TOPICS_ADJECTIVES, base=trimmed)
+        assert not any("word list" in msg for _lvl, msg in report.items), report.items
 
     def test_hear_it_in_practice_in_a_heading_is_english(self, tmp_path):
         text = fixture("vocabulary").replace(
@@ -466,7 +508,7 @@ class TestPackPage:
     def test_an_adjective_table_holds_an_example_sentence(self, tmp_path):
         text = fixture("vocabulary")
         start = text.index("| Infinitiv | Perfekt")
-        end = text.index("\n\n## Hear it in practice")
+        end = text.index("\n\n:::{audio-examples}")
         table = "| Adjective | Example |\n|---|---|\n" + "".join(
             f"| {{stack}}`groß{n} \\| big` | Die Wohnung ist sehr {{adj}}`groß{n}`. |\n"
             for n in range(10)

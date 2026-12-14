@@ -78,13 +78,15 @@ def check_size(rep, words: int | None, spec: dict, path: Path):
         if not lo <= words <= hi:
             rep.warn(
                 f"word list has {words} words: a pack holds about {size} "
-                f"({lo} to {hi}), nouns and verbs together"
+                f"({lo} to {hi}), nouns and verbs together",
+                code="OL-S72",
             )
         return
     if words != size:
         rep.warn(
             f"word list has {words} words: a pack holds {size}, and words "
-            "from beyond the level's word list may fill it"
+            "from beyond the level's word list may fill it",
+            code="OL-S73",
         )
 
 
@@ -113,7 +115,8 @@ def title_without_numbers(rep, title: str, spec: dict, ctype: str, path: Path) -
         if closed:
             rep.error(
                 f"title '{title}' gives ranks: a closed set is learned whole, so "
-                f"its title names the set alone, as in '{rank['name']}'"
+                f"its title names the set alone, as in '{rank['name']}'",
+                code="OL-S6",
             )
             return rank["name"]
         expected = ranks(number, spec.get("pack_words") or 10)
@@ -123,7 +126,8 @@ def title_without_numbers(rep, title: str, spec: dict, ctype: str, path: Path) -
         if given != expected:
             rep.error(
                 f"title '{title}' gives '{given}': pack {number} of its series is "
-                f"'{rank['name']}: {expected}'"
+                f"'{rank['name']}: {expected}'",
+                code="OL-S7",
             )
         return rank["name"]
     trailing = _TRAILING_NUMBER.match(title)
@@ -131,7 +135,8 @@ def title_without_numbers(rep, title: str, spec: dict, ctype: str, path: Path) -
         if int(trailing["number"]) != number:
             rep.error(
                 f"title '{title}' ends in {trailing['number']}: the file name "
-                f"numbers this pack {number}"
+                f"numbers this pack {number}",
+                code="OL-S8",
             )
         return trailing["name"]
     return title

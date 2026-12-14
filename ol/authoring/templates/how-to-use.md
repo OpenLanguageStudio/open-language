@@ -15,7 +15,7 @@ myst:
 ## How an article is laid out
 
 {{The parts of an article in order: the lead paragraph, the explanation, the teaching
-sections, Hear it in practice, the Summary, and Related articles.}}
+sections, each closed by its track, the Summary, and Related articles.}}
 
 ## The marks in examples
 
@@ -23,5 +23,5 @@ sections, Hear it in practice, the Summary, and Related articles.}}
 
 ## The audio tracks
 
-{{How each article's Hear it in practice section relates to its audio track,
-and where the tracks can be heard.}}
+{{How the tracks on each article relate to its audio, and where the tracks
+can be heard.}}

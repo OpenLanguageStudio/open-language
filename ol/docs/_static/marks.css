@@ -100,6 +100,16 @@ html[data-theme$="dark"] {
   -webkit-box-decoration-break: clone;
 }
 
+/* A mark inside a word, such as the ending in ein{akk}`en`, sits flush
+   against the letters beside it, so the word still reads as one word. The
+   build classes a mark ol-mark--glued when no space stands on one side. */
+.ol-mark.ol-mark--glued {
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
 /* Case. 1 nom · 2 akk · 3 dativ · 4 gen.
    subj is the pre-migration name for nom: a subject is always nominative. */
 .ol-mark--nom, .ol-mark--subj, .nom, .subj {

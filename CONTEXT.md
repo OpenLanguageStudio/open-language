@@ -68,7 +68,7 @@ member, however many, and its title gives no ranks. The closed sets are listed
 under `closed_sets` in `specs.yml`.
 
 **Topic**:
-A word field, nouns and verbs that come up together, taught as `topics` packs
+A word field, nouns and verbs that come up together (with adjectives where the field needs them), taught as `topics` packs
 of about 20 words, numbered per topic: "Family". A topic names a field, never a scene.
 _Avoid_: theme pack, situation (for the field).
 
@@ -96,11 +96,14 @@ name a page by its label.
 _Avoid_: anchor, slug (when the page's label is meant).
 
 **Title**:
-A page's H1, in English.
+A page's H1, in English, or opening on words of the language taught in italics
+when they are the page's subject, as in *sein & haben*.
 
 **Subtitle**:
 A heading's line in the other language, drawn under it: the page title's from
-`target-title:`, an H2's or H3's from the `subtitle` directive.
+`target-title:`, an H2's or H3's from the `subtitle` directive. A heading that
+opens on a word in the language taught gets an English subtitle, any other
+heading one in the language taught.
 
 **Lead**:
 The first paragraph under the title: what the page covers, in one or two
@@ -144,6 +147,11 @@ after another; `pairs`, a question and its answer; `dialogue`, a conversation;
 `passage`, a connected text one presenter says in full; `correspondence`,
 messages sent back and forth. A pair, an exchange or a message thread is the
 example's group.
+
+**Display**:
+How a block's examples are shown on a Coursebook page: `sheet`, the default,
+keeps them in the player and draws nothing on the page; `inline` draws them on
+the page directly under the block's head.
 
 **Duplicate block**:
 A block that shows a track another block writes. It carries `:duplicate:` and

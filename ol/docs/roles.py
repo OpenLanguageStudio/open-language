@@ -15,6 +15,9 @@ SEPARATOR = " | "
 NOTE = re.compile(r"^(.*?)\s*<([^<>]+)>$", re.S)
 """A marked word with its note: ``möchte <conjugated, second place>``."""
 NOTE_CLASS = "ol-mark-note"
+GLUED_CLASS = "ol-mark--glued"
+"""A mark written against letters, as part of a word: ``ein{akk}`en```."""
+_WORD_CHAR = re.compile(r"\w")
 TAUGHT_CLASS = "ol-taught"
 """Words in the language taught, inside English prose."""
 
@@ -149,6 +152,55 @@ def language_code():
         return None
 
 
+INSTRUCTION_LANGUAGE = "en"
+"""The language every heading and translation is written in besides the one taught."""
+
+
+def opens_in_language_taught(title: nodes.title) -> bool:
+    """Whether a heading opens on a word in the language taught.
+
+    Such a word is written in italics or with a role: the first thing in the
+    heading is an emphasis or an inline element.
+
+    Args:
+        title: The heading.
+
+    Returns:
+        True when the heading opens on a word in the language taught.
+    """
+    first = next(
+        (
+            child
+            for child in title.children
+            if not (isinstance(child, nodes.Text) and not child.astext().strip())
+        ),
+        None,
+    )
+    if isinstance(first, nodes.emphasis):
+        return True
+    return isinstance(first, nodes.inline) and (
+        TAUGHT_CLASS in first["classes"] or "ol-mark" in first["classes"]
+    )
+
+
+def subtitle_language(title: nodes.title):
+    """The language of a heading's subtitle: the other one from the heading's.
+
+    A heading that opens on a word in the language taught gets an English
+    subtitle. Any other heading gets one in the language taught.
+
+    Args:
+        title: The heading the subtitle stands under.
+
+    Returns:
+        The subtitle's language code, or ``None`` when the language repository
+        sets none.
+    """
+    if opens_in_language_taught(title):
+        return INSTRUCTION_LANGUAGE
+    return language_code()
+
+
 def make_stack_role(code):
     """Make the ``stack`` role, which shows a phrase with its translation beneath.
 
@@ -235,6 +287,32 @@ def show_term_names(app, doctree):
                 )
 
 
+def _glued(neighbour: nodes.Node | None, at: int) -> bool:
+    """Whether a neighbouring node's text meets the mark with a word character."""
+    if neighbour is None:
+        return False
+    text = neighbour.astext()
+    return bool(text) and bool(_WORD_CHAR.match(text[at]))
+
+
+def glue_marks(app, doctree) -> None:
+    """Class each mark written inside a word, with no space on one side.
+
+    ``ein{akk}`en``` marks the ending of one word. Its padding would open a
+    gap and show two words, so the stylesheet draws a glued mark without it.
+    A mark set off by spaces or punctuation keeps its padding.
+    """
+    for node in doctree.findall(marked):
+        parent = node.parent
+        if parent is None:
+            continue
+        at = parent.index(node)
+        before = parent[at - 1] if at > 0 else None
+        after = parent[at + 1] if at + 1 < len(parent) else None
+        if _glued(before, -1) or _glued(after, 0):
+            node["classes"].append(GLUED_CLASS)
+
+
 def setup(app):
 
     # Load roles from conf.py
@@ -275,3 +353,4 @@ def setup(app):
     # app.add_config_value('latex_elements', {}, 'env')
     app.add_config_value("custom_roles_loaded", True, "env")
     app.connect("doctree-read", show_term_names)
+    app.connect("doctree-read", glue_marks)

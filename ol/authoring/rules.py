@@ -10,17 +10,21 @@ A check that enforces a rule names it, and the ID must be one the rules file
 defines: :func:`require` raises otherwise, so a check never cites a rule that
 does not exist.
 
-A page bends a rule with a comment beside the bend::
+A page bends a rule, or any check by its code (``ol.authoring.codes``), with
+a comment::
 
     <!-- OL-W8 bent: this page compares the two registers line by line -->
 
-The bend suppresses that rule's findings on the page and is listed in the
-output, so every bend stays visible. The build removes the comment.
+On a line of its own directly above a line of text, the bend suppresses the
+findings of that rule on that line only. Anywhere else, it suppresses them on
+the whole page. Every bend is listed in the output, so every bend stays
+visible, and the build removes the comment.
 """
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
@@ -34,9 +38,8 @@ RULE_ID = r"[A-Z]{2,}-W\d+"
 # A rule opens a paragraph with its ID in bold: **OL-W26.** or **DE-W1. Title.**
 DEFINITION = re.compile(rf"^\*\*({RULE_ID})\.(.*?)\*\*(.*)$", re.M)
 NARROWS = re.compile(rf"\bNarrows ({RULE_ID})\b")
-BEND = re.compile(rf"<!--\s*({RULE_ID}) bent:\s*(.*?)\s*-->", re.S)
-# A finding that enforces a rule starts with its ID.
-CITED = re.compile(rf"^({RULE_ID}): ")
+# A bend names a writing rule or the code of a check (codes.CODE).
+BEND = re.compile(r"<!--\s*([A-Z]{2,}-[A-Z]+\d+) bent:\s*(.*?)\s*-->", re.S)
 
 
 class UnknownRule(KeyError):
@@ -115,17 +118,6 @@ def narrowing(rule: str, workspace: Path | None) -> str | None:
     return None
 
 
-def cite(rule: str | None, message: str, workspace: Path | None = None) -> str:
-    """``message`` with the rule it enforces in front, as in ``OL-W26: ...``.
-
-    Raises:
-        UnknownRule: When no rules file defines ``rule``.
-    """
-    if rule is None:
-        return message
-    return f"{require(rule, workspace)}: {message}"
-
-
 def covers(bent: str, rule: str, workspace: Path | None) -> bool:
     """Whether bending ``bent`` bends ``rule``: itself, or a language rule narrowing it."""
     return rule == bent or bent in NARROWS.findall(
@@ -133,18 +125,55 @@ def covers(bent: str, rule: str, workspace: Path | None) -> bool:
     )
 
 
-def cited(message: str) -> str | None:
-    """The rule a finding cites, or None."""
-    match = CITED.match(message)
-    return match.group(1) if match else None
+@dataclass(frozen=True)
+class Bend:
+    """A bend comment: where it is, what it bends, why, and the line it scopes.
+
+    ``target`` is the line the bend stands directly above, or None when the
+    bend covers the whole page.
+    """
+
+    line: int
+    code: str
+    reason: str
+    target: int | None
 
 
-def bends(text: str) -> list[tuple[int, str, str]]:
-    """Every bend a page declares, as (line, rule, reason)."""
-    return [
-        (text.count("\n", 0, match.start()) + 1, match.group(1), match.group(2))
-        for match in BEND.finditer(text)
-    ]
+def _alone(text: str, start: int, end: int) -> bool:
+    """Whether ``text[start:end]`` has nothing but white space beside it on its lines."""
+    before = text[text.rfind("\n", 0, start) + 1 : start]
+    after_end = text.find("\n", end)
+    after = text[end : after_end if after_end != -1 else len(text)]
+    return not before.strip() and not after.strip()
+
+
+def bends(text: str) -> list[Bend]:
+    """Every bend a page declares, with the line each one scopes.
+
+    A bend on lines of its own scopes the next line, past any other bends
+    stacked under it, when that line has text. Any other bend, one beside text
+    or followed by a blank line, covers the whole page.
+    """
+    matches = list(BEND.finditer(text))
+    lines = text.splitlines()
+    # The lines taken up by bends that stand on lines of their own.
+    own: set[int] = set()
+    for match in matches:
+        if _alone(text, match.start(), match.end()):
+            first = text.count("\n", 0, match.start())
+            own.update(range(first, text.count("\n", 0, match.end()) + 1))
+    found = []
+    for match in matches:
+        line = text.count("\n", 0, match.start()) + 1
+        target = None
+        if _alone(text, match.start(), match.end()):
+            nxt = text.count("\n", 0, match.end()) + 1
+            while nxt in own:
+                nxt += 1
+            if nxt < len(lines) and lines[nxt].strip():
+                target = nxt + 1
+        found.append(Bend(line, match.group(1), match.group(2), target))
+    return found
 
 
 def strip_bends(text: str) -> str:

@@ -132,17 +132,32 @@ def links_to_article(text: str) -> bool:
     return any(_to_article(m["target"]) for m in _LINK.finditer(text))
 
 
-def prose(blocks: list[Block]) -> list[tuple[int, str]]:
+_LINK_ROLE = re.compile(r"\{(?:term|ref|doc)\}`[^`]*`")
+
+
+def lead_links(text: str) -> bool:
+    """Whether inline Markdown links to a page of the Coursebook or the glossary.
+
+    A link to another page, written or wanted, and a ``term``, ``ref`` or
+    ``doc`` role all count. A link off the site does not.
+    """
+    return links_to_article(text) or bool(_LINK_ROLE.search(text))
+
+
+def prose(blocks: list[Block], skip: Block | None = None) -> list[tuple[int, str]]:
     """The running prose of a page: paragraphs and list items, also in admonitions.
 
     Args:
         blocks: The page's blocks.
+        skip: A paragraph to leave out, such as the lead.
 
     Returns:
         Each piece's line and its inline Markdown.
     """
     found: list[tuple[int, str]] = []
     for block in walk(blocks):
+        if block is skip:
+            continue
         if block.kind == "paragraph":
             found.append((block.line, block.text))
         elif block.kind == "list":
@@ -155,23 +170,25 @@ def check_terms(
     blocks: list[Block],
     title: str,
     forms: dict[str, str],
+    lead: Block | None = None,
 ):
-    """The first use of each listed term in an article's prose is linked.
+    """The first use of each listed term in an article's body is linked.
 
     A first use is linked when it is written with the ``term`` role, or when its
     sentence links to another page of the Coursebook, the article that covers
     it. A term in the title is what the page is about, and is exempt on that
-    page. A term linked in the lead needs no second link in the opening paragraph,
-    and a term first used in the opening paragraph is linked there.
+    page. The lead holds no links, so the body is what is read: a term the lead
+    uses is linked at its first use after it, often in the opening paragraph.
 
     Args:
         rep: The page's report.
         blocks: The page's blocks.
         title: The H1.
         forms: The list from ``load_terms``.
+        lead: The lead paragraph, which the check leaves out.
     """
     seen = {term for term, _ in term_uses(title, forms)}
-    for line, text in prose(blocks):
+    for line, text in prose(blocks, skip=lead):
         for sentence in sentences(text) or [text]:
             to_article = links_to_article(sentence)
             for term, linked in term_uses(sentence, forms):
@@ -182,7 +199,8 @@ def check_terms(
                     rep.error(
                         f"line {line}: first use of the term '{term}' is not "
                         "linked: link the sentence to the article that covers "
-                        f"it, or write it as {{term}}`{term}`"
+                        f"it, or write it as {{term}}`{term}`",
+                        code="OL-G1",
                     )
 
 
@@ -229,7 +247,8 @@ def check_terminology(rep, body: str, workspace: Path | None, offset: int = 0):
     if not entries and len(body.strip()) >= SPECS["common"]["stub_body_bytes"]:
         rep.error(
             "no {glossary} directive: the entries of the Terminology page are "
-            "written in one, see `ol templates terminology.md`"
+            "written in one, see `ol templates terminology.md`",
+            code="OL-G2",
         )
     counts: dict[str, int] = {}
     for line, terms, definition in entries:
@@ -239,23 +258,28 @@ def check_terminology(rep, body: str, workspace: Path | None, offset: int = 0):
         if not example:
             rep.error(
                 f"line {line}: the entry '{terms[0]}' has no example: end it with "
-                "*Example: ...*"
+                "*Example: ...*",
+                code="OL-G3",
             )
         meaning = plain(definition[: example.start()] if example else definition)
         if len(sentences(meaning)) != 1:
             rep.error(
                 f"line {line}: the entry '{terms[0]}' is "
                 f"{len(sentences(meaning))} sentences: an entry is one sentence "
-                "and one example"
+                "and one example",
+                code="OL-G4",
             )
         if word_count(meaning) > limit:
             rep.error(
                 f"line {line}: the entry '{terms[0]}' is {word_count(meaning)} "
-                f"words (maximum {limit})"
+                f"words (maximum {limit})",
+                code="OL-G5",
             )
     for term, count in sorted(counts.items()):
         if count > 1:
-            rep.error(f"the term '{term}' has {count} entries: keep one")
+            rep.error(f"the term '{term}' has {count} entries: keep one", code="OL-G6")
     for term in sorted(set(load_terms(workspace).values())):
         if term not in counts:
-            rep.error(f"the listed term '{term}' has no glossary entry: add one")
+            rep.error(
+                f"the listed term '{term}' has no glossary entry: add one", code="OL-G7"
+            )

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import yaml
 
+from ol.authoring.components import WHEN_TO_USE
 from ol.authoring.page import Block, Section, plain, walk, word_count
 from ol.authoring.specs_data import SPECS
 from ol.levels import LEVELS
@@ -96,13 +97,15 @@ def check_how_to_front_matter(rep, fm: dict | None, path: Path, workspace: Path 
     if names is None:
         rep.error(
             f"front matter has no '{FRONT_MATTER_KEY}:' list: name the how-to "
-            f"articles the scene puts to use, such as '- {example}'"
+            f"articles the scene puts to use, such as '- {example}'",
+            code="OL-F11",
         )
         return
     if not low <= len(names) <= high:
         rep.error(
             f"front matter '{FRONT_MATTER_KEY}:' names {len(names)} articles (a "
-            f"situation names {low} to {high})"
+            f"situation names {low} to {high})",
+            code="OL-F12",
         )
     parts = page_path(path, workspace) if workspace else None
     own = LEVELS.index(parts[0]) if parts and parts[0] in LEVELS else None
@@ -111,17 +114,20 @@ def check_how_to_front_matter(rep, fm: dict | None, path: Path, workspace: Path 
         if len(bits) < 3 or bits[1] != "how-to" or bits[0] not in LEVELS:
             rep.error(
                 f"front matter '{FRONT_MATTER_KEY}:' entry '{name}' is not a how-to "
-                f"article: write it as {example}"
+                f"article: write it as {example}",
+                code="OL-F13",
             )
             continue
         if workspace and not (workspace / f"{name}.md").is_file():
             rep.error(
-                f"front matter '{FRONT_MATTER_KEY}:' entry '{name}' does not exist"
+                f"front matter '{FRONT_MATTER_KEY}:' entry '{name}' does not exist",
+                code="OL-F14",
             )
         if own is not None and LEVELS.index(bits[0]) > own:
             rep.error(
                 f"front matter '{FRONT_MATTER_KEY}:' entry '{name}' is above the "
-                "situation's level: a scene puts to use what its level has taught"
+                "situation's level: a scene puts to use what its level has taught",
+                code="OL-F15",
             )
 
 
@@ -133,25 +139,42 @@ def _check_empty_box(rep, block: Block):
     if block.arg or block.children or block.text.strip():
         rep.error(
             f"line {block.line}: the {block.name} box takes no options and no "
-            "body: the build writes its links from the situations' front matter"
+            "body: the build writes its links from the situations' front matter",
+            code="OL-S99",
         )
 
 
 def check_situation_opening(rep, opening: list[Block], blocks: list[Block]):
-    """After the lead comes the how-to-links box, if there is one, and nothing else.
+    """After the lead come the how-to-links box, if there is one, and the scene.
 
-    The lead itself is checked with every article's lead.
+    The scene is the page's audio blocks, which stand before the first H2, each
+    of them after a ``:::{scene}`` where the page sets one. The lead itself is
+    checked with every article's lead.
     """
     boxes = _boxes(blocks, HOW_TO_BOX)
+    heard = False
     for block in opening[1:]:
-        if not block.is_directive(HOW_TO_BOX):
+        if block.is_directive("audio-examples") or block.is_directive("scene"):
+            heard = True
+        elif block.is_directive(HOW_TO_BOX) and heard:
             rep.error(
-                f"line {block.line}: a situation sets its scene in the lead alone: "
-                f"only the {HOW_TO_BOX} box may stand between the lead and the "
-                "first H2"
+                f"line {block.line}: the {HOW_TO_BOX} box stands straight after "
+                "the lead, before the scene",
+                code="OL-S88",
+            )
+        elif not block.is_directive(HOW_TO_BOX):
+            rep.error(
+                f"line {block.line}: a situation sets its scene in the lead and "
+                f"plays it in its track: only the {HOW_TO_BOX} box, a "
+                ":::{scene} and the scene's audio blocks stand between the lead "
+                "and the first H2",
+                code="OL-S89",
             )
     if len(boxes) > 1:
-        rep.error(f"line {boxes[1].line}: {len(boxes)} {HOW_TO_BOX} boxes (one only)")
+        rep.error(
+            f"line {boxes[1].line}: {len(boxes)} {HOW_TO_BOX} boxes (one only)",
+            code="OL-S90",
+        )
     for block in boxes:
         _check_empty_box(rep, block)
 
@@ -174,9 +197,9 @@ def check_retired_boxes(rep, blocks: list[Block], fm: dict | None):
                 "drawn under Related articles, so remove the box"
             )
             if has_related:
-                rep.error(message)
+                rep.error(message, code="OL-S91")
             else:
-                rep.warn(message)
+                rep.warn(message, code="OL-S92")
 
 
 def check_situation(rep, found: list[Section]):
@@ -186,17 +209,20 @@ def check_situation(rep, found: list[Section]):
             if block.kind == "table":
                 rep.error(
                     f"table (line {block.line}): a situation teaches nothing "
-                    "itself: phrases go in the how-to article it links"
+                    "itself: phrases go in the how-to article it links",
+                    code="OL-S93",
                 )
             elif block.is_directive("ol-examples"):
                 rep.error(
                     f"line {block.line}: an examples box on a situation: the "
-                    "scene's lines are its examples, under Hear it in practice"
+                    "scene's lines are its examples, in its track after the lead",
+                    code="OL-S94",
                 )
             elif block.is_directive("admonition"):
                 rep.error(
                     f"line {block.line}: the {block.arg} notice on a situation: a "
-                    "situation has no summary and no list of mistakes"
+                    "situation has no summary and no list of mistakes",
+                    code="OL-S95",
                 )
     listen = next((s for s in found if s.title == "What to listen for"), None)
     if listen is None:
@@ -207,19 +233,22 @@ def check_situation(rep, found: list[Section]):
     if len(lists) != 1 or any(block.kind != "list" for block in listen.blocks):
         rep.error(
             f"line {listen.line}: 'What to listen for' is one list of bullets, "
-            "and nothing else"
+            "and nothing else",
+            code="OL-S96",
         )
     if not low <= len(items) <= high:
         rep.error(
             f"line {listen.line}: 'What to listen for' has {len(items)} bullets "
-            f"(it has {low} to {high})"
+            f"(it has {low} to {high})",
+            code="OL-S97",
         )
     limit = SPEC["listen_bullet_max_words"]
     for item in items:
         if word_count(plain(item)) > limit:
             rep.error(
                 f"line {listen.line}: the bullet '{plain(item)[:40]}' is "
-                f"{word_count(plain(item))} words (maximum {limit})"
+                f"{word_count(plain(item))} words (maximum {limit})",
+                code="OL-S98",
             )
 
 
@@ -228,14 +257,16 @@ def check_situation_track(rep, block, where: str):
     if block.mode not in SPEC["modes"]:
         rep.error(
             f"{where}: a situation's track is a {', '.join(SPEC['modes'])} block, "
-            f"not {block.mode}"
+            f"not {block.mode}",
+            code="OL-A13",
         )
     if block.mode == "dialogue":
         low, high = SPEC["dialogue_lines"]
         if not low <= len(block.examples) <= high:
             rep.error(
                 f"{where}: the dialogue has {len(block.examples)} lines (a scene "
-                f"has {low} to {high})"
+                f"has {low} to {high})",
+                code="OL-A14",
             )
 
 
@@ -245,7 +276,8 @@ def check_situation_tracks(rep, count: int):
         rep.error(
             f"{count} audio blocks (maximum {SPEC['max_tracks']}): a second block "
             "is a second version of the same scene, and a different scene is its "
-            "own page"
+            "own page",
+            code="OL-A15",
         )
 
 
@@ -257,42 +289,49 @@ def check_situations_box(
     path: Path,
     workspace: Path | None,
 ):
-    """A how-to article keeps ``## When to use it`` until a situation names it.
+    """A how-to article's When to use it and the situations that name it.
 
-    Once a situation names the article, the situations are drawn under Related
-    articles and take the section's place. The retired box is allowed where it
-    stood, in the opening, after the opening paragraph and any Prerequisites.
+    When to use it is the notice of that title, or on an older page the
+    section. Once a situation names the article, the situations are drawn
+    under Related articles and take its place. The retired box is allowed
+    where it stood, in the opening, after the opening paragraph and any
+    Prerequisites.
     """
     boxes = _boxes(blocks, SITUATIONS_BOX)
     parts = page_path(path, workspace) if workspace else None
     name = "/".join(parts) if parts else None
     naming = situations_naming(workspace, name) if name else []
-    when = next((s for s in found if s.title == "When to use it"), None)
+    when = next((s for s in found if s.title == WHEN_TO_USE), None) or next(
+        (b for b in walk(blocks) if b.is_directive("admonition", WHEN_TO_USE)), None
+    )
     if naming and when and not boxes:
         rep.error(
             f"line {when.line}: {', '.join(naming)} names this article, so the "
-            "situations are drawn under Related articles: remove 'When to use it'"
+            "situations are drawn under Related articles: remove 'When to use it'",
+            code="OL-S100",
         )
     if boxes and workspace and not naming:
         rep.error(
             f"line {boxes[0].line}: the {SITUATIONS_BOX} box on an article no "
-            "situation names: keep '## When to use it' until one does"
+            f"situation names: keep '{WHEN_TO_USE}' until one does",
+            code="OL-S101",
         )
     if boxes and when:
         rep.error(
             f"line {when.line}: 'When to use it' and the {SITUATIONS_BOX} box: the "
-            "box takes the section's place, remove the section"
+            "box takes its place, so remove When to use it",
+            code="OL-S102",
         )
-    if not naming and not when and not boxes:
-        rep.error("a how-to article needs the section '## When to use it'")
     if len(boxes) > 1:
         rep.error(
-            f"line {boxes[1].line}: {len(boxes)} {SITUATIONS_BOX} boxes (one only)"
+            f"line {boxes[1].line}: {len(boxes)} {SITUATIONS_BOX} boxes (one only)",
+            code="OL-S103",
         )
     for block in boxes:
         _check_empty_box(rep, block)
         if not any(held is block for held in opening):
             rep.error(
                 f"line {block.line}: the {SITUATIONS_BOX} box stands in the "
-                "opening, after the opening paragraph and any Prerequisites"
+                "opening, after the opening paragraph and any Prerequisites",
+                code="OL-S104",
             )

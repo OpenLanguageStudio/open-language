@@ -2,6 +2,119 @@
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-06
+
+### Added
+
+- The `audio-examples` block takes a `:display:` option that says how a Coursebook page shows its examples. `sheet`, the default when the option is absent or empty, keeps them in the player and draws nothing on the page, as every block does today. `inline` draws them on the page directly under the block's head. A `:duplicate:` block may carry it too, since it says how this block shows and not what the track holds.
+- A `:display:` that is neither `sheet` nor `inline` is refused as `unknown_display`, which `ol validate` reports under `OL-A2` like every other refusal. `Block.display` gives the value, and the Sphinx directive accepts the option.
+- The writing template sets `:display: inline` on its track, since a letter or an email is read whole. The README, the authoring rules, the page standard and the block template describe the option.
+
+### Fixed
+
+- The writing template's track wrote each paragraph followed by its own translation, which makes every paragraph an example of its own, drawn and played apart. It now writes the whole text, then its whole translation, with a blank line between paragraphs, so the text is one example. A writing page written from the 0.30.0 template should be rewritten in this shape.
+
+No valid content becomes invalid: a block without `:display:` reads as before.
+
+## [0.30.0] - 2026-12-05
+
+### Changed: checks that can fail content that passed 0.29.0 (breaking)
+
+- A writing article runs Opening, `## Building blocks`, the `## Example: ...` sections, Summary and Related articles. Building blocks now comes before the first example, and a page with it after the examples fails as out of order (`OL-S45`).
+- Each `## Example: ...` section of a writing article opens on a `:::{scene}`, then holds the note on why the text works, then the track (`OL-S105`).
+- No page holds a block quote (`OL-C6`). The app draws a writing article's model text from its track, so the quote showed the text twice. In a writing article the message points at `:::{scene}`.
+
+### Added
+
+- The `scene` directive: one or two sentences, 50 words or fewer, on who writes to whom and why, or who is where. It has no title and no options, and holds its sentences and nothing else (`OL-C43` to `OL-C45`). It opens each Example of a writing article, and a situation article may set its scene with one before a track. Anywhere else it fails (`OL-C10`, `OL-S106`). The site draws it in italics, in the muted text colour, behind a thin rule in the border colour, so it reads as neither body text nor a notice.
+- `## Building blocks` over 6 phrases is warned about (`OL-S107`): it holds the 4 to 6 frames a learner reuses, with … for their own content, not the model text cut into rows.
+
+### Changed
+
+- The writing template follows the new shape: Building blocks first, a scene, the note and the track in each example, and an example of `:mode: correspondence` for an exchange of messages. The page standard, the authoring rules and the components reference describe the same shape, and the components reference has an entry for the scene.
+
+## [0.29.0] - 2026-12-04
+
+### Added
+
+- Every finding of `ol validate` starts with a code: a writing rule's ID where the check enforces one, as before (`OL-W26`), and otherwise the check's own code (`OL-S1` for a title over the word limit). The codes are in `ol/authoring/codes.yml`, in families for audio tracks (`OL-A`), bends (`OL-B`), components (`OL-C`), front matter (`OL-F`), the glossary (`OL-G`), index pages (`OL-I`), links (`OL-L`) and article structure (`OL-S`). `ol validate --list-codes` lists every code with its severity and summary, then the writing rules.
+- A page bends any check by its code, `<!-- OL-S1 bent: reason -->`, not only a writing rule. A bend on a line of its own directly above a line of text bends that line only. A bend anywhere else bends the whole page, as before.
+- A bend that hides no finding is warned about as stale (`OL-B4`).
+- Every finding marks a line: a title finding the H1, a front matter finding its key, a block finding the block's first line, a finding about the whole page line 1.
+- `ol validate --format gcc` prints every finding as `path:line:col: severity: CODE message`, and `--format json` as a JSON list, for editors and CI. The summary goes to standard error in both.
+- `ol lsp`, a language server that publishes the findings of a page when it is opened or saved, with quick fixes that write the bend on the line or on the page. It needs the new `lsp` extra, `open-language[lsp]`.
+- `docs/reference/linting.md` documents the codes, the bends and the editor setup, with a VS Code task and problem matcher for a language repository.
+
+### Changed
+
+- Every finding's message starts with its code, so a script that matched a message from its first word now finds the code there.
+- The findings for an em dash, a stock phrase, a disclosure line, a hand-written navigation link and the line of an examples box give the line in the file. Before, they counted from the end of the front matter.
+- The findings across pages (a track written twice) and the site menu's errors on a page can be bent like any other.
+- The list of bends at the end of `ol validate` is headed "Bends", since it lists bends of any check.
+
+## [0.28.0] - 2026-12-04
+
+### Changed: checks that can fail content that passed 0.27.0 (breaking)
+
+- A phrase table in any body section of a how-to article has two columns, `Phrase` and `Notes`. Before, only tables under `## Key phrases` were held to two.
+
+### Changed
+
+- When to use it on a how-to article is a titled notice, `:::{admonition} When to use it` with `:class: note`, after the opening paragraph and any Prerequisites, before the first H2. It holds a bullet list of links to the scene pages the goal arises in. Out of that place it fails, and any other category refuses the title as before. The old `## When to use it` section still passes, with a warning that points at the notice, and a how-to article no longer needs either.
+- A how-to article no longer needs `## Key phrases`. Each body section is one function of the goal, opened by its phrase table and closed by its track. A page that still has `## Key phrases` passes as before.
+- A how-to track in any mode other than `examples` is warned about: how-to tracks are `:mode: examples` with one presenter, and dialogues belong to the scene pages.
+- The how-to template follows the new shape and names `german/a1/how-to/shops-and-services/order-food-and-drink.md` as its exemplar. Its Common mistakes name the rule that is broken, then give a short example, with any link inside the sentence. The page standard, the authoring rules, the components reference and ADR 2 describe the same shape.
+
+### Added
+
+- Writing rule OL-W39: headings are compact noun phrases, with no leading article and no possessive, and never name anyone.
+
+## [0.27.0] - 2026-12-03
+
+### Changed: checks that can fail content that passed 0.26.0 (breaking)
+
+- No page has a heading titled "Hear it in practice", at H2 or H3, in any category. The app labels every track itself, so the heading fails with "'Hear it in practice' is no longer a heading: the app labels every track. Put the track at the end of the section it practises." This error fails a page even when the page is in the validate baseline.
+- A vocabulary or topics pack is the title, `## The words` holding the table or tables followed by the track, and Related articles. The track closes `## The words`, after the last table, and nothing else stands in the section. A pack whose `## The words` does not end in its track fails. The pack track's length rules are unchanged.
+- A grammar or how-to page needs a track in its body. A track closes the section it practises, and a track for the whole page closes the last body section, just before the Summary.
+- Each `## Example: <Situation>` in a writing article ends in its track: the model text, the note, then the audio block. An Example section that does not end in an audio block fails, and a writing article has no H3s.
+- A situation's dialogue, correspondence or passage block follows the lead, after the retired how-to-links box where a page still has one, and stands before `## What to listen for`. A situation has no H3s.
+
+### Changed
+
+- A grammar or how-to page no longer falls back on a `## Hear it in practice` section when no body section ends in a track, a writing Example no longer needs `### Hear it in practice`, and a situation no longer needs `## Hear it in practice`. The "has no H3 audio section" error is gone.
+- The templates, the review rubric, the page standard, the authoring rules (whose `## Hear it in practice` section is now `## Tracks`) and the components reference describe where each track goes. ADR 2 and ADR 4 carry an amendment.
+
+### Added
+
+- Writing rules OL-W34 to OL-W38: no side topics and one home per topic, prose never re-reads a table, every reference names its target, a common mistake names the rule it breaks, and a heading subtitle only under a word of the language taught or a grammar term.
+
+## [0.26.0] - 2026-12-02
+
+### Changed: checks that can fail content that passed 0.25.0 (breaking)
+
+- The lead holds no links. A link to another page of the Coursebook, written or wanted, or a `{term}`, `{ref}` or `{doc}` role in an article's first paragraph fails with "the lead holds no links: link the term at its first use in the body". A link off the site is not a page link and passes.
+- The first-use rule for glossary terms reads the body after the lead. A term the lead uses is linked at its first use after it, often in the opening paragraph. Before, a term linked in the lead needed no second link.
+- A category index whose shown toctree follows H2 sections puts the toctree at the end of the page, with a `:caption:` that names the list of articles.
+
+### Changed
+
+- A category index counts its opening sentences only before its first H2, or before its toctree when that comes first, and still holds one to three. After them it may give an overview in H2 sections, of prose, examples, tables and admonitions, a Summary among them. Before, every paragraph before the toctree counted, so an overview failed.
+- A role mark written inside a word, such as the ending in ``ein{akk}`en` ``, draws flush with the letters beside it. The build gives a mark with a letter or digit straight before or after it the class `ol-mark--glued`, and the stylesheet draws it without horizontal padding or margin, so the word no longer reads as two. A mark set off by spaces or punctuation keeps its padding.
+- The page standard, the authoring rules and the components reference describe the index overview and the lead without links, and say a heading subtitle goes only under a word of the language taught or a grammar term a learner would search for, never under a descriptive heading such as "What a case does".
+
+- The page title's subtitle follows the rule of a heading's subtitle: it is in the other language from the H1. An H1 that opens on a word in the language taught, in italics or with a role, such as `# *sein* & *haben*`, gets an English subtitle from `target-title:`, drawn with `lang="en"`. Any other H1 gets one in the language taught, as before. The page standard, the components reference, writing rule OL-W7 and the glossary say so, and the check on `target-title:` names it the title in the other language.
+
+## [0.25.0] - 2026-11-30
+
+### Changed: checks that can fail content that passed 0.24.0 (breaking)
+
+- The H3s under a topics pack's `## The words` run in the order Nouns, Verbs, Adjectives, and once The words splits into H3s, `### Nouns` comes first. A pack with Verbs above Nouns, or with H3s but no Nouns, fails. A single table with no H3 still passes.
+
+### Changed
+
+- A topics pack may hold a third table, `### Adjectives`, after Nouns and Verbs, where the field needs adjectives: colours, weather, signs such as *geöffnet* and *besetzt*. It takes the adjective pack's shape, `Adjective | Example`, the example a short full sentence with the adjective marked by its role. Its rows count toward the pack's words, so the 15 to 25 band covers every table together. Before, an `### Adjectives` H3 failed with "its H3s are Nouns, Verbs".
+- The topics template, the page standard, the authoring rules and ADR 4 describe the Adjectives table.
+
 ## [0.24.0] - 2026-11-30
 
 ### Changed: checks that can fail content that passed 0.23.0 (breaking)

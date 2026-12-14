@@ -3,7 +3,7 @@
 
    The target-language title under the H1, a heading's subtitle, words in the
    language taught inside English prose, a marked word's note, the culture
-   note and the text of a link to a page that does not exist yet. For any page that draws a
+   note, the scene that opens a writing example and the text of a link to a page that does not exist yet. For any page that draws a
    Coursebook's HTML: the Sphinx site, where stylesheet.css imports this file
    after marks.css, and an app that shows the pages in its own theme, which
    links it beside marks.css. Nothing here styles anything but these classes.
@@ -97,6 +97,33 @@ button.ol-mark--noted {
 
 .ol-culture-note > .admonition-title::after {
   color: var(--ol-culture-note);
+}
+
+/* ── Scene ──────────────────────────────────────────────────────────────────
+   One or two sentences that set a scene. Set apart from the prose by a thin
+   rule in the border colour, italic and muted, with no box, title or tint, so
+   it reads as neither body text nor a notice. A word of the language taught,
+   italic in prose, stands upright here so it still stands out. */
+
+.ol-scene {
+  margin: var(--space-4, 16px) 0;
+  padding: var(--space-1, 4px) 0 var(--space-1, 4px) var(--space-3, 12px);
+  border-left: 2px solid var(--rule-strong, #978871);
+  color: var(--text-muted, #665c50);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.ol-scene > p {
+  margin: 0;
+}
+
+.ol-scene > p + p {
+  margin-top: var(--space-2, 8px);
+}
+
+.ol-scene em {
+  font-style: normal;
 }
 
 /* ── Wanted page ────────────────────────────────────────────────────────────

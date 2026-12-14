@@ -183,21 +183,14 @@ GRAMMAR = {
         "html_meta.description is",
     ),
     "one body section": (
-        lambda s: (
-            s[: s.index("## When to use")]
-            + "\n"
-            + s[s.index("## Accusative") :]
-            .replace("## Accusative", "", 0)
-            .split("## Accusative", 1)[0]
-            + s[s.index("## Hear it") :]
-        ),
+        lambda s: s[: s.index("## When to use")] + "\n" + s[s.index("## Summary") :],
         "at least 2 sections",
     ),
-    "summary before audio": (
+    "summary before a body section": (
         lambda s: (
             s.replace("## Summary", "## Temp", 1)
-            .replace("## Hear it in practice", "## Summary", 1)
-            .replace("## Temp", "## Hear it in practice", 1)
+            .replace("## Accusative: *der* becomes *den*", "## Summary", 1)
+            .replace("## Temp", "## Accusative: *der* becomes *den*", 1)
         ),
         "out of order",
     ),
@@ -284,7 +277,7 @@ GRAMMAR_WARNINGS = {
         ),
         "words together",
     ),
-    "eight H2": (lambda s: add_h2s(s, 2), "8 H2"),
+    "eight H2": (lambda s: add_h2s(s, 3), "8 H2"),
     "seven H3": (
         lambda s: s.replace(
             SECTION,
@@ -340,14 +333,6 @@ HOW_TO = {
         lambda s: s.replace("# Greet someone", "# The greetings", 1),
         "so it opens on a verb",
     ),
-    "no When to use it": (
-        lambda s: s.replace("## When to use it", "## Situations", 1),
-        "the section '## When to use it'",
-    ),
-    "no Key phrases": (
-        lambda s: s.replace("## Key phrases", "## Phrases", 1),
-        "the section '## Key phrases'",
-    ),
     "phrases not grouped": (
         lambda s: s.replace("### Saying hello\n", "", 1).replace(
             "### Saying goodbye\n", "", 1
@@ -393,21 +378,28 @@ HOW_TO = {
             )
             .replace(":::{culture-note}", "::::{culture-note}", 1)
             .replace(
-                "the time of day.\n:::\n\n## Hear",
-                "the time of day.\n::::\n\n## Hear",
+                "the time of day.\n:::\n\n:::{audio-examples}",
+                "the time of day.\n::::\n\n:::{audio-examples}",
                 1,
             )
         ),
         "a notice holds another notice",
     ),
-    "H3 under Hear it in practice": (
+    "a Hear it in practice section": (
         lambda s: s.replace(
-            "## Hear it in practice\n", "## Hear it in practice\n\n### Greetings\n", 1
+            ":::{audio-examples}", "## Hear it in practice\n\n:::{audio-examples}", 1
         ),
-        "H3 'Greetings' under 'Hear it in practice': a how-to article has no H3",
+        "'Hear it in practice' is no longer a heading: the app labels every track. "
+        "Put the track at the end of the section it practises.",
+    ),
+    "a Hear it in practice H3": (
+        lambda s: s.replace(
+            ":::{audio-examples}", "### Hear it in practice\n\n:::{audio-examples}", 1
+        ),
+        "'Hear it in practice' is no longer a heading",
     ),
     "a track inside a section": (
-        lambda s: s.replace("## Hear it in practice\n\n", "", 1).replace(
+        lambda s: s.replace(
             ":::\n\n## Summary",
             ":::\n\nTalk continues after the track.\n\n## Summary",
             1,
@@ -416,7 +408,7 @@ HOW_TO = {
     ),
     "no track at all": (
         lambda s: re.sub(
-            r"## Hear it in practice\n\n:::\{audio-examples\}.*?\n:::\n\n",
+            r":::\{audio-examples\}.*?\n:::\n\n",
             "",
             s,
             count=1,
@@ -449,8 +441,8 @@ WRITING = {
     "three examples": (
         lambda s: s.replace(
             "## Building blocks",
-            "## Example: Two\n\nText.\n\n### Hear it in practice\n\n"
-            "## Example: Three\n\nText.\n\n### Hear it in practice\n\n"
+            "## Example: Two\n\nText.\n\n"
+            "## Example: Three\n\nText.\n\n"
             "## Building blocks",
             1,
         ),
@@ -460,9 +452,144 @@ WRITING = {
         lambda s: s.replace("## Building blocks", "## Phrases", 1),
         "the section '## Building blocks'",
     ),
-    "no H3 audio section": (
-        lambda s: s.replace("### Hear it in practice", "### Listen", 1),
-        "has no H3 audio section",
+    "an example that does not end in its track": (
+        lambda s: s.replace(
+            "Anna Kowalska\n:::\n", "Anna Kowalska\n:::\n\nA last word.\n", 1
+        ),
+        "'Example: Asking for time off' ends in its track",
+    ),
+    "a track before the note": (
+        lambda s: s.replace(
+            "The request comes first",
+            ":::{audio-examples}\n:track: a1/writing/early\n:presenters: emilia\n"
+            ":title: Früh\n:title-en: Early\n:mode: passage\n\nHallo.\n: Hello.\n"
+            ":::\n\nThe request comes first",
+            1,
+        ),
+        "the track closes the example, after the scene and its note",
+    ),
+    "building blocks after the example": (
+        lambda s: s.replace(
+            "## Summary",
+            "## Building blocks\n\n| Phrase | Notes |\n|---|---|\n"
+            "| {stack}`Hallo \\| Hi` | Informal. |\n\n## Summary",
+            1,
+        ).replace("## Building blocks\n", "## Other\n", 1),
+        "a writing article runs Building blocks, Example: <Situation>, Summary",
+    ),
+    "an example with no scene": (
+        lambda s: s.replace(
+            ":::{scene}\nAnna needs a week off in August and writes to her boss, "
+            "Frau Weber.\n:::\n\n",
+            "",
+            1,
+        ),
+        "'Example: Asking for time off' opens on ':::{scene}'",
+    ),
+    "a scene after the note": (
+        lambda s: s.replace(
+            "The request comes first, politely framed with *ich möchte gern*.\n",
+            "",
+            1,
+        ).replace(
+            ":::{scene}\n",
+            "The request comes first.\n\n:::{scene}\n",
+            1,
+        ),
+        "opens on ':::{scene}'",
+    ),
+    "a second scene in the example": (
+        lambda s: s.replace(
+            "The request comes first",
+            ":::{scene}\nFrau Weber reads it.\n:::\n\nThe request comes first",
+            1,
+        ),
+        "a scene opens an '## Example: ...' section and stands nowhere else",
+    ),
+    "a scene in the opening": (
+        lambda s: s.replace(
+            "## Building blocks",
+            ":::{scene}\nAnna is at work.\n:::\n\n## Building blocks",
+            1,
+        ),
+        "a scene opens an '## Example: ...' section and stands nowhere else",
+    ),
+    "a scene under Building blocks": (
+        lambda s: s.replace(
+            "## Example: Asking",
+            ":::{scene}\nAnna is at work.\n:::\n\n## Example: Asking",
+            1,
+        ),
+        "a scene opens an '## Example: ...' section and stands nowhere else",
+    ),
+    "a block quote of the model text": (
+        lambda s: s.replace(
+            "The request comes first",
+            "> Sehr geehrte Frau Weber,\n\nThe request comes first",
+            1,
+        ),
+        "a block quote: the app draws the model text from the track, so the "
+        "example opens on ':::{scene}'",
+    ),
+    "a scene of three sentences": (
+        lambda s: s.replace(
+            "writes to her boss, Frau Weber.\n",
+            "writes to her boss, Frau Weber. It is May. She is nervous.\n",
+            1,
+        ),
+        "the scene is 3 sentences",
+    ),
+    "a long scene": (
+        lambda s: s.replace(
+            "writes to her boss, Frau Weber.\n",
+            f"writes to her boss, Frau Weber, {WORDS_30[:-1]} {WORDS_30}\n",
+            1,
+        ),
+        "(maximum 2 sentences and 50 words)",
+    ),
+    "a scene with a title": (
+        lambda s: s.replace(":::{scene}\n", ":::{scene} At work\n", 1),
+        "a scene takes no title and no options",
+    ),
+    "a scene with an option": (
+        lambda s: s.replace(":::{scene}\n", ":::{scene}\n:class: tip\n", 1),
+        "a scene takes no title and no options",
+    ),
+    "a scene holding a list": (
+        lambda s: s.replace(
+            "writes to her boss, Frau Weber.\n",
+            "writes to her boss, Frau Weber.\n\n- A list.\n",
+            1,
+        ),
+        "a scene holds its sentences and nothing else",
+    ),
+    "a scene holding a directive": (
+        lambda s: s.replace(
+            "writes to her boss, Frau Weber.\n:::\n",
+            "writes to her boss, Frau Weber.\n\n```{note}\nA note.\n```\n:::\n",
+            1,
+        ),
+        "a scene holds its sentences and nothing else",
+    ),
+    "an empty scene": (
+        lambda s: s.replace(
+            "Anna needs a week off in August and writes to her boss, Frau Weber.\n",
+            "",
+            1,
+        ),
+        "the scene is empty",
+    ),
+    "H3 audio section": (
+        lambda s: s.replace(
+            ":::{audio-examples}", "### Hear it in practice\n\n:::{audio-examples}", 1
+        ),
+        "'Hear it in practice' is no longer a heading",
+    ),
+    "H3 in an example": (
+        lambda s: s.replace(
+            ":::{audio-examples}", "### Listen\n\n:::{audio-examples}", 1
+        ),
+        "H3 'Listen' under 'Example: Asking for time off': a writing article has no H3",
     ),
     "long note": (
         lambda s: s.replace(
@@ -480,7 +607,7 @@ WRITING = {
         lambda s: s.replace(
             "## Summary", "## Hear it in practice\n\nText.\n\n## Summary", 1
         ),
-        "not a section of a writing article",
+        "'Hear it in practice' is no longer a heading",
     ),
 }
 HEADER = "| Infinitiv | Perfekt | Präteritum |\n|---|---|---|"
@@ -489,9 +616,9 @@ VOCABULARY = {
         lambda s: s.replace("## The words", "## Words", 1),
         "the section '## The words'",
     ),
-    "no Hear it in practice": (
-        lambda s: s.replace("## Hear it in practice\n", "", 1),
-        "the section '## Hear it in practice'",
+    "no track": (
+        lambda s: s[: s.index("\n:::{audio-examples}")] + "\n",
+        "'The words' ends in the pack's track, after its last table",
     ),
     "English column": (
         lambda s: s.replace("| Infinitiv | Perfekt |", "| Infinitiv | English |", 1),
@@ -507,8 +634,8 @@ VOCABULARY = {
     ),
     "second table": (
         lambda s: s.replace(
-            "\n## Hear it in practice",
-            "\n| Word | Plural |\n|---|---|\n\n## Hear it in practice",
+            "\n:::{audio-examples}",
+            "\n| Word | Plural |\n|---|---|\n\n:::{audio-examples}",
             1,
         ),
         "holds one word table and nothing else",
@@ -544,22 +671,34 @@ VOCABULARY = {
         "not a section of a vocabulary article",
     ),
     "other section": (
-        lambda s: s.replace(
-            "\n## Hear it in practice",
-            "\n## Words that look alike\n\nText.\n\n## Hear it in practice",
-            1,
-        ),
+        lambda s: s + "\n## Words that look alike\n\nText.\n",
         "not a section of a vocabulary article",
     ),
-    "track in The words": (
-        lambda s: s.replace("## Hear it in practice\n", "", 1),
-        "holds one word table and nothing else",
+    "text after the track": (
+        lambda s: s + "\nListen.\n",
+        "'The words' ends in the pack's track, after its last table",
     ),
-    "text in Hear it in practice": (
-        lambda s: s.replace(
-            "## Hear it in practice\n", "## Hear it in practice\n\nListen.\n", 1
+    "a track above the table": (
+        lambda s: (
+            s[: s.index("## The words\n") + len("## The words\n")]
+            + "\n"
+            + s[s.index(":::{audio-examples}") :]
+            + "\n"
+            + s[
+                s.index("## The words\n") + len("## The words\n") : s.index(
+                    ":::{audio-examples}"
+                )
+            ]
         ),
-        "'Hear it in practice' holds the pack's track and nothing else",
+        "'The words' ends in the pack's track, after its last table",
+    ),
+    "Hear it in practice above the track": (
+        lambda s: s.replace(
+            "\n:::{audio-examples}",
+            "\n## Hear it in practice\n\n:::{audio-examples}",
+            1,
+        ),
+        "'Hear it in practice' is no longer a heading",
     ),
     "text between the heading and the table": (
         lambda s: s.replace("## The words\n", "## The words\n\nText.\n", 1),
@@ -577,7 +716,7 @@ VOCABULARY = {
 TOPICS = {
     "an H3 not in the template": (
         lambda s: s.replace("### Verbs\n", "### Doing things\n", 1),
-        "H3 'Doing things' under 'The words': its H3s are Nouns, Verbs",
+        "H3 'Doing things' under 'The words': its H3s are Nouns, Verbs, Adjectives",
     ),
     "the same H3 twice": (
         lambda s: s.replace("### Verbs\n", "### Nouns\n", 1),
@@ -590,6 +729,18 @@ TOPICS = {
             1,
         ),
         "holds its H3s and nothing above them",
+    ),
+    "Verbs before Nouns": (
+        lambda s: (
+            s.replace("### Nouns\n", "### Spare\n", 1)
+            .replace("### Verbs\n", "### Nouns\n", 1)
+            .replace("### Spare\n", "### Verbs\n", 1)
+        ),
+        "the H3s under 'The words' run in the order Nouns, Verbs, Adjectives",
+    ),
+    "H3s without Nouns": (
+        lambda s: s.replace("### Nouns\n", "### Adjectives\n", 1),
+        "'The words' splits into H3s, so it starts with 'Nouns'",
     ),
     "two tables under one H3": (
         lambda s: s.replace(
@@ -630,6 +781,100 @@ def test_broken_article_is_red(tmp_path, category, case):
     assert any(expected in msg for msg in found), found
 
 
+FUNCTIONS = "how-to-article-functions.md"
+"""A how-to article in the current shape: the When to use it notice in the
+opening, and body sections that each open on a phrase table and close on a
+track, with no Key phrases section."""
+WHEN_NOTICE = (
+    ":::{admonition} When to use it\n:class: note\n"
+    "- [Introduce yourself](#a1-how-to-introduce-yourself)\n"
+    "- [The nominative](#a1-grammar-cases-nominativ)\n:::\n\n"
+)
+
+
+def functions_fixture() -> str:
+    return (FIXTURES / FUNCTIONS).read_text(encoding="utf-8")
+
+
+def test_a_how_to_article_in_function_sections_passes(tmp_path):
+    text = functions_fixture()
+    assert WHEN_NOTICE in text
+    assert "## Key phrases" not in text and "## When to use it" not in text
+    assert errors(tmp_path, "how-to", text) == []
+    warned = report_items(tmp_path, "how-to", text, "WARN")
+    assert not any("When to use it" in m or "how-to track" in m for m in warned)
+
+
+def test_a_how_to_article_may_leave_out_when_to_use_it(tmp_path):
+    text = functions_fixture().replace(WHEN_NOTICE, "", 1)
+    assert errors(tmp_path, "how-to", text) == []
+
+
+def test_when_to_use_it_as_a_section_still_passes_with_a_warning(tmp_path):
+    text = fixture("how-to")
+    assert "## When to use it" in text and "## Key phrases" in text
+    assert errors(tmp_path, "how-to", text) == []
+    warned = report_items(tmp_path, "how-to", text, "WARN")
+    assert any("'## When to use it' is a section" in m for m in warned), warned
+
+
+def test_the_when_to_use_it_notice_may_follow_prerequisites(tmp_path):
+    prerequisites = (
+        ":::{admonition} Prerequisites\n:class: note\n"
+        "- [The nominative](#a1-grammar-cases-nominativ)\n:::\n\n"
+    )
+    text = functions_fixture().replace(WHEN_NOTICE, prerequisites + WHEN_NOTICE, 1)
+    assert errors(tmp_path, "how-to", text) == []
+
+
+@pytest.mark.parametrize("before", ["## Saying goodbye", "## Summary"])
+def test_the_when_to_use_it_notice_out_of_the_opening_is_red(tmp_path, before):
+    text = functions_fixture().replace(WHEN_NOTICE, "", 1)
+    text = text.replace(before, WHEN_NOTICE + before, 1)
+    found = errors(tmp_path, "how-to", text)
+    assert any(
+        "the When to use it notice goes after the lead and the opening paragraph" in m
+        for m in found
+    ), found
+
+
+def test_the_when_to_use_it_notice_takes_the_note_class(tmp_path):
+    text = functions_fixture().replace(
+        ":::{admonition} When to use it\n:class: note",
+        ":::{admonition} When to use it\n:class: tip",
+        1,
+    )
+    found = errors(tmp_path, "how-to", text)
+    assert any("the When to use it notice takes ':class: note'" in m for m in found)
+
+
+def test_the_when_to_use_it_notice_is_red_outside_how_to(tmp_path):
+    text = fixture("grammar").replace(SECTION, WHEN_NOTICE + SECTION, 1)
+    found = errors(tmp_path, "grammar", text)
+    assert any("the notice titled 'When to use it'" in m for m in found), found
+
+
+def test_a_phrase_table_in_any_how_to_section_has_two_columns(tmp_path):
+    text = functions_fixture().replace(
+        "## Saying goodbye\n\n| Phrase | Notes |\n|---|---|\n",
+        "## Saying goodbye\n\n| Phrase | Notes | Use |\n|---|---|---|\n",
+        1,
+    )
+    found = errors(tmp_path, "how-to", text)
+    assert any("3 columns under 'Saying goodbye'" in m for m in found), found
+
+
+def test_a_pairs_track_on_a_how_to_article_warns(tmp_path):
+    text = functions_fixture().replace(
+        ":track: a1/how-to/greetings\n:mode: examples\n",
+        ":track: a1/how-to/greetings\n:mode: pairs\n",
+        1,
+    )
+    assert not any("how-to track" in m for m in errors(tmp_path, "how-to", text))
+    warned = report_items(tmp_path, "how-to", text, "WARN")
+    assert any("a how-to track is ':mode: examples'" in m for m in warned), warned
+
+
 @pytest.mark.parametrize("title", ["Bring a friend", "Introduce yourself"])
 def test_a_how_to_title_may_open_on_any_verb(tmp_path, title):
     text = fixture("how-to").replace("# Greet someone", f"# {title}", 1)
@@ -653,7 +898,8 @@ def tracks_section(category: str, *parts: str) -> str:
     """The fixture with ``parts`` added after its audio block.
 
     A part beginning with ``#`` is a heading and any other names a track, except
-    ``first``, which puts ``### First`` above the fixture's own block.
+    ``first``, which puts ``### First`` above the fixture's own block, the
+    track that closes the last body section.
     """
     text = fixture(category)
     added = [
@@ -664,9 +910,8 @@ def tracks_section(category: str, *parts: str) -> str:
         if part != "first"
     ]
     if "first" in parts:
-        text = text.replace(
-            "## Hear it in practice\n", "## Hear it in practice\n\n### First\n", 1
-        )
+        start = text.rindex(":::{audio-examples}")
+        text = text[:start] + "### First\n\n" + text[start:]
     return text.replace("\n## Summary", "\n" + "\n".join(added) + "\n## Summary", 1)
 
 
@@ -675,7 +920,7 @@ def test_several_tracks_may_stand_without_h3s(tmp_path, category):
     assert errors(tmp_path, category, tracks_section(category, "other")) == []
 
 
-def test_a_grammar_h3_under_hear_it_in_practice_is_a_split_and_names_no_track(
+def test_a_grammar_h3_may_split_the_last_section_each_part_closed_by_a_track(
     tmp_path,
 ):
     text = tracks_section("grammar", "first", "### Second", "other")
@@ -691,15 +936,15 @@ SECTION_TRACK = """:::{{audio-examples}}
 
 
 def tracks_at_section_ends(category: str, heading: str, *tracks: str) -> str:
-    """The fixture with its Hear it in practice section moved into ``heading``.
+    """The fixture with the track that closes its last body section moved.
 
-    The fixture's own block closes the section, after any ``tracks`` named.
+    The fixture's own block closes ``heading``, after any ``tracks`` named.
     """
     text = fixture(category)
-    start = text.index("## Hear it in practice\n")
-    end = text.index("\n## Summary")
-    own = text[start + len("## Hear it in practice\n") : end].strip("\n")
-    text = text[:start] + text[end + 1 :]
+    start = text.rindex(":::{audio-examples}")
+    end = text.index("\n:::\n", start) + len("\n:::\n")
+    own = text[start:end].strip("\n")
+    text = text[:start] + text[end:]
     added = "".join(SECTION_TRACK.format(category=category, track=t) for t in tracks)
     after = text.index("\n## ", text.index(heading) + len(heading))
     return text[:after] + "\n" + added + own + "\n" + text[after:]
@@ -713,11 +958,8 @@ def tracks_at_section_ends(category: str, heading: str, *tracks: str) -> str:
         ("grammar", "## Accusative: *der* becomes *den*"),
     ],
 )
-def test_a_track_may_close_a_body_section_instead_of_hear_it_in_practice(
-    tmp_path, category, heading
-):
+def test_a_track_may_close_any_body_section(tmp_path, category, heading):
     text = tracks_at_section_ends(category, heading)
-    assert "## Hear it in practice" not in text
     assert errors(tmp_path, category, text) == []
 
 
@@ -726,23 +968,36 @@ def test_two_tracks_may_close_one_section(tmp_path):
     assert errors(tmp_path, "how-to", text) == []
 
 
-def test_hear_it_in_practice_may_follow_a_section_that_ends_in_a_track(tmp_path):
-    text = tracks_at_section_ends("how-to", "## Formal or casual").replace(
+@pytest.mark.parametrize("category", ["grammar", "how-to"])
+def test_a_track_for_the_whole_page_closes_the_last_body_section(tmp_path, category):
+    text = fixture(category)
+    start = text.rindex(":::{audio-examples}")
+    assert text[text.index("\n:::\n", start) :].startswith("\n:::\n\n## Summary")
+    assert errors(tmp_path, category, text) == []
+
+
+@pytest.mark.parametrize("category", ["grammar", "how-to"])
+@pytest.mark.parametrize("level", ["##", "###"])
+def test_hear_it_in_practice_is_no_longer_a_heading(tmp_path, category, level):
+    text = fixture(category).replace(
         "## Summary",
-        "## Hear it in practice\n\n"
-        + SECTION_TRACK.format(category="how-to", track="more")
+        f"{level} Hear it in practice\n\n"
+        + SECTION_TRACK.format(category=category, track="more")
         + "## Summary",
         1,
     )
-    assert errors(tmp_path, "how-to", text) == []
+    rep = report(tmp_path, category, text)
+    found = [m for lvl, m in rep.items if lvl == "ERROR"]
+    assert any(
+        "'Hear it in practice' is no longer a heading: the app labels every track. "
+        "Put the track at the end of the section it practises." in m
+        for m in found
+    ), found
+    assert rep.unbaselined
 
 
-def test_an_empty_hear_it_in_practice_is_still_red(tmp_path):
-    text = tracks_at_section_ends("how-to", "## Formal or casual").replace(
-        "## Summary", "## Hear it in practice\n\nText.\n\n## Summary", 1
-    )
-    found = errors(tmp_path, "how-to", text)
-    assert any("'Hear it in practice' has no audio block" in m for m in found), found
+def test_a_page_without_the_retired_heading_is_not_unbaselined(tmp_path):
+    assert not report(tmp_path, "how-to", fixture("how-to")).unbaselined
 
 
 def test_a_heading_may_be_titled_like_its_track(tmp_path):
@@ -794,6 +1049,33 @@ def report_items(tmp_path, category, text, level):
     return [m for lvl, m in report(tmp_path, category, text).items if lvl == level]
 
 
+def test_building_blocks_over_six_rows_is_warned_about(tmp_path):
+    rows = "".join(
+        f"| {{stack}}`Satz {i} … \\| Sentence {i} …` | A frame. |\n" for i in range(4)
+    )
+    text = fixture("writing").replace(
+        "| {stack}`Mit freundlichen Grüßen",
+        rows + "| {stack}`Mit freundlichen Grüßen",
+        1,
+    )
+    assert errors(tmp_path, "writing", text) == []
+    warnings = report_items(tmp_path, "writing", text, "WARN")
+    assert any("'Building blocks' holds 7 phrases" in m for m in warnings), warnings
+
+
+def test_building_blocks_of_six_rows_is_not_warned_about(tmp_path):
+    rows = "".join(
+        f"| {{stack}}`Satz {i} … \\| Sentence {i} …` | A frame. |\n" for i in range(3)
+    )
+    text = fixture("writing").replace(
+        "| {stack}`Mit freundlichen Grüßen",
+        rows + "| {stack}`Mit freundlichen Grüßen",
+        1,
+    )
+    warnings = report_items(tmp_path, "writing", text, "WARN")
+    assert not any("Building blocks" in m for m in warnings), warnings
+
+
 def test_a_how_to_article_without_a_target_title_is_warned_about(tmp_path):
     text = fixture("how-to").replace("target-title: Jemanden begrüßen\n", "", 1)
     assert errors(tmp_path, "how-to", text) == []
@@ -809,10 +1091,19 @@ def test_any_article_may_have_a_target_title(tmp_path):
     )
 
 
+def test_a_title_in_the_language_taught_may_have_an_english_target_title(tmp_path):
+    text = fixture("grammar").replace("---\n", "---\ntarget-title: the\n", 1)
+    text = text.replace("# Definite Articles", "# *der*, *die* & *das*", 1)
+    assert errors(tmp_path, "grammar", text) == []
+    assert not any(
+        "target-title" in m for m in report_items(tmp_path, "grammar", text, "WARN")
+    )
+
+
 def test_a_culture_note_heading_is_warned_about_and_points_to_the_directive(tmp_path):
     text = fixture("how-to").replace(
-        "## Hear it in practice",
-        "## Culture note\n\nRegional words.\n\n## Hear it in practice",
+        "## Summary",
+        "## Culture note\n\nRegional words.\n\n## Summary",
         1,
     )
     assert errors(tmp_path, "how-to", text) == []
@@ -820,11 +1111,16 @@ def test_a_culture_note_heading_is_warned_about_and_points_to_the_directive(tmp_
     assert any("write the note as ':::{culture-note}'" in m for m in warnings), warnings
 
 
-@pytest.mark.parametrize("category", ["grammar", "writing"])
-def test_a_culture_note_may_sit_in_a_grammar_or_writing_article(tmp_path, category):
-    text = fixture(category).replace(
-        "\n## Summary", "\n:::{culture-note}\nA short note.\n:::\n\n## Summary", 1
-    )
+@pytest.mark.parametrize(
+    ("category", "anchor"),
+    [("grammar", "\n## Accusative"), ("writing", "\n## Example: Asking")],
+)
+def test_a_culture_note_may_sit_in_a_grammar_or_writing_article(
+    tmp_path, category, anchor
+):
+    note = "\n:::{culture-note}\nA short note.\n:::\n"
+    text = fixture(category).replace(anchor, note + anchor, 1)
+    assert text != fixture(category)
     assert errors(tmp_path, category, text) == []
 
 
@@ -832,7 +1128,7 @@ def test_a_culture_note_may_sit_in_a_grammar_or_writing_article(tmp_path, catego
     ("category", "anchor"),
     [
         ("vocabulary", "\n:::{audio-examples}"),
-        ("situations", "\n## Hear it in practice"),
+        ("situations", "\n## What to listen for"),
     ],
 )
 def test_a_culture_note_is_red_elsewhere(tmp_path, category, anchor):
@@ -844,8 +1140,8 @@ def test_a_culture_note_is_red_elsewhere(tmp_path, category, anchor):
 
 def test_a_common_mistake_may_end_with_a_link_to_the_article(tmp_path):
     text = fixture("grammar").replace(
-        "\n:::\n\n## Hear it in practice",
-        " (learn more: [](#a1-grammar-cases-akkusativ))\n:::\n\n## Hear it in practice",
+        "\n:::\n\n:::{audio-examples}",
+        " (learn more: [](#a1-grammar-cases-akkusativ))\n:::\n\n:::{audio-examples}",
         1,
     )
     assert "(learn more: [](#a1-grammar-cases-akkusativ))" in text
@@ -854,9 +1150,9 @@ def test_a_common_mistake_may_end_with_a_link_to_the_article(tmp_path):
 
 def test_a_common_mistake_may_link_to_a_wanted_page(tmp_path):
     text = fixture("grammar").replace(
-        "\n:::\n\n## Hear it in practice",
+        "\n:::\n\n:::{audio-examples}",
         " (learn more in [The dative](#a1-grammar-cases-dativ))\n:::\n\n"
-        "## Hear it in practice",
+        ":::{audio-examples}",
         1,
     )
     assert "#a1-grammar-cases-dativ" in text
@@ -974,8 +1270,8 @@ def test_a_language_adds_its_own_translation_headers(tmp_path):
 
 def test_a_table_in_a_fence_is_not_read(tmp_path):
     fenced = fixture("grammar").replace(
-        "## Summary",
-        "```text\n| German | English |\n|-|-|\n```\n\n## Summary",
+        "## Accusative",
+        "```text\n| German | English |\n|-|-|\n```\n\n## Accusative",
         1,
     )
     assert errors(tmp_path, "grammar", fenced) == []
@@ -985,11 +1281,16 @@ def test_a_table_in_a_fence_is_not_read(tmp_path):
 def test_a_template_has_the_sections_of_its_category(category):
     text = (TEMPLATES_DIR / f"{category}-article.md").read_text(encoding="utf-8")
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
-    # The build draws Related articles from front matter, so no template writes it.
+    # The build draws Related articles from front matter, so no template writes
+    # it. A how-to article still accepts its two older sections, which the
+    # template no longer writes.
+    left_out = {"Related articles"}
+    if category == "how-to":
+        left_out |= {"When to use it", "Key phrases"}
     named = [
         part["heading"]
         for part in SPECS["types"][category]["sections"]
-        if "heading" in part and part["heading"] != "Related articles"
+        if "heading" in part and part["heading"] not in left_out
     ]
     in_template = re.findall(r"^## (.+)$", text, re.M)
     assert [title for title in in_template if title in named] == named
@@ -1341,8 +1642,8 @@ def h3_tracks(*parts: str) -> str:
         else:
             blocks.append(part + "\n")
     return fixture("grammar").replace(
-        "## Hear it in practice",
-        "## Forms in questions\n\n" + "\n".join(blocks) + "\n## Hear it in practice",
+        "## Summary",
+        "## Forms in questions\n\n" + "\n".join(blocks) + "\n## Summary",
         1,
     )
 

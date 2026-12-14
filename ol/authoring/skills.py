@@ -84,19 +84,22 @@ def check_article_skills(rep, fm: dict | None, workspace: Path | None, level):
     if not fm or "skills" not in fm:
         rep.warn(
             "front matter has no 'skills:': name the skills of the level page "
-            f"that this article teaches ({low} or {high}), by id"
+            f"that this article teaches ({low} or {high}), by id",
+            code="OL-F16",
         )
         return
     value = fm["skills"]
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         rep.error(
-            "front matter 'skills:' is a list of skill ids, such as a1-meet-people"
+            "front matter 'skills:' is a list of skill ids, such as a1-meet-people",
+            code="OL-F17",
         )
         return
     if not low <= len(value) <= high:
         rep.error(
             f"front matter 'skills:' names {len(value)} skills (an article "
-            f"names {low} to {high})"
+            f"names {low} to {high})",
+            code="OL-F18",
         )
     known = level_skill_ids(workspace, level) if level else None
     if known is None:
@@ -105,5 +108,6 @@ def check_article_skills(rep, fm: dict | None, workspace: Path | None, level):
         if ident not in known:
             rep.error(
                 f"front matter 'skills:' names '{ident}', which is not a skill on "
-                f"the level page {level}/index.md"
+                f"the level page {level}/index.md",
+                code="OL-F19",
             )

@@ -39,8 +39,6 @@ myst:
 | {stack}`besuchen \| to visit` | hat besucht | besuchte |
 | {stack}`helfen \| to help` | hat geholfen | half |
 
-## Hear it in practice
-
 :::{audio-examples}
 :track: a1/topics/family-1
 :presenters: emilia

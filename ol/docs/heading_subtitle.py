@@ -1,7 +1,7 @@
 """The ``subtitle`` directive: a section heading's subtitle in the other language.
 
 An H2 or H3 may have a subtitle, drawn like the page title's (``target-title:``)
-and pulled up close to its heading. The directive stands straight under the
+and pulled up close to its heading. Both follow the same language rule. The directive stands straight under the
 heading and holds the subtitle as its argument::
 
     ## Question words
@@ -28,46 +28,17 @@ from docutils import nodes
 from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
 
-from ol.docs.roles import TAUGHT_CLASS, language_code
+from ol.docs.roles import subtitle_language
 from ol.docs.target_title import CLASS as TITLE_CLASS
 
 logger = logging.getLogger(__name__)
 
 NAME = "subtitle"
 CLASS = "ol-heading-subtitle"
-INSTRUCTION_LANGUAGE = "en"
-"""The language every heading and translation is written in besides the one taught."""
 
 
 class heading_subtitle(nodes.paragraph):
     """A heading's subtitle. Drawn as a paragraph by every builder but HTML and LaTeX."""
-
-
-def opens_in_language_taught(title: nodes.title) -> bool:
-    """Whether a heading opens on a word in the language taught.
-
-    Such a word is written in italics or with a role: the first thing in the
-    heading is an emphasis or an inline element.
-
-    Args:
-        title: The heading.
-
-    Returns:
-        True when the heading opens on a word in the language taught.
-    """
-    first = next(
-        (
-            child
-            for child in title.children
-            if not (isinstance(child, nodes.Text) and not child.astext().strip())
-        ),
-        None,
-    )
-    if isinstance(first, nodes.emphasis):
-        return True
-    return isinstance(first, nodes.inline) and (
-        TAUGHT_CLASS in first["classes"] or "ol-mark" in first["classes"]
-    )
 
 
 class SubtitleDirective(SphinxDirective):
@@ -116,9 +87,7 @@ def set_languages(app, doctree):
                 "a subtitle stands straight under an H2 or H3 heading", location=node
             )
             continue
-        lang = (
-            INSTRUCTION_LANGUAGE if opens_in_language_taught(title) else language_code()
-        )
+        lang = subtitle_language(title)
         if lang:
             node["lang"] = lang
 

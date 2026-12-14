@@ -154,7 +154,7 @@ BROKEN_ARTICLES = {
     ),
     "no track anywhere": (
         lambda s: re.sub(
-            r"## Hear it in practice\n\n:::\{audio-examples\}.*?\n:::\n\n",
+            r":::\{audio-examples\}.*?\n:::\n\n",
             "",
             s,
             count=1,
@@ -238,8 +238,8 @@ BROKEN_ARTICLES = {
     ),
     "collapsed audio section": (
         lambda s: s.replace(
-            "## Hear it in practice\n",
-            "## Hear it in practice\n\n:::{dropdown} Listen\nx\n:::\n",
+            "## Summary\n",
+            ":::{dropdown} Listen\nx\n:::\n\n## Summary\n",
             1,
         ),
         "the dropdown directive is a collapsible",
@@ -248,6 +248,10 @@ BROKEN_ARTICLES = {
     "retired album option": (
         lambda s: s.replace(TRACK, TRACK + ":album: a1/grammar/part-1\n", 1),
         "unknown_option",
+    ),
+    "unknown display": (
+        lambda s: s.replace(TRACK, TRACK + ":display: page\n", 1),
+        "unknown_display",
     ),
     "no track": (lambda s: s.replace(TRACK, "", 1), "bad_address"),
     "examples on a duplicate": (
