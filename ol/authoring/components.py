@@ -17,11 +17,15 @@ import yaml
 from ol.authoring import rules
 from ol.authoring.page import (
     Block,
+    cell_mark,
+    note_mark,
     parse,
     plain,
     sections,
     sentences,
+    table_notes,
     walk,
+    without_table_notes,
     word_count,
 )
 from ol.authoring.specs_data import SPECS
@@ -682,7 +686,7 @@ def check_tabs(rep, blocks: list[Block], page: Page):
                     f"{LIMITS['tab_label_max_words']})",
                     code="OL-C25",
                 )
-            for inner in tab.children:
+            for inner in without_table_notes(tab.children):
                 if inner.kind == "table":
                     kinds.add("table")
                 elif inner.examples:
@@ -708,6 +712,67 @@ def check_tabs(rep, blocks: list[Block], page: Page):
                 "tab holds a phrase table, or every tab an example block",
                 code="OL-C27",
             )
+
+
+def block_lists(blocks: list[Block]):
+    """``blocks``, then the blocks inside each directive, at every depth."""
+    yield blocks
+    for block in walk(blocks):
+        if block.children:
+            yield block.children
+
+
+def check_table_notes(rep, blocks: list[Block]):
+    """A table cell that ends in a superscript digit has its note under the table.
+
+    The notes stand straight under the table, one paragraph each, and each
+    opens with the digit of the cell it explains. Every note's digit ends a
+    cell of the table above it.
+
+    Args:
+        rep: The page's report.
+        blocks: The page's blocks.
+    """
+    for container in block_lists(blocks):
+        for table, notes in table_notes(container):
+            marks: list[str] = []
+            if table is not None:
+                for row in [table.header, *table.rows]:
+                    for cell in row:
+                        mark = cell_mark(cell)
+                        if mark and mark not in marks:
+                            marks.append(mark)
+            noted: list[str] = []
+            for note in notes:
+                mark = note_mark(note)
+                if table is None:
+                    rep.error(
+                        f"line {note.line}: the note {mark} stands under no table: "
+                        "a note stands straight under the table whose cell ends "
+                        "with its digit",
+                        code="OL-C47",
+                    )
+                elif mark not in marks:
+                    rep.error(
+                        f"line {note.line}: the note {mark} has no cell ending with "
+                        f"{mark} in the table above it",
+                        code="OL-C47",
+                    )
+                elif mark in noted:
+                    rep.error(
+                        f"line {note.line}: a second note {mark}: each digit has "
+                        "one note",
+                        code="OL-C47",
+                    )
+                noted.append(mark)
+            for mark in marks:
+                if mark not in noted:
+                    rep.error(
+                        f"table (line {table.line}): a cell ends with {mark} and no "
+                        f"note explains it: write one paragraph straight under the "
+                        f"table that starts with {mark}",
+                        code="OL-C46",
+                    )
 
 
 REGISTER_TABS = "register_tabs"
@@ -890,6 +955,7 @@ def check_components(rep, body: str, page: Page, offset: int = 0, card_limits=No
     check_register_badges(rep, body, blocks, offset)
     check_tabs(rep, blocks, page)
     check_register_tabs(rep, blocks, page)
+    check_table_notes(rep, blocks)
     check_grids(rep, blocks, page, card_limits or {})
     if page.kind == "article":
         check_article_links(rep, blocks, page)

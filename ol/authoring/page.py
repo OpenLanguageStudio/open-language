@@ -235,6 +235,57 @@ def plain(text: str) -> str:
     return " ".join(_ESCAPE.sub(r"\1", _MARKUP.sub("", text)).split())
 
 
+NOTE_MARKS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+"""The superscript digits that mark a table cell for a note under the table."""
+CELL_MARK = re.compile(f"([{NOTE_MARKS}]+)$")
+NOTE_MARK = re.compile(f"([{NOTE_MARKS}]+)\\s")
+
+
+def cell_mark(cell: str) -> str | None:
+    """The superscript digits a table cell ends with, or None."""
+    m = CELL_MARK.search(cell.strip())
+    return m[1] if m else None
+
+
+def note_mark(block: Block) -> str | None:
+    """The superscript digits a paragraph opens with, which make it a note."""
+    if block.kind != "paragraph":
+        return None
+    m = NOTE_MARK.match(block.text)
+    return m[1] if m else None
+
+
+def table_notes(blocks: list[Block]):
+    """Each table in ``blocks`` with the notes straight under it.
+
+    A note is a paragraph that opens with superscript digits. The notes of a
+    table follow it directly, one paragraph each. A note under anything else
+    is yielded with None for its table.
+
+    Yields:
+        A table or None, and its notes.
+    """
+    table: Block | None = None
+    notes: list[Block] = []
+    for block in blocks:
+        if note_mark(block):
+            notes.append(block)
+            continue
+        if table is not None or notes:
+            yield table, notes
+        table, notes = (block, []) if block.kind == "table" else (None, [])
+    if table is not None or notes:
+        yield table, notes
+
+
+def without_table_notes(blocks: list[Block]) -> list[Block]:
+    """``blocks`` without the notes that stand straight under a table."""
+    under = {
+        id(note) for table, notes in table_notes(blocks) if table for note in notes
+    }
+    return [block for block in blocks if id(block) not in under]
+
+
 def link_targets(text: str) -> list[str]:
     """Where each Markdown link in ``text`` goes."""
     return _LINK_TARGET.findall(text)

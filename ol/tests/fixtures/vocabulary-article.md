@@ -27,6 +27,7 @@ myst:
 :presenters: emilia
 :title: Regelmäßige Verben: Top 10
 :title-en: Regular Verbs: Top 10
+:display: inline
 
 Ich mache heute nichts.
 : I'm doing nothing today.

@@ -44,7 +44,9 @@ myst:
 |---|---|---|
 | {stack}`{{word}} \| {{translation}}` | {{form}} | {{form}} |
 <!-- One table of 10 words, in frequency order, then the track, and
-     nothing else in the section. The first column holds the word with its translation beneath
+     nothing else in the section. A cell may end with a superscript digit
+     (¹) explained by a short paragraph straight under the table that
+     starts with the same digit. The first column holds the word with its translation beneath
      it, written with the stack role. Up to three more columns, each under a
      plain header with no translation in it:
      - VERBS: Infinitiv | Perfekt | Präteritum (machen | hat gemacht |
@@ -67,11 +69,13 @@ myst:
 :track: {{level_lc}}/vocabulary/{{track-name}}
 :title: {{NATIVE_TITLE}}
 :title-en: {{ENGLISH_TITLE}}
+:display: inline
 
 {{Native sentence 1}}
 : {{English translation 1}}
 :::
-<!-- The track, last under The words, straight after the table. Never a
+<!-- The track, last under The words, straight after the table. It always
+     sets :display: inline, so its lines stand on the page. Never a
      "Hear it in practice" heading: the app labels the track. It runs long
      on purpose, 40 to 60 lines or more (the published cut is shorter): a verb gets about six lines in
      pronoun order, ich, du, er/sie/es, a plural form, ihr, then the

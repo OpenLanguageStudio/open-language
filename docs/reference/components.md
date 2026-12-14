@@ -32,6 +32,7 @@ This page shows how to write each component. How many a page may hold, and where
 | Scene | `:::{scene}` | One or two sentences on who writes to whom and why, or who is where. It opens each Example of a writing article, and may set the scene on a situation article. |
 | Phrase table | Markdown pipe table | Phrases with something to note, two columns. |
 | Forms table | Markdown pipe table | A paradigm: forms by gender, person or case. Grammar only. |
+| Table note | `¹` at the end of a cell, then `¹ The note.` under the table | One short point about one cell of a table, on any page. |
 | Tabs | `::::{tab-set}` | One set of phrases in two or three versions: *du* and *Sie*, spoken and written. |
 | Card grid | `::::{grid} 1 1 2 2` | The way into the pages below an index page. Index pages and the Introduction only. |
 | Toctree | `` ```{toctree} `` | The menu. Index pages only. |
@@ -264,6 +265,18 @@ A table is a Markdown pipe table, so the checks can count its columns. A phrase 
 | Accusative | **den** | die | das | die |
 ```
 
+A cell may end with a superscript digit, typed as the character itself (¹ ² ³), and the table is then followed directly by one short paragraph per note, each starting with the same digit:
+
+```markdown
+| Phrase | Notes |
+|---|---|
+| {stack}`Ich freue mich auf das Wochenende. \| I'm looking forward to the weekend.`¹ | With the accusative. |
+
+¹ *Sich freuen auf* is for something still to come, *sich freuen über* for something already here.
+```
+
+The note stays next to the table it explains, so a reader on a phone never leaves the table to find it. `ol validate` fails a digit in a cell with no note under the table (`OL-C46`), and a note whose digit no cell of the table above ends with, a second note for one digit, or a note with anything between it and its table (`OL-C47`). Footnotes, which collect at the end of the page, are still never used.
+
 The [page standard](page-standard.md#tables) holds the column limits.
 
 ### Tabs
@@ -351,7 +364,7 @@ Everything else in the kitchen sink stays out of a Coursebook page. This page ca
 | Topic, sidebar, rubric, horizontal rule | A sidebar squeezes the text column to half on a tablet. The rest stand in for headings, which the on-this-page list cannot reach. |
 | Footnotes, citations | They send a reader on a phone to the foot of the page and back. An aside goes in brackets or a note. |
 | Abbreviations (`abbr`) | The explanation shows on hover, and a phone has no hover. A term goes in the glossary. |
-| Highlighted spans (`.mark`), strikethrough, sub- and superscript | Highlight is what a marked phrase looks like. Struck text is read aloud as if it were right. |
+| Highlighted spans (`.mark`), strikethrough, the `sub` and `sup` roles | Highlight is what a marked phrase looks like. Struck text is read aloud as if it were right. A table note is marked with a superscript digit typed as the character (see [Tables](#tables)). |
 | Interface roles (`kbd`, `guilabel`, `menuselection`, `file`, `command`, `samp`) | They describe software. The How to use and Contributing pages may use them. |
 | Inline code, code blocks, console, diff, Python sessions, reference entries | Software documentation. A word of the language taught is in italics, never in code. |
 | Maths | No language page needs it. |

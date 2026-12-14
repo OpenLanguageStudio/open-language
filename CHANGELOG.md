@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-14
+
+### Added
+
+- Table notes, on every page type. A table cell may end with a superscript digit typed as the character (¹ ² ³), and the table is then followed directly by one short paragraph per note, each starting with the same digit: `¹ *Sich freuen auf* is for something still to come.`
+- `OL-C46`: a cell that ends in a superscript digit has its note under the table.
+- `OL-C47`: a note starts with a digit that ends a cell of the table straight above it, once. A note with anything between it and its table, a note with no matching cell and a second note for one digit fail.
+- `OL-A20`: every `audio-examples` block on a vocabulary or topics pack sets `:display: inline`, so the track's lines are drawn on the page under the table. The vocabulary and topics templates set it, and `specs.yml` records it as `track_display: inline` for both. A situation's track keeps the default.
+
+### Changed
+
+- `OL-S71` accepts a table's notes between the table and the track in a vocabulary or topics pack's `## The words`, and `OL-C26` accepts them under a table in a tab. Any other block there still fails.
+- The components page, the page standard, the authoring rules, the README and the audio block template describe table notes and the inline pack track. `OL-C3` is unchanged: footnotes (`[^1]`) still fail, and the `sub` and `sup` roles are still not components.
+
+A vocabulary or topics pack whose track has no `:display: inline` was valid under 0.32.0 and now fails `OL-A20`: add the option to its `audio-examples` block.
+
 ## [0.32.0] - 2026-12-14
 
 ### Changed

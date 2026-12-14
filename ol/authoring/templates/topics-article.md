@@ -73,11 +73,13 @@ myst:
 :track: {{level_lc}}/topics/{{track-name}}
 :title: {{NATIVE_TITLE}}
 :title-en: {{ENGLISH_TITLE}}
+:display: inline
 
 {{Native sentence 1}}
 : {{English translation 1}}
 :::
-<!-- The track, last under The words, straight after the last table. Never
+<!-- The track, last under The words, straight after the last table. It
+     always sets :display: inline, so its lines stand on the page. Never
      a "Hear it in practice" heading: the app labels the track. It runs 50
      lines or more, about three minutes (the published cut is shorter), and
      its sentences combine the field's words: Jeden Sommer besuche ich meine Eltern. Every word of the
