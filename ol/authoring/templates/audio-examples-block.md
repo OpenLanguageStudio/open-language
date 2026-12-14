@@ -32,9 +32,11 @@ heading: the app labels every track. No heading repeats its
 - :presenters: : every block that writes its track carries it. One presenter
   slug, or several separated by commas, in the order the mode gives them a
   meaning. The first speaks the track's spoken title. Pages never name a
-  presenter in their front matter. A first-person line need not be true of
-  the presenter who says it, but a gendered form fits them: a male voice
-  does not say Ich bin Lehrerin.
+  presenter in their front matter. Give the track to presenters it suits
+  where possible, from their profiles in the app. No first-person line
+  clashes with a presenter's profile, and a gendered form fits the speaker.
+  A line the profile doesn't mention is fine; never extend a profile to fit
+  an example.
 - :mode: : how the examples are read and spoken. Leave it out for examples.
   - examples (1 presenter): a sentence, then ': translation'.
   - pairs (1 or 2): groups of exactly two examples separated by a blank line,

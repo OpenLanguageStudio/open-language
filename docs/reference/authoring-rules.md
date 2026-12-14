@@ -80,10 +80,11 @@ The audio block draws its own title. No heading repeats a track's `:title:` or `
 
 A page never names a presenter. Every audio block that writes its track names its presenters with `:presenters:`, and every `ol-examples` box names its one presenter the same way, or its two in a box with `:mode: dialogue`. A block may say how its examples are shown with `:display:`: `sheet`, the default, keeps them in the player, and `inline` draws them on the page under the block's head. Use `inline` for a text the learner reads whole, such as the letter or email of a writing article.
 
-A presenter is presenting examples, not telling their own story. A first-person line need not be true of the presenter who says it (`OL-W30`): a presenter may say *Ich mache gerne Urlaub am Meer* whatever their profile says. The language being taught decides the examples, and no detail is added to a presenter's profile to make a line fit.
+The language being taught decides the examples. Give each track to the presenters it suits where possible, and never write a first-person line that clashes with what a presenter's profile says (`OL-W30`): an engineer does not say he doesn't understand computers. A line the profile doesn't mention is fine. Profiles are short on purpose, and nobody extends one to fit an example: a presenter may say *Ich füttere meine Katze mit Garnelen* without a cat in their profile.
 
 1. At the start of each authoring run, read the presenters' profiles from the app.
-2. Pick the presenters each block and box needs. A sentence that marks the gender of whoever says it, such as *Ich bin Krankenschwester*, needs a presenter it fits.
+2. Pick the presenters each block and box needs, preferring those the track suits, and check that no first-person line clashes with their profile.
+3. A sentence that marks the gender of whoever says it, such as *Ich bin Krankenschwester*, needs a presenter it fits.
 
 ## The glossary
 
