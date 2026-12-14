@@ -1,6 +1,6 @@
 # 1. Track modes, and presenters named on every block
 
-- **Status:** Accepted, 2026-11-17, after the app side was prototyped.
+- **Status:** Accepted, 2026-11-17, after the app side was prototyped. Amended 2026-12-14: tracks go to the presenters they suit where possible, and a first-person line never clashes with a presenter's profile, but it need not appear in the profile, and no profile is extended to fit an example (`OL-W30`).
 
 ## Context
 
@@ -140,7 +140,7 @@ On import, the app makes the first presenter the track's presenter and gives eac
 
 ### Writing for a presenter
 
-Content in every mode is tied to the presenters where the lesson allows. The language being taught comes first. Within that, examples fit the life of the presenter who says them: their work, family, town and interests. This matters most for `dialogue`, `passage` and `correspondence`. An author reads the presenters' profiles from the app at the start of each authoring run. When a topic fits nobody, the author may add the detail to a presenter's profile in the app (for instance, Max becomes a basketball fan) and then write for them. That step goes into the authoring rules.
+The language being taught decides the examples. Within that, tracks go to the presenters they suit where possible, and a first-person line never clashes with what a presenter's profile says: an engineer does not say he doesn't understand computers. A line the profile doesn't mention is fine. Profiles are short on purpose, and nobody extends one to fit an example: a line about feeding a cat needs no cat in the profile. An author reads the presenters' profiles from the app at the start of each authoring run to choose presenters the tracks suit, to check for clashes, and to pick presenters a gendered form fits: a male voice does not say *Ich bin Lehrerin*.
 
 ## Consequences
 
