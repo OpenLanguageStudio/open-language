@@ -1,7 +1,8 @@
-"""The ``situations`` and ``how-to-links`` boxes (ADR 2).
+"""The ``situations`` and ``how-to-links`` boxes (ADR 2, ADR 6).
 
-A situation article names the how-to articles it puts to use in its front
-matter, and that list is the only place the link is written::
+A situation page sits in a topics group, ``<level>/topics/<group>/<name>``.
+Its front matter names the how-to articles it puts to use, which is what
+makes it a situation, and that list is the only place the link is written::
 
     ---
     how-to:
@@ -26,8 +27,6 @@ again, so adding a situation redraws the how-to articles it names.
 
 from __future__ import annotations
 
-import re
-
 from docutils import nodes
 from docutils.parsers.rst import Directive
 from sphinx import addnodes
@@ -35,20 +34,28 @@ from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util import logging
 
 from ol.authoring.situations import (
+    HOME,
     HOW_TO_BOX,
     SITUATIONS_BOX,
     front_matter,
     how_to_names,
+    is_situation,
 )
 from ol.docs.roles import level_badge_html
 from ol.levels import LEVELS
 
 logger = logging.getLogger(__name__)
 
-SITUATION_PAGE = re.compile(
-    rf"(?P<level>{'|'.join(LEVELS)})/situations/(?P<name>(?!index$)[^/]+)"
-)
-"""The page name of a situation article, such as ``a1/situations/at-a-party``."""
+
+def is_situation_page(env, docname: str) -> bool:
+    """Whether a page is a situation page: under topics, with ``how-to:``.
+
+    A situation page sits in a topics group, such as
+    ``a1/topics/people-and-relationships/at-a-party``, and its front matter
+    is read when its source is.
+    """
+    return docname in how_to_links_on(env)
+
 
 TITLES = {SITUATIONS_BOX: "Situations", HOW_TO_BOX: "How to"}
 """The title each box is drawn with."""
@@ -121,16 +128,18 @@ def level_of(docname: str) -> str:
 
 
 def read_how_to_links(app, docname, source):
-    """Keep the how-to articles a situation article's front matter names."""
-    if SITUATION_PAGE.fullmatch(docname):
-        how_to_links_on(app.env)[docname] = how_to_names(front_matter(source[0])) or []
+    """Keep the how-to articles a situation page's front matter names."""
+    fm = front_matter(source[0])
+    if is_situation(docname.split("/"), fm):
+        how_to_links_on(app.env)[docname] = how_to_names(fm) or []
 
 
 def situations_naming(env, docname: str) -> tuple[str, ...]:
     """Every situation article whose front matter names a page, in course order.
 
-    Situations are ordered by level, then as the level's ``situations/index``
-    lists them. One the index does not list comes after, by name.
+    Situations are ordered by level, then by their topics group as the
+    level's ``topics/index`` lists it, then as the group's index lists them.
+    A group or a page its index does not list comes after, by name.
 
     Args:
         env: The Sphinx build environment.
@@ -140,11 +149,20 @@ def situations_naming(env, docname: str) -> tuple[str, ...]:
         The situations' page names.
     """
 
-    def order(situation: str) -> tuple[int, int, str]:
+    def place(index: str, page: str) -> int:
+        listed = env.toctree_includes.get(index, [])
+        return listed.index(page) if page in listed else len(listed)
+
+    def order(situation: str) -> tuple[int, int, str, int, str]:
         level = level_of(situation)
-        listed = env.toctree_includes.get(f"{level}/situations/index", [])
-        place = listed.index(situation) if situation in listed else len(listed)
-        return LEVELS.index(level), place, situation
+        group = situation.rpartition("/")[0]
+        return (
+            LEVELS.index(level),
+            place(f"{level}/{HOME}/index", f"{group}/index"),
+            group,
+            place(f"{group}/index", situation),
+            situation,
+        )
 
     naming = [
         situation
@@ -208,10 +226,10 @@ def warn_empty_boxes(app, env):
     for docname, line in sorted(boxes_on(env, HOW_TO_BOX).items()):
         if docname in generated_on(env) or docname in related_on(env):
             continue
-        if not SITUATION_PAGE.fullmatch(docname):
+        if not is_situation_page(env, docname):
             logger.warning(
-                "%s: the box goes on a situation article, under "
-                "'<level>/situations/', and is left out here",
+                "%s: the box goes on a situation page, a page under "
+                "'<level>/topics/' with 'how-to:' front matter, and is left out here",
                 HOW_TO_BOX,
                 location=(docname, line),
             )

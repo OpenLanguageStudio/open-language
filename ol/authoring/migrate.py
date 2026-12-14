@@ -35,6 +35,7 @@ from ol.authoring.situations import (
     SITUATIONS_BOX,
     front_matter,
     how_to_names,
+    is_situation,
 )
 from ol.authoring.wanted import LINK, page_link
 from ol.levels import LEVELS
@@ -44,7 +45,6 @@ RAW_SUBTITLE = re.compile(r'^<p\s+class="ol-target-title"[^>]*>(?P<text>.*?)</p>
 HEADING = re.compile(r"^(#{1,6})\s")
 INLINE_CODE = re.compile(r"`+[^`]*`+")
 LIST_LINK = re.compile(r"^\s*[-*]\s+\[[^\]]*\]\(([^)\s]+)\)")
-SITUATION = re.compile(rf"(?:{'|'.join(LEVELS)})/situations/(?!index$)[^/]+")
 HOW_TO = re.compile(rf"(?:{'|'.join(LEVELS)})/how-to/(?!index$)[^/]+")
 RETIRED_BOX = re.compile(
     rf"^:::\{{(?:{SITUATIONS_BOX}|{HOW_TO_BOX})\}}[ \t]*\n:::[ \t]*\n(?:[ \t]*\n)?",
@@ -282,8 +282,9 @@ def folded_pages(found: list[tuple[str, Path]]) -> set[str]:
     named: set[str] = set()
     folding: set[str] = set()
     for docname, path in found:
-        if SITUATION.fullmatch(docname):
-            names = how_to_names(front_matter(path.read_text(encoding="utf-8")))
+        fm = front_matter(path.read_text(encoding="utf-8"))
+        if is_situation(docname.split("/"), fm):
+            names = how_to_names(fm)
             if names:
                 folding.add(docname)
                 named.update(names)

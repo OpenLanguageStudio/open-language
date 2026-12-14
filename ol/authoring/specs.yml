@@ -285,7 +285,9 @@ types:
     english_filename: true
 
   situations:
-    # One everyday scene, heard (ADR 2). The lead sets the scene and no
+    # A Situation page: one everyday scene, heard (ADR 2). A page type inside
+    # topics, not a category (ADR 6): a page under <level>/topics/ whose front
+    # matter has how-to: is checked against these rules. The lead sets the scene and no
     # opening paragraph follows; the :::{how-to-links} box, if any, stands
     # after it, and then the scene's audio block or blocks, before the first H2.
     sections:

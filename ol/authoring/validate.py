@@ -5,8 +5,10 @@ Usage:
     ol validate [--workspace /path/to/<language>] [--type TYPE] FILE [FILE...]
 
 - FILE paths must live under <workspace>/<level>/<category>/... ; the
-  content type is inferred from the path (how-to/situations/grammar/
-  writing/vocabulary/topics) unless --type is given.
+  content type is inferred from the path (how-to/grammar/writing/
+  vocabulary/topics) unless --type is given. A page under topics/ whose
+  front matter has a how-to: list is a situation page, and is checked as
+  one (ADR 6).
 - index.md files get index checks (toctree present, entries resolve, no orphan
   articles, no CEFR level in the title, no References section); other .md files
   get article checks per specs.yml.
@@ -77,7 +79,19 @@ from ol.workspace import find_workspace, page_path
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
-CATEGORIES = ("how-to", "situations", "grammar", "writing", "vocabulary", "topics")
+CATEGORIES = ("how-to", "grammar", "writing", "vocabulary", "topics")
+"""Every category, by directory."""
+PAGE_TYPES = (*CATEGORIES, situations.PAGE_TYPE)
+"""Every type of article, each with its rules in ``specs.yml``.
+
+A situation page is no category of its own: it lives in topics, and its
+``how-to:`` front matter makes it a situation (see :func:`infer_context`).
+"""
+RETIRED_CATEGORIES = {
+    "situations": "a situation page lives in a topics group, "
+    "<level>/topics/<group>/<name>.md, marked by its how-to: front matter",
+}
+"""Category directories no longer read, each with where its pages went."""
 STUB_BODY_BYTES = SPECS["common"]["stub_body_bytes"]
 
 
@@ -186,7 +200,10 @@ def split_frontmatter(text: str):
 
 
 def infer_context(path: Path, workspace: Path | None):
-    """Infer (workspace, level, category) from <workspace>/<level>/<category>/...
+    """Infer (workspace, level, page type) from <workspace>/<level>/<category>/...
+
+    The page type is the category, except that a page under topics/ whose
+    front matter has a ``how-to:`` list is a situation page.
 
     The workspace, when not given, is the nearest folder above the file that
     holds open-language.yml.
@@ -199,6 +216,10 @@ def infer_context(path: Path, workspace: Path | None):
     category = parts[1] if len(parts) > 2 else None
     if category is not None and category not in CATEGORIES:
         category = None
+    if situations.in_home(parts) and path.is_file():
+        fm = situations.front_matter(read_page(path))
+        if situations.is_situation(parts, fm):
+            category = situations.PAGE_TYPE
     return ws, level, category
 
 
@@ -296,7 +317,7 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
             rule="OL-W26",
         )
 
-    if ctype == "situations":
+    if ctype == situations.PAGE_TYPE:
         situations.check_situation_track(rep, block, where)
         return
     if ctype == "how-to" and block.mode != "examples":
@@ -636,7 +657,7 @@ def check_direct_address(rep: Report, body: str, offset: int = 0):
 EXTERNAL_SECTION = re.compile(
     r"^## (References|Additional reading|Further reading|See also)\s*$", re.M | re.I
 )
-CATEGORY_PREFIX = re.compile(rf"({'|'.join(CATEGORIES)})\s*[:\u2013-]", re.I)
+CATEGORY_PREFIX = re.compile(rf"({'|'.join(PAGE_TYPES)})\s*[:\u2013-]", re.I)
 NUMBERED_HEADING = re.compile(r"\d+[.)]\s")
 PREREQUISITES = re.compile(r"^:::\{admonition\} Prerequisites\n(.*?)^:::", re.M | re.S)
 
@@ -1088,8 +1109,10 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
             "path": path,
         },
     )
-    if ctype == "situations":
+    if ctype == situations.PAGE_TYPE:
         situations.check_how_to_front_matter(rep, fm, path, workspace)
+    elif ctype == situations.HOME:
+        situations.check_unmarked_situation(rep, body, offset)
 
     # standardized example format
     n_divs = len(re.findall(r"^:::\{ol-examples\}", body, re.M))
@@ -1142,7 +1165,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         for block in blocks:
             check_audio_block(rep, block, ctype)
             tags.check_block_tags(rep, block, track_tags)
-        if ctype == "situations":
+        if ctype == situations.PAGE_TYPE:
             situations.check_situation_tracks(rep, len(blocks))
 
     if common.get("check_doc_links"):
@@ -1301,7 +1324,13 @@ def check_file(path: Path, ws: Path | None, ctype: str | None) -> Report:
         return validate_index(path, ctype, ws)
     if ctype is None:
         rep = Report(path, ws)
-        if parts and len(parts) > 2:
+        if parts and len(parts) > 2 and parts[1] in RETIRED_CATEGORIES:
+            rep.error(
+                f"{parts[0]}/{parts[1]}/ is no longer a category: "
+                f"{RETIRED_CATEGORIES[parts[1]]}",
+                code="OL-S84",
+            )
+        elif parts and len(parts) > 2:
             rep.error(
                 f"{parts[0]}/{parts[1]}/ is not a category: move the article into "
                 f"one of {', '.join(f'{c}/' for c in CATEGORIES)}",
@@ -1408,7 +1437,7 @@ def main(argv=None):
     )
     ap.add_argument(
         "--type",
-        choices=CATEGORIES,
+        choices=PAGE_TYPES,
         default=None,
         help="override content type inferred from path",
     )

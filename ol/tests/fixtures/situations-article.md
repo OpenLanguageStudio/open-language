@@ -6,13 +6,13 @@ myst:
     description: "Meeting someone at a party in German: names, where people are from, and what they do."
     keywords: "german, a1, situations, at a party, meeting someone at a party"
 ---
-(a1-situations-at-a-party)=
+(a1-topics-people-and-relationships-at-a-party)=
 # At a party
 
 Lina is new in Freiburg and goes to a colleague's birthday party. At a party where she knows nobody, she meets Roman, who knows nobody either.
 
 :::{audio-examples}
-:track: a1/situations/at-a-party
+:track: a1/topics/at-a-party
 :title: Auf einer Party
 :title-en: At a Party
 :mode: dialogue

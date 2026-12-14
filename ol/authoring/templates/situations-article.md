@@ -1,6 +1,14 @@
-<!-- TEMPLATE: situation article (one everyday scene, heard)
-     Decision: docs/adr/0002-situations-category.md
-     FILENAME MUST BE ENGLISH kebab-case, from the title: at-a-party.md.
+<!-- TEMPLATE: Situation page (one everyday scene, heard)
+     Decisions: docs/adr/0002-situations-category.md,
+     docs/adr/0006-situation-pages-in-topics.md
+     WHERE: a Situation page is a page type inside Topics, not a category. It
+     sits in the topics group its scene belongs to, beside the packs of that
+     field: <level>/topics/<group>/<name>.md, such as
+     a1/topics/people-and-relationships/at-a-party.md. List it in the group's
+     index.md toctree. The how-to: list in the front matter is what marks the
+     page as a Situation page: without it the page is checked as a word pack.
+     FILENAME MUST BE ENGLISH kebab-case, from the title: at-a-party.md. It
+     takes no running number.
      The shape and every limit are in docs/reference/page-standard.md.
      A situation SHOWS a how-to goal reached. It teaches nothing itself: no
      phrase tables, no examples boxes, no Key points, no Common mistakes.
@@ -8,7 +16,8 @@
      Replace {{PLACEHOLDERS}}; DELETE every template comment: no HTML comments
      may survive in the docs file.
      LABEL: the line above the H1 is the page's label, its path with hyphens:
-     a1/grammar/cases/dativ.md is (a1-grammar-cases-dativ)=. It never changes.
+     a1/topics/people-and-relationships/at-a-party.md is
+     (a1-topics-people-and-relationships-at-a-party)=. It never changes.
      Every link to a page names its label: [the dative](#a1-grammar-cases-dativ).
      RELATED ARTICLES: the last section lists by label the pages the reader
      would not reach by the next-page link, and no other article of this
@@ -31,7 +40,8 @@ myst:
     author: "{{TITLE_FIELD_FROM_OPEN_LANGUAGE_YML}}"
 ---
 <!-- how-to: ONE TO THREE how-to articles the scene puts to use, at this level
-     or below. This list is the only place the link is written: the build draws
+     or below. The list marks the page as a Situation page, and it is the only
+     place the link is written: the build draws
      it under Related articles on this page AND lists this situation under
      Related articles on each how-to article named here. Never write those
      links by hand. Each how-to article named here drops its When to use it
@@ -54,7 +64,7 @@ phrasing from keywords at least once.}}
      There is no opening paragraph. -->
 
 :::{audio-examples}
-:track: {{level_lc}}/situations/{{track-name}}
+:track: {{level_lc}}/topics/{{track-name}}
 :title: {{NATIVE_TITLE}}
 :title-en: {{ENGLISH_TITLE}}
 :mode: dialogue
@@ -71,6 +81,8 @@ phrasing from keywords at least once.}}
 <!-- REQUIRED. Mode dialogue (most scenes), correspondence (a written
      exchange: emails, letters) or passage (one voice: an announcement, a
      voicemail). Text messages are a dialogue.
+     TRACK: a topics track of this level, named for the scene, without the
+     group: a1/topics/at-a-party (ol validate warns about another address).
      A dialogue has 6 to 20 lines. The first presenter listed is the person
      the scene follows: they speak the spoken title and appear on the right.
      A blank line ends an exchange.

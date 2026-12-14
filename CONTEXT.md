@@ -39,17 +39,19 @@ A CEFR level, written in lower case in paths: `a1`, `a2`, `b1`, `b2`. There
 are no levels above B2.
 
 **Category**:
-The kind of article, which decides its template: `how-to`, `situations`,
-`grammar`, `writing`, `vocabulary`, `topics`. A level lists them in that order,
-and no other. The sidebar shows each by its name: How to, Situations, Grammar,
+A directory of a level, which decides the template of the articles in it:
+`how-to`, `grammar`, `writing`, `vocabulary`, `topics`. A level lists them in
+that order, and no other. The sidebar shows each by its name: How to, Grammar,
 Writing, Vocabulary, Topics.
 
-**Situation**:
-An article of the `situations` category: one everyday scene, heard, such as a
-conversation at a party. It shows a goal reached and teaches nothing itself; it
-names the how-to articles it puts to use in its front matter (`how-to:`). See
-ADR 2.
-_Avoid_: scenario, role play (for the article).
+**Situation page**:
+A page type inside the `topics` category: one everyday scene, heard, such as a
+conversation at a party. It sits in the topics group of its scene,
+`<level>/topics/<group>/<name>.md`, beside the packs of that field. It shows a
+goal reached and teaches nothing itself; it names the how-to articles it puts
+to use in its front matter (`how-to:`), and that list marks it as a Situation
+page. Its track is `<level>/topics/<name>`. See ADR 2 and ADR 6.
+_Avoid_: situation category, scenario, role play (for the page).
 
 **Pack**:
 An article of the `vocabulary` or `topics` category: a table of its words (10

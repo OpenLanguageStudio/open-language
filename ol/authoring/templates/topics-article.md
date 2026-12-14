@@ -3,7 +3,8 @@
      taught by association. The verb packs teach the verbs' forms.)
      Decision: docs/adr/0004-topics-category-and-vocabulary-series.md
      The title names the field, never a scene: "Family", "Food and drink 1".
-     A scene title such as "At the beach" belongs to a situation article.
+     A scene title such as "At the beach" belongs to a Situation page,
+     which sits in the same topics group (situations-article.md).
      A pack holds about 20 words, every table together: outside 15 to 25
      is a warning. When the level's words run out, fill it with the most
      frequent words of the field beyond the level's word list.

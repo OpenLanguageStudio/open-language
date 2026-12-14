@@ -1,7 +1,8 @@
-"""Situation articles and the how-to articles they name (ADR 2).
+"""Situation pages and the how-to articles they name (ADR 2, ADR 6).
 
-Each case breaks one rule of a finished situation, or of a how-to article a
-situation names, and asserts the error it should raise.
+A situation page sits in a topics group, and its ``how-to:`` front matter
+marks it. Each case breaks one rule of a finished situation, or of a how-to
+article a situation names, and asserts the error it should raise.
 """
 
 from __future__ import annotations
@@ -11,9 +12,9 @@ from pathlib import Path
 import pytest
 from test_standard import FIXTURES, PATHS, errors, fixture, report, repository
 
-from ol.authoring.validate import validate_file
+from ol.authoring.validate import infer_context, validate_file
 
-SITUATION = "a1/situations/at-a-party.md"
+SITUATION = "a1/topics/people-and-relationships/at-a-party.md"
 HOW_TO = "a1/how-to/introduce-yourself.md"
 WHEN = "## When to use it\n\n- Walking into a shop or an office.\n- Meeting a friend on the street.\n- Leaving a party.\n\n"
 BOX = ":::{situations}\n:::\n\n"
@@ -260,7 +261,8 @@ def test_a_named_how_to_article_with_the_box_passes(tmp_path):
 def test_a_named_how_to_article_keeping_when_to_use_it_is_red(tmp_path):
     found = how_to_errors(tmp_path, named=True, how_to=fixture("how-to"))
     assert any(
-        "a1/situations/at-a-party names this article" in message for message in found
+        "a1/topics/people-and-relationships/at-a-party names this article" in message
+        for message in found
     ), found
 
 
@@ -273,7 +275,8 @@ def test_a_named_how_to_article_keeping_the_when_to_use_it_notice_is_red(tmp_pat
         tmp_path, named=True, how_to=fixture("how-to").replace(WHEN, notice, 1)
     )
     assert any(
-        "a1/situations/at-a-party names this article" in message for message in found
+        "a1/topics/people-and-relationships/at-a-party names this article" in message
+        for message in found
     ), found
 
 
@@ -357,3 +360,85 @@ def test_each_box_belongs_to_its_category(tmp_path, category, box):
 def test_the_fixture_is_where_the_tests_expect_it():
     assert PATHS["situations"] == SITUATION
     assert (FIXTURES / "situations-article.md").is_file()
+
+
+# Where a situation page lives and what marks it.
+
+
+def test_a_topics_page_with_a_how_to_list_is_a_situation(tmp_path):
+    repository(tmp_path)
+    page = tmp_path / SITUATION
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(fixture("situations"), encoding="utf-8")
+    assert infer_context(page, tmp_path)[2] == "situations"
+
+
+def test_a_topics_page_without_a_how_to_list_is_a_pack(tmp_path):
+    repository(tmp_path)
+    page = tmp_path / "a1/topics/people-and-relationships/family-1.md"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(fixture("topics"), encoding="utf-8")
+    assert infer_context(page, tmp_path)[2] == "topics"
+
+
+def test_a_situation_in_topics_needs_no_running_number(tmp_path):
+    found = report(tmp_path, "situations", fixture("situations"))
+    assert not any(f.code == "OL-S87" for f in found.findings)
+
+
+def test_a_situation_without_its_how_to_list_is_told_what_marks_it(tmp_path):
+    text = fixture("situations").replace(
+        "how-to:\n  - /a1/how-to/introduce-yourself.md\n", ""
+    )
+    found = errors(tmp_path, "situations", text)
+    assert any(m.startswith("OL-F11") and "is a situation page" in m for m in found), (
+        found
+    )
+
+
+def test_a_situation_track_is_a_topics_track_of_its_level(tmp_path):
+    text = fixture("situations").replace(
+        ":track: a1/topics/at-a-party", ":track: a1/situations/at-a-party"
+    )
+    items = report(tmp_path, "situations", text).items
+    assert any(
+        lvl == "WARN" and m.startswith("OL-A20") and "a1/topics/at-a-party" in m
+        for lvl, m in items
+    ), items
+
+
+def test_a_situation_track_of_the_topics_category_passes(tmp_path):
+    found = report(tmp_path, "situations", fixture("situations"))
+    assert not any(f.code == "OL-A20" for f in found.findings)
+
+
+def test_type_situations_checks_any_page_as_one(tmp_path):
+    repository(tmp_path)
+    page = tmp_path / "a1/topics/people-and-relationships/at-a-party.md"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(
+        fixture("situations").replace(
+            "how-to:\n  - /a1/how-to/introduce-yourself.md\n", ""
+        ),
+        encoding="utf-8",
+    )
+    found = validate_file(page, tmp_path, "situations")
+    assert [f.code for f in found.findings if f.code == "OL-F11"] == ["OL-F11"]
+    assert any("front matter has no 'how-to:' list: name" in m for _, m in found.items)
+
+
+def test_a_how_to_article_named_by_a_situation_in_another_group_drops_when_to_use_it(
+    tmp_path,
+):
+    repository(tmp_path)
+    other = tmp_path / "a1/topics/daily-life/at-the-bakery.md"
+    other.parent.mkdir(parents=True, exist_ok=True)
+    other.write_text(fixture("situations"), encoding="utf-8")
+    page = tmp_path / HOW_TO
+    page.write_text(fixture("how-to"), encoding="utf-8")
+    found = [m for lvl, m in validate_file(page, tmp_path).items if lvl == "ERROR"]
+    assert any(
+        m.startswith("OL-S100")
+        and "a1/topics/daily-life/at-the-bakery names this article" in m
+        for m in found
+    ), found

@@ -1,10 +1,11 @@
-"""The rules that tie situation articles to how-to articles (ADR 2).
+"""The rules that tie situation pages to how-to articles (ADR 2, ADR 6).
 
-A situation article names the how-to articles it puts to use in its front
-matter, under ``how-to:``. That list is the only place the link is written:
-the build draws it as the ``how-to-links`` box on the situation and as the
-``situations`` box on each how-to article it names. These checks hold both
-sides to the list.
+A situation page is a page type inside the Topics category: it lives in a
+topics group, ``<level>/topics/<group>/<name>.md``, next to the word packs of
+its field. Its ``how-to:`` front matter marks it, and that list names the
+how-to articles it puts to use. The list is the only place the link is
+written: the build draws it under Related articles on the situation and on
+each how-to article it names. These checks hold both sides to the list.
 """
 
 from __future__ import annotations
@@ -20,6 +21,10 @@ from ol.levels import LEVELS
 from ol.workspace import page_path
 
 SPEC = SPECS["types"]["situations"]
+PAGE_TYPE = "situations"
+"""The page type a situation page is checked as, with its rules in ``specs.yml``."""
+HOME = "topics"
+"""The category a situation page lives in."""
 FRONT_MATTER_KEY = "how-to"
 SITUATIONS_BOX = "situations"
 HOW_TO_BOX = "how-to-links"
@@ -67,26 +72,72 @@ def how_to_names(fm: dict | None) -> list[str] | None:
     return [_name(item) for item in value if isinstance(item, str)]
 
 
+def in_home(parts: tuple[str, ...] | list[str] | None) -> bool:
+    """Whether a page's path below the workspace is a page a situation may be.
+
+    That is any page under ``<level>/topics/`` but an index.
+
+    Args:
+        parts: The page's path below the workspace, without ``.md``.
+    """
+    return bool(
+        parts
+        and len(parts) >= 3
+        and parts[0] in LEVELS
+        and parts[1] == HOME
+        and parts[-1] != "index"
+    )
+
+
+def is_situation(parts, fm: dict | None) -> bool:
+    """Whether a page is a situation page: under topics, with ``how-to:``.
+
+    Args:
+        parts: The page's path below the workspace, without ``.md``.
+        fm: The page's front matter.
+    """
+    return in_home(parts) and isinstance(fm, dict) and FRONT_MATTER_KEY in fm
+
+
+def situation_pages(workspace: Path | None) -> list[tuple[str, dict]]:
+    """Every situation page in the workspace, with its front matter.
+
+    Args:
+        workspace: The language repository's root.
+
+    Returns:
+        Each page's name, such as ``a1/topics/people-and-relationships/at-a-party``,
+        and its front matter, in course order.
+    """
+    if workspace is None:
+        return []
+    found = []
+    for level in LEVELS:
+        for path in sorted((workspace / level / HOME).rglob("*.md")):
+            parts = path.relative_to(workspace).with_suffix("").parts
+            if not in_home(parts):
+                continue
+            fm = _front_matter(path)
+            if is_situation(parts, fm):
+                found.append(("/".join(parts), fm))
+    return found
+
+
 def situations_naming(workspace: Path | None, name: str) -> list[str]:
-    """Every situation article in the workspace whose front matter names ``name``.
+    """Every situation page in the workspace whose front matter names ``name``.
 
     Args:
         workspace: The language repository's root.
         name: A how-to article's page name, such as ``a1/how-to/introduce-yourself``.
 
     Returns:
-        The situations' page names, sorted.
+        The situations' page names, in course order.
     """
-    if workspace is None:
-        return []
-    found = []
-    for level in LEVELS:
-        for path in sorted((workspace / level / "situations").glob("*.md")):
-            if path.name == "index.md":
-                continue
-            if name in (how_to_names(_front_matter(path)) or []):
-                found.append(f"{level}/situations/{path.stem}")
-    return found
+    return [
+        page
+        for page, fm in situation_pages(workspace)
+        if name in (how_to_names(fm) or [])
+    ]
 
 
 def check_how_to_front_matter(rep, fm: dict | None, path: Path, workspace: Path | None):
@@ -129,6 +180,34 @@ def check_how_to_front_matter(rep, fm: dict | None, path: Path, workspace: Path 
                 "situation's level: a scene puts to use what its level has taught",
                 code="OL-F15",
             )
+
+
+LISTEN = "What to listen for"
+"""The section only a situation page has."""
+
+
+def check_unmarked_situation(rep, body: str, offset: int = 0):
+    """A topics page with a situation's section and no ``how-to:`` list.
+
+    Without the list the page is checked as a word pack, so the author is
+    told what marks a situation rather than left with the pack's errors.
+
+    Args:
+        rep: The page's report.
+        body: The page's Markdown, without its front matter.
+        offset: Lines above ``body`` in the file.
+    """
+    for number, line in enumerate(body.splitlines(), start=1 + offset):
+        if line.strip() == f"## {LISTEN}":
+            rep.error(
+                f"line {number}: front matter has no '{FRONT_MATTER_KEY}:' list: a "
+                f"page in topics with '{LISTEN}' is a situation page, and its "
+                f"'{FRONT_MATTER_KEY}:' list marks it and names the how-to "
+                "articles the scene puts to use, such as "
+                "'- /a1/how-to/introduce-yourself.md'",
+                code="OL-F11",
+            )
+            return
 
 
 def _boxes(blocks: list[Block], name: str) -> list[Block]:
@@ -224,7 +303,7 @@ def check_situation(rep, found: list[Section]):
                     "situation has no summary and no list of mistakes",
                     code="OL-S95",
                 )
-    listen = next((s for s in found if s.title == "What to listen for"), None)
+    listen = next((s for s in found if s.title == LISTEN), None)
     if listen is None:
         return
     low, high = SPEC["listen_bullets"]
@@ -252,8 +331,36 @@ def check_situation(rep, found: list[Section]):
             )
 
 
+def track_address(page: str) -> str:
+    """The address a situation page's track takes: ``<level>/topics/<file name>``.
+
+    A situation's track is addressed like every topics track, by level,
+    category and name, so the topics group the page sits in is not part of it.
+
+    Args:
+        page: The page's name, such as ``a1/topics/people-and-relationships/at-a-party``.
+    """
+    parts = page.split("/")
+    return f"{parts[0]}/{HOME}/{parts[-1]}"
+
+
 def check_situation_track(rep, block, where: str):
-    """A situation's track is a scene: a dialogue, correspondence or passage."""
+    """A situation's track is a scene: a dialogue, correspondence or passage.
+
+    It is addressed as a topics track of the page's level.
+    """
+    parts = block.page.split("/")
+    if (
+        len(parts) >= 3
+        and parts[0] in LEVELS
+        and (block.level != parts[0] or block.category != HOME)
+    ):
+        rep.warn(
+            f"{where}: :track: {block.address} is not a {HOME} track of "
+            f"{parts[0]}: a situation's track is {parts[0]}/{HOME}/<name>, "
+            f"such as {track_address(block.page)}",
+            code="OL-A20",
+        )
     if block.mode not in SPEC["modes"]:
         rep.error(
             f"{where}: a situation's track is a {', '.join(SPEC['modes'])} block, "

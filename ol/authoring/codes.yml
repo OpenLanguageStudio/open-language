@@ -41,6 +41,7 @@ OL-A16: {severity: error, summary: "A page has a track at the end of a body sect
 OL-A17: {severity: error, summary: "A writing example ends in its track."}
 OL-A18: {severity: error, summary: "A writing track closes its example, after the model text and its note."}
 OL-A19: {severity: error, summary: "'The words' ends in the pack's track, after its last table."}
+OL-A20: {severity: warning, summary: "A situation's track is a topics track of its level, <level>/topics/<name>."}
 
 OL-B1: {severity: error, summary: "A bend names a code `ol validate --list-codes` lists, or a writing rule."}
 OL-B2: {severity: error, summary: "A bend gives its reason."}
@@ -262,7 +263,7 @@ OL-S80: {severity: error, summary: "No TODO or FIXME note."}
 OL-S81: {severity: warning, summary: "The file does not start with a byte order mark."}
 OL-S82: {severity: info, summary: "A stub, not yet written: the template checks are skipped."}
 OL-S83: {severity: error, summary: "The content type is one of the categories."}
-OL-S84: {severity: error, summary: "An article sits in a category directory."}
+OL-S84: {severity: error, summary: "An article sits in a category directory, and a situation page in topics."}
 OL-S85: {severity: error, summary: "The content type can be read from the path, or --type gives it."}
 OL-S86: {severity: error, summary: "A file name is English, without umlauts or ß."}
 OL-S87: {severity: error, summary: "The file name of a writing, vocabulary or topics article ends in a running number."}
