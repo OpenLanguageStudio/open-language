@@ -210,33 +210,29 @@ def test_tabs_that_are_not_registers_are_not_held_to_the_labels(tmp_path):
     ]
 
 
-def test_a_keyword_only_in_a_table_cell_fails(tmp_path):
+def test_a_keyword_only_in_a_table_cell_passes_on_a_how_to_page(tmp_path):
+    """A cell counts as the keyword being on the page (OL-W29)."""
     text = fixture("how-to").replace(
         'keywords: "german, a1, how to, greetings, saying hello in german"',
         'keywords: "german, a1, how to, greetings, saying hello in german, until about noon"',
         1,
     )
-    assert (
-        "OL-W29: the keyword 'until about noon' appears only in a table cell: say it in "
-        "a sentence of the page"
-    ) in errors(tmp_path, "how-to", text)
+    assert errors(tmp_path, "how-to", text) == []
 
 
-def test_a_keyword_said_in_a_sentence_passes(tmp_path):
-    text = (
-        fixture("how-to")
-        .replace(
-            'keywords: "german, a1, how to, greetings, saying hello in german"',
-            'keywords: "german, a1, how to, greetings, saying hello in german, until about noon"',
-            1,
-        )
-        .replace(
-            "Shops, offices and strangers",
-            "Greetings change until about noon. Shops, offices and strangers",
-            1,
-        )
+@pytest.mark.parametrize(
+    "keyword",
+    ["präteritum", "hat gemacht"],
+    ids=["header cell", "body cell"],
+)
+def test_a_keyword_only_in_a_table_cell_passes_on_a_vocabulary_page(tmp_path, keyword):
+    """A vocabulary page has no prose, so its keywords live in its table."""
+    text = fixture("vocabulary").replace(
+        'keywords: "german, a1, vocabulary, regular verbs"',
+        f'keywords: "german, a1, vocabulary, regular verbs, {keyword}"',
+        1,
     )
-    assert not [e for e in errors(tmp_path, "how-to", text) if e.startswith("OL-W29")]
+    assert errors(tmp_path, "vocabulary", text) == []
 
 
 def test_a_disclosure_line_fails(tmp_path):

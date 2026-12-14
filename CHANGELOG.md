@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-14
+
+### Changed
+
+- Writing rule `OL-W29` now counts a table cell, in the header or the body, as a keyword being on the page, on every page type. Each phrase in `html_meta.keywords` appears in a body sentence or a table cell. A vocabulary page has no prose, only its table and its track, so its keywords appear in the table. The page standard says the same.
+
+### Removed
+
+- The `ol validate` finding `OL-W29: the keyword '...' appears only in a table cell`. A keyword found only in a table cell was the only case it reported, so no check is left for a script to run. A keyword that appears nowhere on the page is still left to review, as before.
+
+No valid content becomes invalid: a page that passed 0.31.1 still passes, and a page whose keyword appears only in a table cell now passes too.
+
 ## [0.31.1] - 2026-12-14
 
 ### Changed

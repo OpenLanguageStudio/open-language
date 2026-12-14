@@ -151,7 +151,7 @@ notices and example translations. No stock openers ("Learn how to…", "After th
 
 **OL-W28.** Claims about third parties (exams, employers, stores, platforms) are hedged.
 
-**OL-W29.** Every phrase in `keywords` appears in a body sentence; a table cell does not count.
+**OL-W29.** Every phrase in `keywords` appears on the page, in a body sentence or a table cell.
 Teaching takes precedence over search ranking.
 
 **OL-W30.** Give tracks to the presenters they suit where possible, and never write a first-person
