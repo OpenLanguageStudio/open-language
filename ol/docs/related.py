@@ -12,7 +12,8 @@ directive under its own ``## Related articles`` heading::
 
 The heading is the page's own, so "On this page" names it like any other
 section. Once every page is read, the build draws the list in the directive's
-place, one group for each kind of page, in category order. The links the two
+place, one group for each kind of page: the categories in menu order, with
+situation pages in a group of their own after How to. The links the two
 retired boxes drew are folded in: on a how-to article every situation naming
 it, and on a situation article the how-to articles it names.
 
@@ -35,9 +36,9 @@ from ol.authoring.menu import CATEGORY_NAMES
 from ol.authoring.related import DIRECTIVE, KEY
 from ol.authoring.situations import front_matter
 from ol.docs.situations import (
-    SITUATION_PAGE,
     generated_on,
     how_to_links_on,
+    is_situation_page,
     link_item,
     related_on,
     situations_naming,
@@ -47,6 +48,17 @@ from ol.levels import LEVELS
 logger = logging.getLogger(__name__)
 
 TITLE = "Related articles"
+SITUATIONS = "situations"
+"""The kind of a situation page."""
+KIND_NAMES = {
+    "how-to": CATEGORY_NAMES["how-to"],
+    SITUATIONS: "Situations",
+    **{name: label for name, label in CATEGORY_NAMES.items() if name != "how-to"},
+}
+"""The label of each group of Related articles, in the order they are drawn.
+
+Situations follow the how-to articles they put to use.
+"""
 OTHER = "More"
 """The label of the group of pages that belong to no category."""
 HOW_TO_PAGE = re.compile(
@@ -180,7 +192,7 @@ def links_of(env, docname: str) -> tuple[str, ...]:
     """
     if HOW_TO_PAGE.fullmatch(docname):
         folded = situations_naming(env, docname)
-    elif SITUATION_PAGE.fullmatch(docname):
+    elif is_situation_page(env, docname):
         folded = tuple(how_to_links_on(env).get(docname, []))
     else:
         folded = ()
@@ -262,10 +274,10 @@ def draw_groups(transform, links, docname: str) -> list[nodes.Node]:
     """
     groups: dict[str, list[str]] = {}
     for link in links:
-        groups.setdefault(kind_of(link), []).append(link)
+        groups.setdefault(kind_of(transform.env, link), []).append(link)
     drawn: list[nodes.Node] = []
     for kind in sorted(groups, key=order):
-        label = CATEGORY_NAMES.get(kind, OTHER)
+        label = KIND_NAMES.get(kind, OTHER)
         heading = nodes.paragraph(classes=["ol-related-kind"])
         heading += nodes.strong(label, label)
         items = nodes.bullet_list(classes=["ol-related-list"])
@@ -312,8 +324,14 @@ class DrawRelated(SphinxPostTransform):
         return section
 
 
-def kind_of(docname: str) -> str:
-    """The category a page belongs to, or an empty string for a page of none."""
+def kind_of(env, docname: str) -> str:
+    """The kind of page a page is, or an empty string for a page of none.
+
+    That is its category, or ``situations`` for a situation page, which sits
+    in topics but is grouped on its own.
+    """
+    if is_situation_page(env, docname):
+        return SITUATIONS
     parts = docname.split("/")
     if len(parts) >= 3 and parts[0] in LEVELS and parts[1] in CATEGORY_NAMES:
         return parts[1]
@@ -321,8 +339,8 @@ def kind_of(docname: str) -> str:
 
 
 def order(kind: str) -> int:
-    """Where a kind's group stands: the categories in menu order, the rest last."""
-    names = list(CATEGORY_NAMES)
+    """Where a kind's group stands: the kinds in ``KIND_NAMES`` order, the rest last."""
+    names = list(KIND_NAMES)
     return names.index(kind) if kind in names else len(names)
 
 

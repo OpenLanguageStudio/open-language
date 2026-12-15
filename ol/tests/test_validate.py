@@ -320,6 +320,24 @@ def test_a_missing_label_close_to_one_that_exists_is_a_broken_link(
     assert any(f"did you mean {near}?" in m for m in found), found
 
 
+def test_a_missing_label_close_to_one_of_another_level_is_a_wanted_page(
+    tmp_path, source
+):
+    page = tmp_path / "a2/topics/health-and-wellbeing/at-the-doctors.md"
+    page.parent.mkdir(parents=True)
+    page.write_text(
+        "(a2-topics-at-the-doctors)=\n# At the doctor's\n", encoding="utf-8"
+    )
+    text = source.replace(LINK, "[At the doctor's](#a1-topics-at-the-doctors)", 1)
+    assert errors(tmp_path, text) == []
+    report = validate_file(tmp_path / ARTICLE, tmp_path)
+    assert any(
+        "wanted page a1-topics-at-the-doctors" in m
+        for lvl, m in report.items
+        if lvl == "INFO"
+    ), report.items
+
+
 def test_a_link_with_no_text_to_a_missing_page_is_red(tmp_path, source):
     text = source.replace(LINK, "[](#a1-grammar-other-plurals-of-nouns)", 1)
     found = errors(tmp_path, text)

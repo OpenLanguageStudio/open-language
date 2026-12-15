@@ -81,10 +81,9 @@ def track(category: str, lines: int) -> str:
 
 
 class TestTheCategory:
-    def test_topics_is_the_sixth_category_after_vocabulary(self):
+    def test_topics_is_the_last_category_after_vocabulary(self):
         assert CATEGORIES == (
             "how-to",
-            "situations",
             "grammar",
             "writing",
             "vocabulary",

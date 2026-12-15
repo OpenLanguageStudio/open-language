@@ -1,8 +1,10 @@
 <!-- TEMPLATE: index.md for <level>/<category>/ (or a grammar subcategory).
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
      TITLE: the bare category name, the one the sidebar shows: "How to",
-     "Situations", "Grammar", "Writing", "Vocabulary" or "Topics". A grammar
-     subcategory takes its own name, such as "Articles".
+     "Grammar", "Writing", "Vocabulary" or "Topics". A grammar subcategory or
+     a topics group takes its own name, such as "Articles" or "People and
+     relationships". A topics group lists its Situation pages in its toctree
+     beside its packs.
      ORDERING: how-to articles are read in any order, so the index never says
      to work through them in sequence. Vocabulary lists each series' packs
      together, in pack order. Topics packs stand alone. Grammar toctrees use a

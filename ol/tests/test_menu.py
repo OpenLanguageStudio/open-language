@@ -251,7 +251,7 @@ CASES = {
             r, "a1/index.md", level_index("a1", "grammar/index", "how-to/index")
         ),
         "a1/index.md",
-        "'how-to/index' comes after 'grammar/index': list the categories in the order how-to, situations, grammar, writing, vocabulary, topics",
+        "'how-to/index' comes after 'grammar/index': list the categories in the order how-to, grammar, writing, vocabulary, topics",
     ),
     "another category in a level": (
         lambda r: write(
@@ -268,7 +268,7 @@ CASES = {
     "another category directory": (
         lambda r: (r / "b2/scenarios").mkdir(),
         "b2/index.md",
-        "category directory b2/scenarios/ is not one of how-to, situations, grammar, writing, vocabulary, topics",
+        "category directory b2/scenarios/ is not one of how-to, grammar, writing, vocabulary, topics",
     ),
     # 4. Nothing else in the menu.
     "external link in the root": (
@@ -384,8 +384,30 @@ def test_an_article_outside_the_categories_is_told_where_to_go(tmp_path):
     errors = [msg for lvl, msg in validate_file(article, repo).items if lvl == "ERROR"]
     assert errors == [
         "OL-S84: b2/culture/ is not a category: move the article into one of "
-        "how-to/, situations/, grammar/, writing/, vocabulary/, topics/"
+        "how-to/, grammar/, writing/, vocabulary/, topics/"
     ]
+
+
+def test_an_article_in_the_retired_situations_directory_is_told_where_to_go(tmp_path):
+    repo = menu_repository(tmp_path)
+    (repo / "b2/situations").mkdir()
+    article = repo / "b2/situations/at-a-party.md"
+    article.write_text("# At a party\n")
+    errors = [msg for lvl, msg in validate_file(article, repo).items if lvl == "ERROR"]
+    assert errors == [
+        "OL-S84: b2/situations/ is no longer a category: a situation page lives "
+        "in a topics group, <level>/topics/<group>/<name>.md, marked by its "
+        "how-to: front matter"
+    ]
+
+
+def test_a_situations_directory_is_a_menu_error(tmp_path):
+    repo = menu_repository(tmp_path)
+    (repo / "a1/situations").mkdir()
+    assert any(
+        "category directory a1/situations/ is not one of" in error
+        for error in menu_errors(repo)["a1/index.md"]
+    )
 
 
 def test_a_numbered_toctree_is_a_menu_error_on_any_page(tmp_path):

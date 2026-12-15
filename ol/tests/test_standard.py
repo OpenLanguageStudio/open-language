@@ -23,7 +23,7 @@ PATHS = {
     "how-to": "a1/how-to/greetings.md",
     "writing": "a1/writing/email-formal-1.md",
     "vocabulary": "a1/vocabulary/regular-verbs-1.md",
-    "situations": "a1/situations/at-a-party.md",
+    "situations": "a1/topics/people-and-relationships/at-a-party.md",
     "topics": "a1/topics/family-1.md",
 }
 LINK_TARGETS = [

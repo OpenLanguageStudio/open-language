@@ -133,11 +133,19 @@ def label_index(workspace: Path) -> dict[str, list[str]]:
     return _index(workspace.resolve(), stamp)
 
 
+def _level(label: str) -> str | None:
+    """The level a label names at its start, such as ``a1``, or None."""
+    first = label.partition("-")[0]
+    return first if first in LEVELS else None
+
+
 def near_label(label: str, labels) -> str | None:
     """The label a missing label looks like a typo for, or None.
 
     Close is two letters away for a label of six letters or more, one for a
-    shorter one.
+    shorter one. A label that names its level, such as ``a1-topics-at-the-doctors``,
+    is close only to a label of the same level: ``a2-topics-at-the-doctors`` is a
+    page of another level, not a typo, and the A1 page is a wanted page.
 
     Args:
         label: The label a link names.
@@ -149,9 +157,12 @@ def near_label(label: str, labels) -> str | None:
     from ol.authoring.wanted import edit_distance
 
     allowed = 1 if len(label) <= 5 else 2
+    level = _level(label)
     best: tuple[int, str] | None = None
     for other in labels:
         if abs(len(other) - len(label)) > allowed:
+            continue
+        if level and _level(other) != level:
             continue
         distance = edit_distance(label, other)
         if 0 < distance <= allowed and (best is None or (distance, other) < best):

@@ -64,7 +64,7 @@ Every workspace builds the same menu, and `ol validate` fails when it does not:
 - The top level holds exactly four pages, each with its H1 and at least one paragraph of prose: `index.md` ("Introduction"), `how_to_use.md` ("How to use"), `terminology.md` ("Terminology") and `contributing.md` ("Contributing"). Any other `.md` there fails, apart from `README.md` and `AGENTS.md`. `ol templates` has a template for each: `introduction.md`, `how-to-use.md`, `terminology.md`, `contributing.md`.
 - `index.md` is the Introduction page and holds the menu. Its one toctree lists `how_to_use`, `terminology` and `contributing` in that order, then `a1/index`, `a2/index`, `b1/index` and `b2/index` in that order.
 - Every level directory has an `index.md` in that toctree, not marked `orphan: true`. There are no levels above B2.
-- Each level index has one toctree listing only `how-to/index`, `situations/index`, `grammar/index`, `writing/index`, `vocabulary/index` and `topics/index`, in that order. A level may leave a category out. A level has no other category directories.
+- Each level index has one toctree listing only `how-to/index`, `grammar/index`, `writing/index`, `vocabulary/index` and `topics/index`, in that order. Situation pages are no category: they sit in the topics groups, `<level>/topics/<group>/<name>.md`, marked by their `how-to:` front matter. A level may leave a category out. A level has no other category directories.
 - No external links or other entries in these toctrees. A menu error is never covered by the baseline.
 
 `conf.py` loads the extensions and reads the workspace configuration:
@@ -100,20 +100,20 @@ The box is the `ol-examples` directive, `ol.docs.page_examples.ExamplesBox`. The
 
 ## Related articles, skills and the link boxes
 
-`ol.docs.related` draws Related articles from front matter (ADR 3). An article lists `related:`, page paths without `.md`, relative to its folder or from the root with a leading `/`. A situation article names the how-to articles it puts to use under `how-to:` (ADR 2):
+`ol.docs.related` draws Related articles from front matter (ADR 3). An article lists `related:`, page paths without `.md`, relative to its folder or from the root with a leading `/`. A Situation page, in a topics group, names the how-to articles it puts to use under `how-to:` (ADR 2, ADR 6):
 
 ```markdown
 ---
 how-to:
   - /a1/how-to/introduce-yourself.md
-related: [/a1/situations/at-the-station]
+related: [/a1/topics/travel-and-transport/at-the-station]
 ---
 # At a party
 
 Lena meets Tom at a friend's party.
 ```
 
-The build appends the last section of the page, `<section id="related-articles">` with an `<h2>`. It holds a paragraph of class `ol-related-kind` and a list of class `ol-related-list` for each kind of page, in the order how to, situations, grammar, writing, vocabulary, topics and more. Each item is a link whose text is the target's title, followed by the level badge for a page of another level. The links a how-to article gets from the situations naming it, and a situation gets from its own `how-to:`, are in the same section, which is written again when they change. An entry that names no page, ends in `.md` or is not a string stops the build.
+The build appends the last section of the page, `<section id="related-articles">` with an `<h2>`. It holds a paragraph of class `ol-related-kind` and a list of class `ol-related-list` for each kind of page, in the order how to, situations, grammar, writing, vocabulary, topics and more. Situation pages are grouped under Situations, apart from the topics packs beside them. Each item is a link whose text is the target's title, followed by the level badge for a page of another level. The links a how-to article gets from the situations naming it, and a situation gets from its own `how-to:`, are in the same section, which is written again when they change. An entry that names no page, ends in `.md` or is not a string stops the build.
 
 A page that keeps a hand-written `## Related articles` section and has no `related:` is drawn as before, with its `situations` or `how-to-links` box. The boxes draw nothing on a page whose section is drawn, and both are retired.
 

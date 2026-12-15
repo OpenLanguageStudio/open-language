@@ -1,4 +1,7 @@
-"""The build draws the Situations and How to boxes from situations' front matter."""
+"""The build draws the Situations and How to boxes from situations' front matter.
+
+Situation pages sit in topics groups, such as ``a1/topics/people/``.
+"""
 
 from __future__ import annotations
 
@@ -79,20 +82,22 @@ class Build:
 
 COURSE = {
     "index": index("Course", "a1/index", "b1/index"),
-    "a1/index": index("A1", "how-to/index", "situations/index"),
+    "a1/index": index("A1", "how-to/index", "topics/index"),
+    "a1/topics/index": index("Topics", "people/index"),
     "a1/how-to/index": index("How to", "introduce-yourself", "say-hello"),
     "a1/how-to/introduce-yourself": how_to("Introduce yourself"),
     "a1/how-to/say-hello": how_to("Say hello and goodbye"),
-    "a1/situations/index": index("Situations", "on-the-phone", "at-a-party"),
-    "a1/situations/at-a-party": situation(
+    "a1/topics/people/index": index("People", "on-the-phone", "at-a-party"),
+    "a1/topics/people/at-a-party": situation(
         "At a party", "a1/how-to/introduce-yourself", "a1/how-to/say-hello"
     ),
-    "a1/situations/on-the-phone": situation(
+    "a1/topics/people/on-the-phone": situation(
         "On the phone", "a1/how-to/introduce-yourself"
     ),
-    "b1/index": index("B1", "situations/index"),
-    "b1/situations/index": index("Situations", "a-new-colleague"),
-    "b1/situations/a-new-colleague": situation(
+    "b1/index": index("B1", "topics/index"),
+    "b1/topics/index": index("Topics", "work/index"),
+    "b1/topics/work/index": index("Work", "a-new-colleague"),
+    "b1/topics/work/a-new-colleague": situation(
         "A new colleague", "a1/how-to/introduce-yourself"
     ),
 }
@@ -118,7 +123,7 @@ class TestSituationsBox:
 
     def test_each_link_points_at_the_situation(self, course):
         box = course.box("a1/how-to/say-hello")
-        assert 'href="../situations/at-a-party.html"' in box
+        assert 'href="../topics/people/at-a-party.html"' in box
 
     def test_a_situation_of_the_same_level_has_no_badge(self, course):
         assert "ol-level" not in course.box("a1/how-to/say-hello")
@@ -138,10 +143,10 @@ class TestSituationsBox:
     def test_adding_a_situation_redraws_the_pages_it_names(self, course):
         course.run(
             {
-                "a1/situations/index": index(
+                "a1/topics/people/index": index(
                     "Situations", "on-the-phone", "at-a-party", "in-a-cafe"
                 ),
-                "a1/situations/in-a-cafe": situation(
+                "a1/topics/people/in-a-cafe": situation(
                     "In a cafe", "a1/how-to/say-hello"
                 ),
             }
@@ -152,8 +157,8 @@ class TestSituationsBox:
         ]
 
     def test_removing_a_situation_redraws_the_pages_it_named(self, course):
-        course.remove("b1/situations/a-new-colleague")
-        course.run({"b1/situations/index": index("Situations")})
+        course.remove("b1/topics/work/a-new-colleague")
+        course.run({"b1/topics/work/index": index("Work")})
         assert ["A", "new", "colleague", "B1"] not in course.links(
             "a1/how-to/introduce-yourself"
         )
@@ -161,7 +166,7 @@ class TestSituationsBox:
     def test_changing_a_situations_list_redraws_both_pages(self, course):
         course.run(
             {
-                "a1/situations/on-the-phone": situation(
+                "a1/topics/people/on-the-phone": situation(
                     "On the phone", "a1/how-to/say-hello"
                 )
             }
@@ -171,39 +176,74 @@ class TestSituationsBox:
         )
         assert course.links("a1/how-to/say-hello")[0] == ["On", "the", "phone"]
 
-    def test_reordering_a_level_index_reorders_the_box(self, course):
+    def test_reordering_a_group_index_reorders_the_box(self, course):
         course.run(
-            {"a1/situations/index": index("Situations", "at-a-party", "on-the-phone")}
+            {"a1/topics/people/index": index("People", "at-a-party", "on-the-phone")}
         )
         assert course.links("a1/how-to/introduce-yourself")[:2] == [
             ["At", "a", "party"],
             ["On", "the", "phone"],
         ]
 
+    def test_situations_follow_the_order_of_their_topics_groups(self, course):
+        course.run(
+            {
+                "a1/topics/index": index("Topics", "food/index", "people/index"),
+                "a1/topics/food/index": index("Food", "in-a-cafe"),
+                "a1/topics/food/in-a-cafe": situation(
+                    "In a cafe", "a1/how-to/introduce-yourself"
+                ),
+            }
+        )
+        assert course.links("a1/how-to/introduce-yourself") == [
+            ["In", "a", "cafe"],
+            ["On", "the", "phone"],
+            ["At", "a", "party"],
+            ["A", "new", "colleague", "B1"],
+        ]
+
+    def test_a_topics_page_without_a_how_to_list_names_nothing(self, course):
+        course.run(
+            {
+                "a1/topics/people/index": index(
+                    "People", "on-the-phone", "at-a-party", "family-1"
+                ),
+                "a1/topics/people/family-1": "# Family\n\nThe words.\n",
+            }
+        )
+        assert ["Family"] not in course.links("a1/how-to/introduce-yourself")
+
 
 class TestHowToBox:
     def test_it_links_the_pages_the_front_matter_names_in_order(self, course):
-        assert course.links("a1/situations/at-a-party") == [
+        assert course.links("a1/topics/people/at-a-party") == [
             ["Introduce", "yourself"],
             ["Say", "hello", "and", "goodbye"],
         ]
 
     def test_it_is_titled_how_to(self, course):
-        box = course.box("a1/situations/at-a-party")
+        box = course.box("a1/topics/people/at-a-party")
         assert "ol-links--how-to-links" in box
         assert "<strong>How to</strong>" in box
 
     def test_a_page_of_a_lower_level_carries_its_badge(self, course):
-        assert course.links("b1/situations/a-new-colleague") == [
+        assert course.links("b1/topics/work/a-new-colleague") == [
             ["Introduce", "yourself", "A1"]
         ]
 
-    def test_a_situation_with_no_how_to_list_warns(self, tmp_path):
-        page = "# At a party\n\nThe scene.\n\n:::{how-to-links}\n:::\n"
+    def test_a_situation_with_an_empty_how_to_list_warns(self, tmp_path):
+        page = situation("At a party")
         done = Build(tmp_path).run(
-            {"index": index("Course", "a1/situations/p"), "a1/situations/p": page}
+            {"index": index("Course", "a1/topics/people/p"), "a1/topics/people/p": page}
         )
         assert "names no how-to article" in done.warnings.getvalue()
+
+    def test_a_box_on_a_topics_page_with_no_how_to_list_warns(self, tmp_path):
+        page = "# Family\n\nThe words.\n\n:::{how-to-links}\n:::\n"
+        done = Build(tmp_path).run(
+            {"index": index("Course", "a1/topics/p"), "a1/topics/p": page}
+        )
+        assert "the box goes on a situation page" in done.warnings.getvalue()
 
     def test_a_box_on_a_page_that_is_no_situation_warns(self, tmp_path):
         page = situation("Elsewhere", "a1/how-to/x")
@@ -214,14 +254,14 @@ class TestHowToBox:
                 "a1/grammar/p": page,
             }
         )
-        assert "the box goes on a situation article" in done.warnings.getvalue()
+        assert "the box goes on a situation page" in done.warnings.getvalue()
         assert "ol-links" not in done.html("a1/grammar/p")
 
     def test_a_name_that_is_no_page_warns(self, tmp_path):
         done = Build(tmp_path).run(
             {
-                "index": index("Course", "a1/situations/p"),
-                "a1/situations/p": situation("P", "a1/how-to/gone"),
+                "index": index("Course", "a1/topics/people/p"),
+                "a1/topics/people/p": situation("P", "a1/how-to/gone"),
             }
         )
         assert "a1/how-to/gone" in done.warnings.getvalue()
@@ -244,6 +284,6 @@ def test_the_audio_examples_extension_brings_the_links_under_related_articles(
     tmp_path,
 ):
     done = Build(tmp_path, extension="ol.docs.audio_examples").run(COURSE)
-    html = done.html("a1/situations/at-a-party")
+    html = done.html("a1/topics/people/at-a-party")
     assert 'id="related-articles"' in html
     assert "Introduce yourself" in html

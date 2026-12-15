@@ -43,7 +43,6 @@ skills:
 :hidden:
 
 {{how-to/index: when the category exists}}
-{{situations/index: when the category exists}}
 {{grammar/index: when the category exists}}
 {{writing/index: when the category exists}}
 {{vocabulary/index: when the category exists}}
@@ -60,13 +59,6 @@ skills:
 :link-type: doc
 
 {{One sentence of 15 words or fewer on what the category's pages hold.}}
-:::
-
-:::{grid-item-card} Situations
-:link: situations/index
-:link-type: doc
-
-{{One sentence.}}
 :::
 
 :::{grid-item-card} Grammar

@@ -304,6 +304,18 @@ def test_a_link_close_to_a_label_that_exists_is_not_wanted(tmp_path):
     assert wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md"))) == {}
 
 
+def test_a_link_to_a_page_of_another_level_with_the_same_name_is_wanted(tmp_path):
+    write(
+        tmp_path,
+        "a2/topics/health-and-wellbeing/at-the-doctors",
+        "(a2-topics-at-the-doctors)=\n# At the doctor's\n\nA visit.\n",
+    )
+    write(tmp_path, "a1/how-to/greet", "# Greet\n\n[x](#a1-topics-at-the-doctors).\n")
+    assert wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md"))) == {
+        "a1-topics-at-the-doctors": ["a1/how-to/greet"]
+    }
+
+
 def test_a_link_to_an_anchor_on_the_page_is_not_wanted(tmp_path):
     write(tmp_path, "a1/how-to/greet", "# Greet\n\n[x](#formal-or-casual).\n")
     assert wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md"))) == {}

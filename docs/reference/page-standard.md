@@ -81,12 +81,12 @@ a1-how-to-choose-between-du-and-sie
 :::
 ```
 
-The build draws the list in the directive's place, one group for each kind of page. The groups follow the category order, how to, situations, grammar, writing, vocabulary and topics, and a page that belongs to no category stands last under "More". Within a group the links keep the directive's order. Each link shows the target's title, and a page of another level is followed by that level as a level badge.
+The build draws the list in the directive's place, one group for each kind of page. The groups follow the category order, how to, grammar, writing, vocabulary and topics, with Situation pages in a group of their own, Situations, straight after How to. A page that belongs to no category stands last under "More". Within a group the links keep the directive's order. Each link shows the target's title, and a page of another level is followed by that level as a level badge.
 
 - Every label is the label of another page, and none is listed twice. [V] A label no page has, or the page's own, stops the build. [B]
 - The directive stands only in Related articles, and the section holds nothing else. [V]
 - Only links the reader would not reach by the next-page link belong in Related articles. In a subcategory, a directory below a category such as `a1/grammar/articles/`, an article relates to no other article of that subcategory: the directory already relates them and the subcategory index links them all. Links outside the subcategory are fine. In a flat category directory, such as `b1/grammar/` or `a1/how-to/`, sharing the directory says nothing about two topics being related, so only the toctree neighbours are left out. [V]
-- The links the Situations and How to boxes drew are folded into the section: a how-to article links every situation whose `how-to:` front matter names it, and a situation links the how-to articles its own `how-to:` names. The directive may be empty on such a page: the build draws the folded links. Both boxes are retired. A page with the directive that still holds a box fails, and a page without it is warned about. [V]
+- The links the Situations and How to boxes drew are folded into the section: a how-to article links every Situation page whose `how-to:` front matter names it, in whichever topics group it sits, and a Situation page links the how-to articles its own `how-to:` names. The directive may be empty on such a page: the build draws the folded links. Both boxes are retired. A page with the directive that still holds a box fails, and a page without it is warned about. [V]
 - A page with folded links and no Related articles section of its own gets the section drawn as its last, though the page's contents do not name it. `ol migrate` gives such a page the section.
 
 ### Links in the text
@@ -214,26 +214,26 @@ The H1 finishes the phrase "How to ...", so it opens on a verb in its base form:
 | Order | Section | Rule |
 |---|---|---|
 | 1 | Opening | The lead, then optionally an opening paragraph that states the one idea that organises the page (on *Introduce yourself*: formal or informal decides the questions). It never previews later sections. |
-| 2 | When to use it | Optional. The titled notice `:::{admonition} When to use it` with `:class: note`, after the opening paragraph and any Prerequisites, before the first H2: a bullet list of links to the scene pages the goal arises in. It is not a section, and a `## When to use it` section is warned about. Once a situation article names the page in its `how-to:` front matter, the situations are listed under Related articles and When to use it is removed. [V] |
+| 2 | When to use it | Optional. The titled notice `:::{admonition} When to use it` with `:class: note`, after the opening paragraph and any Prerequisites, before the first H2: a bullet list of links to the scene pages the goal arises in. It is not a section, and a `## When to use it` section is warned about. Once a Situation page names the page in its `how-to:` front matter, the situations are listed under Related articles and When to use it is removed. [V] |
 | 3 | Function sections | Up to three H2s, each one function of the goal: **Giving the order**, **Asking about the food**, **Understanding staff**. Each opens on its phrase table, two columns (`Phrase` and `Notes`, each phrase with the `stack` role), and closes on its track. A page with a formal and an informal track gives each its own section. The heading is a compact noun phrase with no leading article and no possessive (OL-W39). There is no `## Key phrases` section: an older page that still has one groups its phrases under H3 group names and passes. [V: two columns] |
 | 4 | Closing | Summary, Related articles. A track for the whole page closes the last body section, before the Summary. |
 
 A how-to track is `:mode: examples` with one presenter. Dialogues belong to the scene pages, and a track in another mode is warned about. [V: warning] `target-title:` holds the goal in the language taught. Culture notes are `:::{culture-note}` directives in the body, where they fit. Where the same phrases come in a formal and an informal version, a tab set shows them, labelled `Formal (Sie)` and `Informal (du)` or the language's own, with an `ol-examples` block or a phrase table in each tab. Explanation sits at the top of the section it explains, just before its table or examples.
 
-### Situations
+### Situation pages
 
-One everyday scene, heard. A situation article shows a how-to goal reached and teaches nothing itself (ADR 2). Its H1 names the scene in English, five words or fewer, and does not finish "How to ...": **At a party**, **Paying at the checkout**. [R]
+One everyday scene, heard. A Situation page shows a how-to goal reached and teaches nothing itself (ADR 2). It is a page type inside Topics, not a category (ADR 6): it sits in the topics group of its scene, `<level>/topics/<group>/<name>.md`, beside the word packs of that field, and its `how-to:` front matter is what marks it as a Situation page. A page under `topics/` without `how-to:` is checked as a word pack, and one that has `## What to listen for` but no `how-to:` fails with a pointer to the list. [V] Its file name is the scene in English, with no running number. [V] Its H1 names the scene in English, five words or fewer, and does not finish "How to ...": **At a party**, **Paying at the checkout**. [R]
 
 | Order | Section | Rule |
 |---|---|---|
 | 1 | Front matter `how-to:` | One to three links to how-to articles at the article's level or below, in the form `/a1/how-to/introduce-yourself.md`. [V] |
 | 2 | Lead | One or two sentences, aiming for 20 to 50 words, setting the scene: who, where, what is happening. There is no opening paragraph. [V] |
 | 3 | Related articles | The how-to articles named in `how-to:` are linked under Related articles, at the end of the page. The retired `:::{how-to-links}` box is allowed straight after the lead and is warned about. [V] |
-| 4 | The scene | One `dialogue`, `correspondence` or `passage` block, or two for two versions of one scene, straight after the lead (and the retired box), before the first H2, with no heading. A `:::{scene}` of one or two sentences may stand before a block to set it. A dialogue has 6 to 20 lines. [V] |
+| 4 | The scene | One `dialogue`, `correspondence` or `passage` block, or two for two versions of one scene, straight after the lead (and the retired box), before the first H2, with no heading. A `:::{scene}` of one or two sentences may stand before a block to set it. A dialogue has 6 to 20 lines. The track is a topics track of the page's level, `:track: <level>/topics/<name>`, without the group, as every topics track is; another address is warned about. [V] |
 | 5 | `## What to listen for` | Two to four bullets of 30 words or fewer, each pointing at one line of the scene. [V] |
 | 6 | Closing | Related articles, optional. |
 
-A situation article has no tables, no examples boxes, no Key points and no Common mistakes. [V]
+A Situation page has no tables, no examples boxes, no Key points and no Common mistakes. [V]
 
 ### Writing
 
@@ -282,7 +282,7 @@ An index page is not an article. It has no summary.
 
 ### Category index
 
-H1 is the bare category name: **How to**, **Situations**, **Grammar**, **Writing**, **Vocabulary**, **Topics**. [M] The page opens with one to three plain sentences on what its articles have in common: the paragraphs before its first H2, or before its toctree when that comes first. [V] After them an index may give an overview in H2 sections, of prose, examples, tables and admonitions, a Summary among them. Its toctree then comes at the end of the page, after the sections, with a `:caption:` that names the list of articles. [V] The toctree lists the articles, hidden numbering off. A how-to index never says to work through its articles in order: they are read in any order. [R]
+H1 is the bare category name: **How to**, **Grammar**, **Writing**, **Vocabulary**, **Topics**. [M] The page opens with one to three plain sentences on what its articles have in common: the paragraphs before its first H2, or before its toctree when that comes first. [V] After them an index may give an overview in H2 sections, of prose, examples, tables and admonitions, a Summary among them. Its toctree then comes at the end of the page, after the sections, with a `:caption:` that names the list of articles. [V] The toctree lists the articles, hidden numbering off. A how-to index never says to work through its articles in order: they are read in any order. [R]
 
 A category index whose toctree lists subcategories, such as A1 Grammar, hides its toctree and shows a card for each subcategory in a card grid, in the toctree's order. Its toctree may list a standalone article beside the subcategory indexes, with a card of its own. A flat category index, and every subcategory index, shows its toctree: a list of twenty articles is shorter on a phone than twenty cards. [V]
 
@@ -295,7 +295,7 @@ H1 is the bare level name. The one place the CEFR level appears in a title. The 
 1. A lead paragraph of 40 words or fewer: where the level sits in the CEFR and where it starts.
 2. `## What learners know`: 3 to 5 bullets of 15 words or fewer. What the course has taught by the end of the level, in plain words.
 3. `## What learners can do`: 4 to 6 bullets of 15 words or fewer. Each starts with a verb in its base form, and each is something a learner could be asked to do and a listener could judge.
-4. The toctree of the level's categories, in the order how-to, situations, grammar, writing, vocabulary, topics, hidden. [M]
+4. The toctree of the level's categories, in the order how-to, grammar, writing, vocabulary, topics, hidden. [M]
 4. `## Categories`: a card grid of one card per category, in the toctree's order, each linking to the category index with one sentence of 15 words or fewer on what its pages hold.
 6. `## Additional reading`, as external links only.
 
@@ -319,7 +319,7 @@ The top-level `index.md`. H1 is exactly **Introduction**. [M] The sections are, 
 1. A lead of 60 words or fewer: what the coursebook is, who it is for, that it is free and open.
 2. `## How the course works`: that the pages are not a sequence, that any page can be read first, and that each ends with sentences to listen to. 80 words or fewer.
 3. `## Levels`: a card grid with one card per level that exists, each linking to its level page, its sentence 20 words or fewer. A level that exists has a card, and a card names a level that exists.
-4. `## Categories`: a card grid of one card for each category the first level has, in the order how-to, situations, grammar, writing, vocabulary, topics, each linking to the first level's category index, its sentence 25 words or fewer.
+4. `## Categories`: a card grid of one card for each category the first level has, in the order how-to, grammar, writing, vocabulary, topics, each linking to the first level's category index, its sentence 25 words or fewer.
 5. `## Where to start`: two to four bullets, each pairing a situation with a link: new to the language, a single problem, an unfamiliar term. The last always links to the glossary.
 6. The hidden toctree: `how_to_use`, `terminology`, `contributing`, then each level. [M]
 
@@ -329,7 +329,7 @@ The page is 350 words or fewer. [V]
 
 - The menu is plain. No toctree uses `:numbered:`, so the sidebar shows no section numbers. [M]
   - The course is not read in a line. A number says "first, second, third" and tells a reader who came for one problem that they skipped something.
-- The sidebar names are the category names: **How to**, **Situations**, **Grammar**, **Writing**, **Vocabulary**, **Topics**. [M]
+- The sidebar names are the category names: **How to**, **Grammar**, **Writing**, **Vocabulary**, **Topics**. A topics group lists its Situation pages in its own toctree, beside its packs. [M]
 - On-this-page navigation shows on every article and is removed from every index page. [V]
   - On an article it is the way to reach a section, and the track that closes it, directly. With H2s capped at 7 and H3s at 6, it stays short. A track's title is never a heading, so the list names sections, never tracks.
   - An index page is already a list; a second list beside it repeats it.

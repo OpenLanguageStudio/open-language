@@ -20,7 +20,7 @@ PAGES = {
     "a1/grammar/cases": "# Cases\n\nText.\n",
     "a1/vocabulary/food-1": "# Food\n\nText.\n",
     "a1/writing/letter-1": "# Letter\n\nText.\n",
-    "a1/situations/at-a-party": situation("At a party", "a1/how-to/greet"),
+    "a1/topics/people/at-a-party": situation("At a party", "a1/how-to/greet"),
     "a1/extra": "# Extra\n\nText.\n",
     "b1/index": index("B1", "grammar/past"),
     "b1/grammar/past": "# Past\n\nText.\n",
@@ -94,7 +94,7 @@ class TestRelatedSection:
                 "a1-vocabulary-food-1",
                 "a1-extra2",
                 "a1-grammar-verbs",
-                "a1-situations-at-a-party",
+                "a1-topics-people-at-a-party",
                 "a1-how-to-thank",
             ),
             a1__extra2="# Extra two\n\nText.\n",
@@ -106,6 +106,15 @@ class TestRelatedSection:
             "Vocabulary",
             "More",
         ]
+
+    def test_a_situation_is_grouped_apart_from_the_topics_beside_it(self, tmp_path):
+        done = course(
+            tmp_path,
+            a1__extra=page("a1-topics-people-family-1", "a1-topics-people-at-a-party"),
+            a1__topics__people__family_1="# Family\n\nText.\n",
+        )
+        assert kinds(done, "a1/extra") == ["Situations", "Topics"]
+        assert links(done, "a1/extra") == [["At", "a", "party"], ["Family"]]
 
     def test_links_keep_the_authors_order_within_a_kind(self, tmp_path):
         done = course(tmp_path, a1__extra=page("a1-grammar-verbs", "a1-grammar-cases"))
@@ -141,8 +150,8 @@ class TestRelatedSection:
 
     def test_a_situation_folds_in_the_how_to_articles_it_names(self, tmp_path):
         done = course(tmp_path)
-        assert kinds(done, "a1/situations/at-a-party") == ["How to"]
-        assert links(done, "a1/situations/at-a-party") == [["Greet"]]
+        assert kinds(done, "a1/topics/people/at-a-party") == ["How to"]
+        assert links(done, "a1/topics/people/at-a-party") == [["Greet"]]
 
     def test_folded_links_follow_the_pages_own_entries_in_their_kind(self, tmp_path):
         done = course(
@@ -162,7 +171,7 @@ class TestRelatedSection:
     def test_the_boxes_draw_nothing_where_the_section_is_drawn(self, tmp_path):
         done = Build(tmp_path, extension="ol.docs.related").run(COURSE)
         assert "ol-links" not in done.html("a1/how-to/say-hello")
-        assert "ol-links" not in done.html("a1/situations/at-a-party")
+        assert "ol-links" not in done.html("a1/topics/people/at-a-party")
         assert links(done, "a1/how-to/say-hello")
 
     def test_a_box_on_a_page_whose_section_is_drawn_does_not_warn(self, tmp_path):
@@ -188,10 +197,10 @@ class TestRelatedSection:
         done.run(
             with_labels(
                 {
-                    "a1/situations/in-a-cafe": situation(
+                    "a1/topics/food/in-a-cafe": situation(
                         "In a cafe", "a1/how-to/thank"
                     ),
-                    "a1/situations/index": index("Situations", "in-a-cafe"),
+                    "a1/topics/food/index": index("Food", "in-a-cafe"),
                 }
             )
         )

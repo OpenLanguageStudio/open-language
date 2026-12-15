@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-14
+
+### Changed
+
+- A Situation page is a page type inside Topics, not a category (ADR 6). It sits in the topics group of its scene, `<level>/topics/<group>/<name>.md`, beside the packs of that field, and its `how-to:` front matter marks it: `ol validate` checks a page under `topics/` with `how-to:` against the Situation rules, and one without it as a word pack. A Situation page needs no running number in its file name. A page under `topics/` with `## What to listen for` and no `how-to:` fails with `OL-F11`, which names the missing list. `ol validate --type situations` still checks any page as one.
+- A Situation's track is a topics track of its level, `<level>/topics/<name>`, without the group, as every topics track is: `:track: a1/topics/at-a-party`. Another level or category is warned about (`OL-A21`).
+- The build finds Situation pages by their front matter anywhere under `topics/`. A how-to article lists every Situation page naming it under Related articles, ordered by level, then by the group's place in the level's topics index, then by the page's place in the group's index. Related articles keeps Situation pages in a group of their own, Situations, after How to, apart from the topics packs beside them.
+- A link to a missing label that names its level is a typo only for a label of the same level. `[...](#a1-topics-at-the-doctors)` beside an A2 page labelled `a2-topics-at-the-doctors` is a wanted A1 page, not a broken link (`OL-L6`), in `ol validate`, `ol wanted` and the build.
+- A how-to article named by a Situation page in any topics group drops its When to use it notice (`OL-S100`), as it did for a page under `situations/`.
+- The Situation page template, the level index, Introduction and category index templates, the authoring rules, the page standard, the README and `CONTEXT.md` describe Situation pages in topics. ADR 2 notes that ADR 6 supersedes its category and track address.
+
+### Removed
+
+- The `situations` category. A level lists five categories, how-to, grammar, writing, vocabulary and topics, and a page under `<level>/situations/` fails with `OL-S84`, which says where Situation pages live. A `situations/` directory is a menu error, like any other unknown category directory.
 ## [0.33.0] - 2026-12-14
 
 ### Added
