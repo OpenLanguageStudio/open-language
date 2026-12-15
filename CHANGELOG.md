@@ -8,7 +8,7 @@
 
 - `how_to_use.md` and `contributing.md` are optional top-level pages. A Coursebook without either one passes `ol check`, and the toctree of `index.md` doesn't list it. A Coursebook that has one is checked as before: it has its H1 and prose, and the root toctree lists it in the order how_to_use, terminology, contributing, above the levels. `index.md` and `terminology.md` are still required.
 - The root toctree may not list an optional page that is missing: `menu: 'contributing' has no page contributing.md: remove it`.
-- The Introduction, How to use and Contributing templates, the page standard, the README and the glossary say the two pages are optional.
+- The Introduction, How to use and Contributing templates, the page standard, the README and `CONTEXT.md` say the two pages are optional.
 
 The Introduction page's checks are unchanged. Content valid under 0.34.0 stays valid.
 
