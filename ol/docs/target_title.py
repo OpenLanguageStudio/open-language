@@ -16,9 +16,13 @@ list it.
 Under a theme that draws an eyebrow, the short line above a page's title
 (sphinx-daisyui 0.5 and later, ``html_theme = "daisyui"``), the HTML build puts
 the title in the other language there instead and draws no subtitle: it sets the
-page's ``eyebrow`` metadata, and ``eyebrow-lang`` to the title's language. A page
-that sets ``eyebrow:`` itself keeps it, and its title in the other language stays
-a subtitle. The ``ol_target_title_eyebrow`` setting in ``conf.py`` decides it:
+page's ``eyebrow`` metadata, and gives the eyebrow the title's language when the
+page is written::
+
+    <p class="daisy-sphinx-eyebrow" lang="de">Sich vorstellen</p>
+
+A page that sets ``eyebrow:`` itself keeps it, and its title in the other language
+stays a subtitle. The ``ol_target_title_eyebrow`` setting in ``conf.py`` decides it:
 ``True``, ``False``, or ``None`` (the default) for "when the theme is daisyui".
 LaTeX and every other builder draw the subtitle, from the same doctree, so one
 doctree directory serves both builds.
@@ -37,7 +41,8 @@ KEY = "target-title"
 CLASS = "ol-target-title"
 CONFIG = "ol_target_title_eyebrow"
 EYEBROW = "eyebrow"
-EYEBROW_LANG = "eyebrow-lang"
+TITLE_GROUP = '<hgroup class="daisy-sphinx-title-group">'
+EYEBROW_OPEN = f'{TITLE_GROUP}<p class="daisy-sphinx-eyebrow">'
 EYEBROW_THEMES = {"daisyui"}
 
 
@@ -59,6 +64,13 @@ def read_title(app, docname, source):
         titles_on(app.env)[docname] = " ".join(value.split())
     else:
         titles_on(app.env).pop(docname, None)
+
+
+def eyebrow_languages_on(env) -> dict[str, str]:
+    """The language of each page's eyebrow that this extension set."""
+    if not hasattr(env, "ol_eyebrow_languages"):
+        env.ol_eyebrow_languages = {}
+    return env.ol_eyebrow_languages
 
 
 def eyebrow_wanted(config) -> bool:
@@ -88,7 +100,7 @@ def draw(app, doctree):
     if eyebrow_wanted(app.config) and EYEBROW not in metadata:
         metadata[EYEBROW] = text
         if lang:
-            metadata[EYEBROW_LANG] = lang
+            eyebrow_languages_on(app.env)[app.env.docname] = lang
         node[EYEBROW] = True
     section.insert(1, node)
 
@@ -106,9 +118,23 @@ def drawn_as_eyebrow(translator, node: target_title) -> bool:
     return hasattr(translator, "open_eyebrow")
 
 
+def mark_language(body: str, lang: str) -> str:
+    """Give the page's eyebrow its language. The theme writes it without one."""
+    marked = f'{TITLE_GROUP}<p class="daisy-sphinx-eyebrow" lang="{escape(lang)}">'
+    return body.replace(EYEBROW_OPEN, marked, 1)
+
+
+def write_language(app, pagename, templatename, context, doctree):
+    """Mark the eyebrow's language in the page's body before it is written."""
+    lang = eyebrow_languages_on(app.env).get(pagename)
+    if lang and isinstance(context.get("body"), str):
+        context["body"] = mark_language(context["body"], lang)
+
+
 def purge(app, env, docname):
     """Forget a page's title before it is read again or after it is removed."""
     titles_on(env).pop(docname, None)
+    eyebrow_languages_on(env).pop(docname, None)
 
 
 def merge(app, env, docnames, other):
@@ -116,6 +142,8 @@ def merge(app, env, docnames, other):
     for docname in docnames:
         if docname in titles_on(other):
             titles_on(env)[docname] = titles_on(other)[docname]
+        if docname in eyebrow_languages_on(other):
+            eyebrow_languages_on(env)[docname] = eyebrow_languages_on(other)[docname]
 
 
 def visit_html(self, node: target_title) -> None:
@@ -158,9 +186,10 @@ def setup(app):
     app.connect("doctree-read", draw, priority=900)
     app.connect("env-purge-doc", purge)
     app.connect("env-merge-info", merge)
+    app.connect("html-page-context", write_language)
     return {
         "version": "1.0",
-        "env_version": 3,
+        "env_version": 4,
         "parallel_read_safe": True,
         "parallel_write_safe": True,
     }
