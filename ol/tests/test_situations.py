@@ -402,14 +402,14 @@ def test_a_situation_track_is_a_topics_track_of_its_level(tmp_path):
     )
     items = report(tmp_path, "situations", text).items
     assert any(
-        lvl == "WARN" and m.startswith("OL-A20") and "a1/topics/at-a-party" in m
+        lvl == "WARN" and m.startswith("OL-A21") and "a1/topics/at-a-party" in m
         for lvl, m in items
     ), items
 
 
 def test_a_situation_track_of_the_topics_category_passes(tmp_path):
     found = report(tmp_path, "situations", fixture("situations"))
-    assert not any(f.code == "OL-A20" for f in found.findings)
+    assert not any(f.code == "OL-A21" for f in found.findings)
 
 
 def test_type_situations_checks_any_page_as_one(tmp_path):

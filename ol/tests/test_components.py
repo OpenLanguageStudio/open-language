@@ -649,3 +649,90 @@ def test_related_articles_alone_asks_no_caption(pages):
     )
     found = page_errors(pages, "a1/grammar/cases/index.md", page)
     assert not any("toctree" in m for m in found), found
+
+
+ACCUSATIVE_ROW = "| Accusative | **den** | die | das | die |\n"
+DEN_NOTE = "¹ Only the masculine article changes in the accusative.\n"
+PLURAL_NOTE = "² The plural takes the same article as the feminine.\n"
+
+
+def noted(row: str, *notes: str) -> str:
+    """The grammar fixture with ``row`` as its accusative row and ``notes`` under it."""
+    under = "".join(f"\n{note}" for note in notes)
+    return fixture("grammar").replace(ACCUSATIVE_ROW, row + under, 1)
+
+
+DEN_ROW = "| Accusative | **den**¹ | die | das | die |\n"
+TWO_MARK_ROW = "| Accusative | **den**¹ | die | das | die² |\n"
+
+
+def test_a_table_cell_may_end_in_a_note_mark_with_its_note_under_the_table(tmp_path):
+    assert errors(tmp_path, "grammar", noted(DEN_ROW, DEN_NOTE)) == []
+
+
+def test_a_table_may_have_several_notes_one_paragraph_each(tmp_path):
+    text = noted(TWO_MARK_ROW, DEN_NOTE, PLURAL_NOTE)
+    assert errors(tmp_path, "grammar", text) == []
+
+
+def test_two_cells_may_share_a_note(tmp_path):
+    row = "| Accusative | **den**¹ | die¹ | das | die |\n"
+    assert errors(tmp_path, "grammar", noted(row, DEN_NOTE)) == []
+
+
+def test_a_tab_may_hold_a_table_and_its_notes(tmp_path):
+    table = TABLE.replace("Casual. |", "Casual.¹ |")
+    body = f"{table}\n¹ Between friends and family.\n"
+    tabs = tab_set(("Informal", body), ("Formal", TABLE))
+    assert errors(tmp_path, "how-to", how_to(tabs)) == []
+
+
+TABLE_NOTES = {
+    "a mark with no note": (noted(DEN_ROW), "OL-C46", "a cell ends with ¹"),
+    "a second mark with no note": (
+        noted(TWO_MARK_ROW, DEN_NOTE),
+        "OL-C46",
+        "a cell ends with ²",
+    ),
+    "a note with no mark": (
+        noted(ACCUSATIVE_ROW, DEN_NOTE),
+        "OL-C47",
+        "the note ¹ has no cell ending with ¹",
+    ),
+    "a note whose mark is not in the table": (
+        noted(DEN_ROW, DEN_NOTE, PLURAL_NOTE),
+        "OL-C47",
+        "the note ² has no cell ending with ²",
+    ),
+    "the same note twice": (
+        noted(DEN_ROW, DEN_NOTE, DEN_NOTE),
+        "OL-C47",
+        "a second note ¹",
+    ),
+    "a note under no table": (
+        before(SECTION_2, DEN_NOTE + "\n")(fixture("grammar")),
+        "OL-C47",
+        "the note ¹ stands under no table",
+    ),
+    "prose between the table and its note": (
+        noted(DEN_ROW, "The masculine changes.\n", DEN_NOTE),
+        "OL-C47",
+        "the note ¹ stands under no table",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", TABLE_NOTES, ids=list(TABLE_NOTES))
+def test_broken_table_notes_are_red(tmp_path, case):
+    text, code, expected = TABLE_NOTES[case]
+    found = errors(tmp_path, "grammar", text)
+    assert any(m.startswith(code) and expected in m for m in found), found
+
+
+def test_a_footnote_is_still_refused_under_a_table(tmp_path):
+    text = noted(
+        "| Accusative | **den**[^1] | die | das | die |\n",
+        "[^1]: Only the masculine.\n",
+    )
+    found = errors(tmp_path, "grammar", text)
+    assert any(m.startswith("OL-C3") and "a footnote" in m for m in found), found

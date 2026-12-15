@@ -32,6 +32,7 @@ from ol.authoring.page import (
     sections,
     sentences,
     walk,
+    without_table_notes,
     word_count,
 )
 from ol.authoring.situations import (
@@ -1158,11 +1159,14 @@ def check_word_pack(rep, found, ctype):
             parts[-1] = parts[-1][:end]
         for i, part in enumerate(parts):
             where = f"'{h3s[i]}'" if h3s else "'The words'"
-            kinds = ["table" if block.kind == "table" else "other" for block in part]
+            kinds = [
+                "table" if block.kind == "table" else "other"
+                for block in without_table_notes(part)
+            ]
             if kinds != ["table"]:
                 rep.error(
-                    f"line {section.line}: {where} holds one word table and "
-                    f"nothing else but the track after the last table, found "
+                    f"line {section.line}: {where} holds one word table, its "
+                    f"notes and the track after the last table, found "
                     f"{kinds.count('table')} table(s)"
                     + (" and other blocks" if "other" in kinds else ""),
                     code="OL-S71",
@@ -1190,12 +1194,40 @@ def word_table_words(found, spec) -> int | None:
     )
 
 
+def check_track_display(rep, found, ctype):
+    """A pack whose spec sets ``track_display`` draws its track that way.
+
+    A vocabulary pack's track sets ``:display: inline``, so its lines stand
+    on the page under the table, read while they are heard.
+    """
+    wanted = SPECS["types"][ctype].get("track_display")
+    if not wanted:
+        return
+    for section in found:
+        for block in section.walk():
+            if not block.is_directive("audio-examples"):
+                continue
+            display = options(block).get("display", "")
+            if display != wanted:
+                rep.error(
+                    f"line {block.line}: the track of a {ctype} pack sets "
+                    f"':display: {wanted}', found "
+                    + (f"':display: {display}'" if display else "none"),
+                    code="OL-A20",
+                )
+
+
+def check_pack(rep, found, ctype):
+    check_word_pack(rep, found, ctype)
+    check_track_display(rep, found, ctype)
+
+
 CATEGORY_CHECKS = {
     "grammar": check_grammar,
     "how-to": check_how_to,
     "situations": check_situation,
-    "vocabulary": lambda rep, found: check_word_pack(rep, found, "vocabulary"),
-    "topics": lambda rep, found: check_word_pack(rep, found, "topics"),
+    "vocabulary": lambda rep, found: check_pack(rep, found, "vocabulary"),
+    "topics": lambda rep, found: check_pack(rep, found, "topics"),
 }
 
 

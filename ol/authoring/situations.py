@@ -359,7 +359,7 @@ def check_situation_track(rep, block, where: str):
             f"{where}: :track: {block.address} is not a {HOME} track of "
             f"{parts[0]}: a situation's track is {parts[0]}/{HOME}/<name>, "
             f"such as {track_address(block.page)}",
-            code="OL-A20",
+            code="OL-A21",
         )
     if block.mode not in SPEC["modes"]:
         rep.error(

@@ -44,6 +44,7 @@ myst:
 :presenters: emilia
 :title: Familie 1
 :title-en: Family 1
+:display: inline
 
 Meine Familie wohnt in Berlin.
 : My family lives in Berlin.
