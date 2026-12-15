@@ -41,7 +41,8 @@ KEY = "target-title"
 CLASS = "ol-target-title"
 CONFIG = "ol_target_title_eyebrow"
 EYEBROW = "eyebrow"
-EYEBROW_OPEN = '<p class="daisy-sphinx-eyebrow">'
+TITLE_GROUP = '<hgroup class="daisy-sphinx-title-group">'
+EYEBROW_OPEN = f'{TITLE_GROUP}<p class="daisy-sphinx-eyebrow">'
 EYEBROW_THEMES = {"daisyui"}
 
 
@@ -119,7 +120,7 @@ def drawn_as_eyebrow(translator, node: target_title) -> bool:
 
 def mark_language(body: str, lang: str) -> str:
     """Give the page's eyebrow its language. The theme writes it without one."""
-    marked = f'<p class="daisy-sphinx-eyebrow" lang="{escape(lang)}">'
+    marked = f'{TITLE_GROUP}<p class="daisy-sphinx-eyebrow" lang="{escape(lang)}">'
     return body.replace(EYEBROW_OPEN, marked, 1)
 
 

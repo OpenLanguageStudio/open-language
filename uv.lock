@@ -632,6 +632,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "sphinx-daisyui" },
 ]
 
 [package.metadata]
@@ -660,6 +661,7 @@ dev = [
     { name = "pytest", specifier = ">=9.1" },
     { name = "pytest-cov", specifier = ">=7.0" },
     { name = "ruff", specifier = ">=0.14" },
+    { name = "sphinx-daisyui", specifier = ">=0.5,<0.6" },
 ]
 
 [[package]]
@@ -1111,6 +1113,22 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/fc/2b/a964715e7f5295f77509e59309959f4125122d648f86b4fe7d70ca1d882c/sphinx-copybutton-0.5.2.tar.gz", hash = "sha256:4cf17c82fb9646d1bc9ca92ac280813a3b605d8c421225fd9913154103ee1fbd", size = 23039, upload-time = "2023-04-14T08:10:22.998Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9e/48/1ea60e74949eecb12cdd6ac43987f9fd331156388dcc2319b45e2ebb81bf/sphinx_copybutton-0.5.2-py3-none-any.whl", hash = "sha256:fb543fd386d917746c9a2c50360c7905b605726b9355cd26e9974857afeae06e", size = 13343, upload-time = "2023-04-14T08:10:20.844Z" },
+]
+
+[[package]]
+name = "sphinx-daisyui"
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "docutils" },
+    { name = "markupsafe" },
+    { name = "pygments" },
+    { name = "sphinx" },
+    { name = "sphinxcontrib-serializinghtml" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d6/bb/f3813ec696b2614574256f680f7b4e4a183963ba8f97af6640947f7d5cc3/sphinx_daisyui-0.5.0.tar.gz", hash = "sha256:3e61043477d2c8cc6e1ab17eab637778f38ad0041995cba61706871c49d9cd4e", size = 131834, upload-time = "2026-12-15T17:59:08.226Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3e/d7/e27294f3f0e929a9a8437c5671cedfc10e77804e75f964914f67438417e8/sphinx_daisyui-0.5.0-py3-none-any.whl", hash = "sha256:aae4fb32dd9057ecbfb9fa9f029f6dafc77d6c7c30285f152adf71347059b25c", size = 132935, upload-time = "2026-12-15T17:59:07.047Z" },
 ]
 
 [[package]]

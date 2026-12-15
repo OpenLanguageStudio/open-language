@@ -187,12 +187,40 @@ class TestTargetTitleAsEyebrow:
             '<p class="daisy-sphinx-eyebrow">Not the page title</p>'
         )
 
+    def test_an_eyebrow_outside_the_title_group_is_left_alone(self):
+        from ol.docs.target_title import mark_language
+
+        body = '<p class="daisy-sphinx-eyebrow">Raw HTML</p>'
+        assert mark_language(body, "de") == body
+
+    @pytest.mark.parametrize(
+        ("page", "eyebrow"),
+        [
+            (TITLED, '<p class="daisy-sphinx-eyebrow" lang="de">Sich vorstellen</p>'),
+            (
+                "---\ntarget-title: to be & to have\n---\n# *sein* & *haben*\n\nL.\n",
+                '<p class="daisy-sphinx-eyebrow" lang="en">to be &amp; to have</p>',
+            ),
+            (
+                "---\ntarget-title: Sich vorstellen\neyebrow: A1 How to\n---\n"
+                "# Hi\n\nLead.\n",
+                '<p class="daisy-sphinx-eyebrow">A1 How to</p>',
+            ),
+        ],
+    )
+    def test_the_theme_draws_the_eyebrow_with_its_language(self, build, page, eyebrow):
+        html = build(page, conf='html_theme = "daisyui"\n').html()
+        assert eyebrow in html
+
     def test_only_a_page_whose_eyebrow_it_set_is_marked(self):
         from ol.docs.target_title import write_language
 
         env = SimpleNamespace(ol_eyebrow_languages={"a1/greet": "de"})
         app = SimpleNamespace(env=env)
-        eyebrow = '<p class="daisy-sphinx-eyebrow">A1 How to</p>'
+        eyebrow = (
+            '<hgroup class="daisy-sphinx-title-group">'
+            '<p class="daisy-sphinx-eyebrow">A1 How to</p>'
+        )
         own, ours = {"body": eyebrow}, {"body": eyebrow}
         write_language(app, "a1/own", "page.html", own, None)
         write_language(app, "a1/greet", "page.html", ours, None)
