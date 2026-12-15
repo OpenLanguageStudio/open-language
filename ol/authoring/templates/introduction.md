@@ -4,7 +4,8 @@
      this order, and the page is 350 words or fewer. This page holds the site
      menu: one hidden toctree listing how_to_use, terminology and contributing
      in that order, then every level from a1/index to b2/index that exists.
-     Nothing else goes in the toctree. -->
+     How to use and Contributing are optional: leave out the line of either
+     page the Coursebook does not have. Nothing else goes in the toctree. -->
 ---
 html_theme.sidebar_secondary.remove:
 myst:

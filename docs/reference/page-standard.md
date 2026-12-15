@@ -321,7 +321,7 @@ The top-level `index.md`. H1 is exactly **Introduction**. [M] The sections are, 
 3. `## Levels`: a card grid with one card per level that exists, each linking to its level page, its sentence 20 words or fewer. A level that exists has a card, and a card names a level that exists.
 4. `## Categories`: a card grid of one card for each category the first level has, in the order how-to, grammar, writing, vocabulary, topics, each linking to the first level's category index, its sentence 25 words or fewer.
 5. `## Where to start`: two to four bullets, each pairing a situation with a link: new to the language, a single problem, an unfamiliar term. The last always links to the glossary.
-6. The hidden toctree: `how_to_use`, `terminology`, `contributing`, then each level. [M]
+6. The hidden toctree: `how_to_use`, `terminology`, `contributing`, then each level. How to use and Contributing are optional pages: the toctree lists each one the Coursebook has, and only those. [M]
 
 The page is 350 words or fewer. [V]
 

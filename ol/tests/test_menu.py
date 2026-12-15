@@ -115,6 +115,53 @@ def write(repo: Path, rel: str, text: str) -> None:
     (repo / rel).write_text(text)
 
 
+LEVEL_ENTRIES = GOOD_ROOT_ENTRIES[3:]
+
+
+def test_how_to_use_and_contributing_may_be_left_out(tmp_path):
+    repo = menu_repository(tmp_path)
+    (repo / "how_to_use.md").unlink()
+    (repo / "contributing.md").unlink()
+    write(repo, "index.md", root_index("terminology", *LEVEL_ENTRIES))
+    assert menu_errors(repo) == {}
+
+
+@pytest.mark.parametrize("page", ["how_to_use", "contributing"])
+def test_either_optional_page_may_be_left_out_alone(tmp_path, page):
+    repo = menu_repository(tmp_path)
+    (repo / f"{page}.md").unlink()
+    write(
+        repo,
+        "index.md",
+        root_index(*(p for p in TOP_LEVEL if p != page), *LEVEL_ENTRIES),
+    )
+    assert menu_errors(repo) == {}
+
+
+@pytest.mark.parametrize("page", ["how_to_use", "contributing"])
+def test_an_optional_page_the_menu_lists_must_exist(tmp_path, page):
+    repo = menu_repository(tmp_path)
+    (repo / f"{page}.md").unlink()
+    assert menu_errors(repo) == {
+        "index.md": [f"menu: '{page}' has no page {page}.md: remove it"]
+    }
+
+
+def test_the_coursebook_without_optional_pages_passes_validate(tmp_path, write_menu):
+    repo = write_menu(tmp_path)
+    (repo / "open-language.yml").write_text("language: German\nlanguage_code: de\n")
+    (repo / "how_to_use.md").unlink()
+    (repo / "contributing.md").unlink()
+    index = repo / "index.md"
+    index.write_text(
+        index.read_text().replace(
+            "how_to_use\nterminology\ncontributing\n", "terminology\n"
+        )
+    )
+    result = runner.invoke(app, ["validate", "--workspace", str(repo)])
+    assert result.exit_code == 0, result.output
+
+
 CASES = {
     # 1. The root page is the Introduction, then top-level pages, then levels.
     "root page is not the Introduction": (
@@ -162,6 +209,35 @@ CASES = {
         lambda r: write(r, "index.md", root_index(*GOOD_ROOT_ENTRIES[1:])),
         "index.md",
         "'how_to_use' is missing from the toctree: list it above the levels",
+    ),
+    "Contributing page there but missing from the menu": (
+        lambda r: write(
+            r, "index.md", root_index("how_to_use", "terminology", *LEVEL_ENTRIES)
+        ),
+        "index.md",
+        "'contributing' is missing from the toctree: list it above the levels",
+    ),
+    "Terminology page missing from the menu": (
+        lambda r: write(
+            r, "index.md", root_index("how_to_use", "contributing", *LEVEL_ENTRIES)
+        ),
+        "index.md",
+        "'terminology' is missing from the toctree: list it above the levels",
+    ),
+    "optional page there but out of order": (
+        lambda r: (
+            (r / "how_to_use.md").unlink(),
+            write(
+                r, "index.md", root_index("contributing", "terminology", *LEVEL_ENTRIES)
+            ),
+        ),
+        "index.md",
+        "list the top-level pages in the order how_to_use, terminology, contributing",
+    ),
+    "optional page there with the wrong H1": (
+        lambda r: write(r, "contributing.md", "# Contribute\n\nText.\n"),
+        "contributing.md",
+        "the H1 of contributing.md is 'Contributing' (found 'Contribute')",
     ),
     "top-level page after a level": (
         lambda r: write(

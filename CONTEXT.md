@@ -80,9 +80,11 @@ each level index. The top-level `index.md` is the Introduction page. Its toctree
 lists the other top-level pages, then the levels from A1 to B2.
 
 **Top-level page**:
-One of the four pages every Coursebook has at its top level, in menu order:
+One of the four pages a Coursebook may have at its top level, in menu order:
 Introduction (`index.md`), How to use (`how_to_use.md`), Terminology
-(`terminology.md`) and Contributing (`contributing.md`). There are no others.
+(`terminology.md`) and Contributing (`contributing.md`). Every Coursebook has the
+Introduction and Terminology; How to use and Contributing are optional. There are
+no others.
 _Avoid_: navigation, sidebar (when the toctrees are meant).
 
 **Template**:
