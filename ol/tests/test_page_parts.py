@@ -72,10 +72,10 @@ def language_repository(tmp_path, monkeypatch):
 
 @pytest.fixture
 def build(tmp_path, language_repository):
-    def run(pages, builder="html"):
+    def run(pages, builder="html", conf=""):
         if isinstance(pages, str):
             pages = {"index": pages}
-        return Build(tmp_path / builder, pages, builder)
+        return Build(tmp_path / builder, pages, builder, conf)
 
     return run
 
@@ -130,6 +130,50 @@ class TestTargetTitle:
     def test_the_latex_output_sets_it_under_the_title(self, build):
         tex = build(TITLED, "latex").latex()
         assert "\\begingroup\\large\\itshape Sich vorstellen\\par\\endgroup" in tex
+
+
+EYEBROW_ON = "ol_target_title_eyebrow = True\n"
+
+
+class TestTargetTitleAsEyebrow:
+    def test_it_becomes_the_eyebrow_and_no_subtitle_is_drawn(self, build):
+        built = build(TITLED, conf=EYEBROW_ON)
+        assert built.app.env.metadata["index"]["eyebrow"] == "Sich vorstellen"
+        assert "ol-target-title" not in built.html()
+
+    def test_a_page_s_own_eyebrow_wins(self, build):
+        page = "---\ntarget-title: Sich vorstellen\neyebrow: A1 How to\n---\n# Hi\n\nLead.\n"
+        built = build(page, conf=EYEBROW_ON)
+        assert built.app.env.metadata["index"]["eyebrow"] == "A1 How to"
+
+    def test_a_page_without_one_gets_no_eyebrow(self, build):
+        built = build("# Introduce yourself\n\nThe lead.\n", conf=EYEBROW_ON)
+        assert "eyebrow" not in built.app.env.metadata["index"]
+
+    def test_latex_still_sets_it_under_the_title(self, build):
+        tex = build(TITLED, "latex", conf=EYEBROW_ON).latex()
+        assert "\\begingroup\\large\\itshape Sich vorstellen\\par\\endgroup" in tex
+
+    @pytest.mark.parametrize(
+        ("theme", "setting", "fmt", "expected"),
+        [
+            ("daisyui", None, "html", True),
+            ("pydata_sphinx_theme", None, "html", False),
+            ("pydata_sphinx_theme", True, "html", True),
+            ("daisyui", False, "html", False),
+            ("daisyui", None, "latex", False),
+        ],
+    )
+    def test_the_theme_and_the_setting_decide(self, theme, setting, fmt, expected):
+        from types import SimpleNamespace
+
+        from ol.docs.target_title import as_eyebrow
+
+        app = SimpleNamespace(
+            builder=SimpleNamespace(format=fmt),
+            config=SimpleNamespace(html_theme=theme, ol_target_title_eyebrow=setting),
+        )
+        assert as_eyebrow(app) is expected
 
 
 class TestCultureNote:

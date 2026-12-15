@@ -64,8 +64,8 @@ yourself*: register decides the questions). The opening never summarises the gra
 follows.
 
 **OL-W7. The target-language term appears once, under the title.** The H1 is in English. The
-target-language name of the goal goes in `target-title:` in the front matter and renders under
-the H1. A grammar page whose H1 opens on words of the language taught in italics, such as
+target-language name of the goal goes in `target-title:` in the front matter and renders with
+the H1: under it, or above it as the eyebrow under sphinx-daisyui. A grammar page whose H1 opens on words of the language taught in italics, such as
 *sein & haben*, has the English name in `target-title:` instead. The prose never restates it ("German calls it *sich vorstellen*"). A target-language
 term in prose is translated in brackets at first use.
 

@@ -13,7 +13,7 @@
      level page. 'tags:' comes from track-tags.yml. Leave a key out when the
      repository does not use it yet.
      'target-title:' is the goal in the language taught, one line. The build
-     draws it under the H1 as a subtitle, so no sentence names the goal in the
+     draws it with the H1 (under it, or above it as the eyebrow), so no sentence names the goal in the
      language taught ("German calls it ..."). A how-to article without it is
      warned about.
 -->

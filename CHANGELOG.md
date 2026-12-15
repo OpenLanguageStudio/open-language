@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-15
+
+### Changed
+
+- Under a theme that draws an eyebrow, the short line above a page's title (`html_theme = "daisyui"`, sphinx-daisyui 0.5.0 or later), the HTML build shows `target-title:` as the page's eyebrow, above the H1, and draws no subtitle under it. A page that sets `eyebrow:` in its front matter keeps its own. LaTeX and every other theme draw the subtitle under the H1 as before.
+- `ol_target_title_eyebrow` in `conf.py` overrides the choice: `True` always uses the eyebrow in HTML, `False` never does, and `None` (the default) uses it when the theme is daisyui.
+- The page standard, the writing rules, the how-to template and `CONTEXT.md` say where the title in the other language is drawn.
+
+Content valid under 0.35.0 stays valid: no page changes.
+
 ## [0.35.0] - 2026-12-15
 
 ### Changed

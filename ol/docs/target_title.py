@@ -12,6 +12,14 @@ gets one in the language taught. The paragraph carries that language::
 
 It is a subtitle, not a heading, so the sidebar and the page contents never
 list it.
+
+Under a theme that draws an eyebrow, the short line above a page's title
+(sphinx-daisyui 0.5 and later, ``html_theme = "daisyui"``), the HTML build puts
+the title in the other language there instead and draws no subtitle: it sets the
+page's ``eyebrow`` metadata, unless the page sets ``eyebrow:`` itself. The
+``ol_target_title_eyebrow`` setting in ``conf.py`` decides it: ``True``,
+``False``, or ``None`` (the default) for "when the theme is daisyui". Other
+builders, such as LaTeX, always draw the subtitle.
 """
 
 from __future__ import annotations
@@ -25,6 +33,9 @@ from ol.docs.roles import subtitle_language
 
 KEY = "target-title"
 CLASS = "ol-target-title"
+CONFIG = "ol_target_title_eyebrow"
+EYEBROW = "eyebrow"
+EYEBROW_THEMES = {"daisyui"}
 
 
 class target_title(nodes.paragraph):
@@ -47,9 +58,23 @@ def read_title(app, docname, source):
         titles_on(app.env).pop(docname, None)
 
 
+def as_eyebrow(app) -> bool:
+    """Whether the HTML build shows the title in the other language as the eyebrow."""
+    if getattr(app.builder, "format", "") != "html":
+        return False
+    setting = getattr(app.config, CONFIG, None)
+    if setting is None:
+        return app.config.html_theme in EYEBROW_THEMES
+    return bool(setting)
+
+
 def draw(app, doctree):
-    """Put the subtitle straight under the page's H1."""
+    """Put the title in the other language above the H1 or straight under it."""
     text = titles_on(app.env).get(app.env.docname)
+    if text and as_eyebrow(app):
+        # A page's own eyebrow: front matter wins over its target-title.
+        app.env.metadata.setdefault(app.env.docname, {}).setdefault(EYEBROW, text)
+        return
     section = next(iter(doctree.findall(nodes.section)), None)
     if not text or section is None or not isinstance(section[0], nodes.title):
         return
@@ -104,13 +129,15 @@ def setup(app):
         html=(visit_html, depart_html),
         latex=(visit_latex, depart_latex),
     )
+    app.add_config_value(CONFIG, None, "env", [bool, type(None)])
     app.connect("source-read", read_title)
-    app.connect("doctree-read", draw)
+    # After Sphinx's metadata collector, which fills env.metadata on doctree-read.
+    app.connect("doctree-read", draw, priority=900)
     app.connect("env-purge-doc", purge)
     app.connect("env-merge-info", merge)
     return {
         "version": "1.0",
-        "env_version": 2,
+        "env_version": 3,
         "parallel_read_safe": True,
         "parallel_write_safe": True,
     }
