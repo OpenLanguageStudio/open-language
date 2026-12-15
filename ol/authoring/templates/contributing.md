@@ -1,6 +1,8 @@
 <!-- TEMPLATE: contributing.md at the top level (the Contributing page).
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
-     The H1 is exactly "Contributing". -->
+     The H1 is exactly "Contributing".
+     The page is optional. A Coursebook that has it lists it in the toctree
+     of index.md, after terminology. -->
 ---
 myst:
   html_meta:

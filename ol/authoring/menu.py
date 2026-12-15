@@ -1,12 +1,14 @@
 """The site menu every language repository builds the same way.
 
 The menu is the toctree of the root ``index.md`` and of each level index. The
-top level holds exactly the standard pages in ``TOP_LEVEL_PAGES``. The root page
-is the Introduction: its toctree lists the other standard pages in their order,
-then the levels from A1 to B2. Each level lists its categories in the
-order how-to, grammar, writing, vocabulary, topics. Nothing else goes in the
-menu. Situation pages have no category of their own: they sit in the topics
-groups, next to the word packs of their field.
+top level holds only the standard pages in ``TOP_LEVEL_PAGES``: the Introduction
+and Terminology always, How to use and Contributing when the Coursebook has them
+(``OPTIONAL_PAGES``). The root page is the Introduction: its toctree lists the
+other standard pages that exist in their order, then the levels from A1 to B2.
+Each level lists its categories in the order how-to, grammar, writing,
+vocabulary, topics. Nothing else goes in the menu. Situation pages have no
+category of their own: they sit in the topics groups, next to the word packs of
+their field.
 
 The sidebar names the categories, and no toctree numbers its entries: the
 course is not read in a line, so the menu never says first, second, third.
@@ -39,6 +41,8 @@ TOP_LEVEL_PAGES = {
     "contributing": "Contributing",
 }
 """Every top-level page, by name, with its H1, in menu order."""
+OPTIONAL_PAGES = frozenset({"how_to_use", "contributing"})
+"""The top-level pages a Coursebook may leave out. Each one it has is checked."""
 MENU_PAGES = tuple(name for name in TOP_LEVEL_PAGES if name != "index")
 
 _LEVEL_DIR = re.compile(r"[abc]\d")
@@ -131,10 +135,16 @@ def _has_prose(body: str) -> bool:
 
 
 def _check_top_level_pages(problems: dict[str, list[str]], workspace: Path):
-    """Each standard page exists, has its H1 and prose, and nothing else is there."""
+    """Each standard page exists, has its H1 and prose, and nothing else is there.
+
+    A page in ``OPTIONAL_PAGES`` may be absent. When it is there, it is held to
+    the same checks as the others.
+    """
     for name, title in TOP_LEVEL_PAGES.items():
         rel = f"{name}.md"
         page = workspace / rel
+        if not page.is_file() and name in OPTIONAL_PAGES:
+            continue
         errors = problems.setdefault(rel, [])
         if not page.is_file():
             errors.append(
@@ -230,6 +240,9 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
             listed.append(level)
             first_level = first_level or entry
         elif len(parts) == 1 and target in MENU_PAGES:
+            if target in OPTIONAL_PAGES and not (workspace / f"{target}.md").is_file():
+                errors.append(f"menu: '{entry}' has no page {target}.md: remove it")
+                continue
             pages.append(target)
             if first_level:
                 errors.append(
@@ -247,6 +260,8 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
                 "menu lists only those, remove it"
             )
     for name in MENU_PAGES:
+        if name in OPTIONAL_PAGES and not (workspace / f"{name}.md").is_file():
+            continue
         if name not in pages:
             errors.append(
                 f"menu: '{name}' is missing from the toctree: list it above the levels"

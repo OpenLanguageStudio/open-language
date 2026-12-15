@@ -1,6 +1,8 @@
 <!-- TEMPLATE: how_to_use.md at the top level (the How to use page).
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
-     The H1 is exactly "How to use". The file name is how_to_use.md. -->
+     The H1 is exactly "How to use". The file name is how_to_use.md.
+     The page is optional. A Coursebook that has it lists it in the toctree
+     of index.md, before terminology. -->
 ---
 myst:
   html_meta:
