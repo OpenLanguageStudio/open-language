@@ -105,7 +105,9 @@ when they are the page's subject, as in *sein & haben*.
 
 **Subtitle**:
 A heading's line in the other language, drawn under it: the page title's from
-`target-title:`, an H2's or H3's from the `subtitle` directive. A heading that
+`target-title:`, an H2's or H3's from the `subtitle` directive. Under a theme
+with an eyebrow (sphinx-daisyui), the page title's is drawn above the title, as
+its eyebrow, instead. A heading that
 opens on a word in the language taught gets an English subtitle, any other
 heading one in the language taught.
 

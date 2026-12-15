@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from docutils import nodes
@@ -72,10 +73,10 @@ def language_repository(tmp_path, monkeypatch):
 
 @pytest.fixture
 def build(tmp_path, language_repository):
-    def run(pages, builder="html"):
+    def run(pages, builder="html", conf=""):
         if isinstance(pages, str):
             pages = {"index": pages}
-        return Build(tmp_path / builder, pages, builder)
+        return Build(tmp_path / builder, pages, builder, conf)
 
     return run
 
@@ -130,6 +131,85 @@ class TestTargetTitle:
     def test_the_latex_output_sets_it_under_the_title(self, build):
         tex = build(TITLED, "latex").latex()
         assert "\\begingroup\\large\\itshape Sich vorstellen\\par\\endgroup" in tex
+
+
+EYEBROW_ON = "ol_target_title_eyebrow = True\n"
+
+
+class TestTargetTitleAsEyebrow:
+    def test_it_becomes_the_eyebrow_and_no_subtitle_is_drawn(self, build):
+        built = build(TITLED, conf=EYEBROW_ON)
+        metadata = built.app.env.metadata["index"]
+        assert metadata["eyebrow"] == "Sich vorstellen"
+        assert metadata["eyebrow-lang"] == "de"
+        assert "ol-target-title" not in built.html()
+
+    def test_an_english_eyebrow_carries_english(self, build):
+        page = "---\ntarget-title: to be & to have\n---\n# *sein* & *haben*\n\nL.\n"
+        built = build(page, conf=EYEBROW_ON)
+        assert built.app.env.metadata["index"]["eyebrow-lang"] == "en"
+
+    def test_a_page_s_own_eyebrow_wins_and_the_subtitle_stays(self, build):
+        page = "---\ntarget-title: Sich vorstellen\neyebrow: A1 How to\n---\n# Hi\n\nLead.\n"
+        built = build(page, conf=EYEBROW_ON)
+        metadata = built.app.env.metadata["index"]
+        assert metadata["eyebrow"] == "A1 How to"
+        assert "eyebrow-lang" not in metadata
+        assert (
+            '<p class="ol-target-title" lang="de">Sich vorstellen</p>' in built.html()
+        )
+
+    def test_a_page_without_one_gets_no_eyebrow(self, build):
+        built = build("# Introduce yourself\n\nThe lead.\n", conf=EYEBROW_ON)
+        assert "eyebrow" not in built.app.env.metadata["index"]
+
+    def test_off_keeps_the_subtitle(self, build):
+        built = build(TITLED, conf="ol_target_title_eyebrow = False\n")
+        assert "eyebrow" not in built.app.env.metadata["index"]
+        assert '<p class="ol-target-title" lang="de">' in built.html()
+
+    def test_latex_still_sets_it_under_the_title(self, build):
+        tex = build(TITLED, "latex", conf=EYEBROW_ON).latex()
+        assert "\\begingroup\\large\\itshape Sich vorstellen\\par\\endgroup" in tex
+
+    @pytest.mark.parametrize(
+        ("theme", "setting", "expected"),
+        [
+            ("daisyui", None, True),
+            ("pydata_sphinx_theme", None, False),
+            ("pydata_sphinx_theme", True, True),
+            ("daisyui", False, False),
+        ],
+    )
+    def test_the_theme_and_the_setting_decide(self, theme, setting, expected):
+        from ol.docs.target_title import eyebrow_wanted
+
+        config = SimpleNamespace(html_theme=theme, ol_target_title_eyebrow=setting)
+        assert eyebrow_wanted(config) is expected
+
+    @pytest.mark.parametrize(
+        ("setting", "draws_eyebrows", "marked", "expected"),
+        [
+            (None, True, True, True),
+            (None, False, True, False),
+            (True, False, True, True),
+            (None, True, False, False),
+        ],
+    )
+    def test_the_html_writer_leaves_it_out_only_where_it_is_the_eyebrow(
+        self, setting, draws_eyebrows, marked, expected
+    ):
+        from ol.docs.target_title import drawn_as_eyebrow, target_title
+
+        translator = SimpleNamespace(
+            config=SimpleNamespace(ol_target_title_eyebrow=setting)
+        )
+        if draws_eyebrows:
+            translator.open_eyebrow = lambda node: None
+        node = target_title("x", "x")
+        if marked:
+            node["eyebrow"] = True
+        assert drawn_as_eyebrow(translator, node) is expected
 
 
 class TestCultureNote:

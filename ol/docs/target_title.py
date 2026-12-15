@@ -12,6 +12,16 @@ gets one in the language taught. The paragraph carries that language::
 
 It is a subtitle, not a heading, so the sidebar and the page contents never
 list it.
+
+Under a theme that draws an eyebrow, the short line above a page's title
+(sphinx-daisyui 0.5 and later, ``html_theme = "daisyui"``), the HTML build puts
+the title in the other language there instead and draws no subtitle: it sets the
+page's ``eyebrow`` metadata, and ``eyebrow-lang`` to the title's language. A page
+that sets ``eyebrow:`` itself keeps it, and its title in the other language stays
+a subtitle. The ``ol_target_title_eyebrow`` setting in ``conf.py`` decides it:
+``True``, ``False``, or ``None`` (the default) for "when the theme is daisyui".
+LaTeX and every other builder draw the subtitle, from the same doctree, so one
+doctree directory serves both builds.
 """
 
 from __future__ import annotations
@@ -25,6 +35,10 @@ from ol.docs.roles import subtitle_language
 
 KEY = "target-title"
 CLASS = "ol-target-title"
+CONFIG = "ol_target_title_eyebrow"
+EYEBROW = "eyebrow"
+EYEBROW_LANG = "eyebrow-lang"
+EYEBROW_THEMES = {"daisyui"}
 
 
 class target_title(nodes.paragraph):
@@ -47,8 +61,21 @@ def read_title(app, docname, source):
         titles_on(app.env).pop(docname, None)
 
 
+def eyebrow_wanted(config) -> bool:
+    """Whether the site asks for the title in the other language as the eyebrow."""
+    setting = getattr(config, CONFIG, None)
+    if setting is None:
+        return config.html_theme in EYEBROW_THEMES
+    return bool(setting)
+
+
 def draw(app, doctree):
-    """Put the subtitle straight under the page's H1."""
+    """Put the subtitle straight under the H1, and offer it as the eyebrow.
+
+    The subtitle node is always added, so every builder can draw it. When the
+    title in the other language becomes the eyebrow, the node is marked and the
+    HTML writer leaves it out.
+    """
     text = titles_on(app.env).get(app.env.docname)
     section = next(iter(doctree.findall(nodes.section)), None)
     if not text or section is None or not isinstance(section[0], nodes.title):
@@ -57,7 +84,26 @@ def draw(app, doctree):
     lang = subtitle_language(section[0])
     if lang:
         node["lang"] = lang
+    metadata = app.env.metadata.setdefault(app.env.docname, {})
+    if eyebrow_wanted(app.config) and EYEBROW not in metadata:
+        metadata[EYEBROW] = text
+        if lang:
+            metadata[EYEBROW_LANG] = lang
+        node[EYEBROW] = True
     section.insert(1, node)
+
+
+def drawn_as_eyebrow(translator, node: target_title) -> bool:
+    """Whether this HTML page shows the node as its eyebrow, not as a subtitle.
+
+    The setting ``True`` leaves the subtitle out on any HTML theme; by default it
+    is left out only where the writer draws eyebrows, as sphinx-daisyui's does.
+    """
+    if not node.get(EYEBROW):
+        return False
+    if getattr(translator.config, CONFIG, None) is True:
+        return True
+    return hasattr(translator, "open_eyebrow")
 
 
 def purge(app, env, docname):
@@ -73,7 +119,9 @@ def merge(app, env, docnames, other):
 
 
 def visit_html(self, node: target_title) -> None:
-    """Open the paragraph with the language of its text."""
+    """Open the paragraph with the language of its text, unless it is the eyebrow."""
+    if drawn_as_eyebrow(self, node):
+        raise nodes.SkipNode
     lang = f' lang="{escape(node["lang"])}"' if node.get("lang") else ""
     self.body.append(f'<p class="{CLASS}"{lang}>')
 
@@ -104,13 +152,15 @@ def setup(app):
         html=(visit_html, depart_html),
         latex=(visit_latex, depart_latex),
     )
+    app.add_config_value(CONFIG, None, "env", [bool, type(None)])
     app.connect("source-read", read_title)
-    app.connect("doctree-read", draw)
+    # After Sphinx's metadata collector, which fills env.metadata on doctree-read.
+    app.connect("doctree-read", draw, priority=900)
     app.connect("env-purge-doc", purge)
     app.connect("env-merge-info", merge)
     return {
         "version": "1.0",
-        "env_version": 2,
+        "env_version": 3,
         "parallel_read_safe": True,
         "parallel_write_safe": True,
     }
