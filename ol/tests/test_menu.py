@@ -1,8 +1,9 @@
 """Every menu rule must go red on a deliberately broken language repository.
 
-The good menu is the Introduction page listing the other standard top-level
-pages in their order, then every level from A1 to B2, each listing its categories in order. Each case
-breaks exactly one thing and asserts the error it should raise.
+The good menu is the Introduction page listing How to use, then every level from
+A1 to B2, each listing its categories in order, then the Glossary and
+Contributing. Each case breaks exactly one thing and asserts the error it should
+raise.
 """
 
 from __future__ import annotations
@@ -39,7 +40,8 @@ def level_index(level: str, *entries: str, orphan: bool = False) -> str:
     return f"{frontmatter}# {level.upper()}\n\n" + toctree(*entries)
 
 
-GOOD_ROOT_ENTRIES = (*TOP_LEVEL, "a1/index", "a2/index", "b1/index", "b2/index")
+LEVEL_ENTRIES = ("a1/index", "a2/index", "b1/index", "b2/index")
+GOOD_ROOT_ENTRIES = ("how_to_use", *LEVEL_ENTRIES, "terminology", "contributing")
 GOOD_ROOT = root_index(*GOOD_ROOT_ENTRIES)
 GOOD_LEVEL = ("how-to/index", "grammar/index", "writing/index", "vocabulary/index")
 
@@ -82,12 +84,12 @@ def test_menu_entries_may_carry_a_title_or_a_leading_slash(tmp_path):
     (repo / "index.md").write_text(
         root_index(
             "How to use <how_to_use>",
-            "/terminology",
-            "contributing",
             "a1/index",
             "a2/index",
             "b1/index",
             "b2/index",
+            "/terminology",
+            "contributing",
         )
     )
     assert menu_errors(repo) == {}
@@ -115,14 +117,11 @@ def write(repo: Path, rel: str, text: str) -> None:
     (repo / rel).write_text(text)
 
 
-LEVEL_ENTRIES = GOOD_ROOT_ENTRIES[3:]
-
-
 def test_how_to_use_and_contributing_may_be_left_out(tmp_path):
     repo = menu_repository(tmp_path)
     (repo / "how_to_use.md").unlink()
     (repo / "contributing.md").unlink()
-    write(repo, "index.md", root_index("terminology", *LEVEL_ENTRIES))
+    write(repo, "index.md", root_index(*LEVEL_ENTRIES, "terminology"))
     assert menu_errors(repo) == {}
 
 
@@ -133,7 +132,7 @@ def test_either_optional_page_may_be_left_out_alone(tmp_path, page):
     write(
         repo,
         "index.md",
-        root_index(*(p for p in TOP_LEVEL if p != page), *LEVEL_ENTRIES),
+        root_index(*(p for p in GOOD_ROOT_ENTRIES if p != page)),
     )
     assert menu_errors(repo) == {}
 
@@ -154,9 +153,7 @@ def test_the_coursebook_without_optional_pages_passes_validate(tmp_path, write_m
     (repo / "contributing.md").unlink()
     index = repo / "index.md"
     index.write_text(
-        index.read_text().replace(
-            "how_to_use\nterminology\ncontributing\n", "terminology\n"
-        )
+        index.read_text().replace("how_to_use\n", "").replace("contributing\n", "")
     )
     result = runner.invoke(app, ["validate", "--workspace", str(repo)])
     assert result.exit_code == 0, result.output
@@ -177,7 +174,7 @@ CASES = {
     "standard page missing": (
         lambda r: (r / "terminology.md").unlink(),
         "terminology.md",
-        "no terminology.md at the top level: every Coursebook has the page 'Terminology'",
+        "no terminology.md at the top level: every Coursebook has the page 'Glossary'",
     ),
     "standard page with the wrong H1": (
         lambda r: write(r, "how_to_use.md", "# How To Use\n\nText.\n"),
@@ -190,17 +187,15 @@ CASES = {
         "how_to_use.md has no prose below its H1",
     ),
     "another page at the top level": (
-        lambda r: write(r, "glossary.md", "# Glossary\n\nWords.\n"),
-        "glossary.md",
-        "glossary.md is not a standard top-level page",
+        lambda r: write(r, "about.md", "# About\n\nWords.\n"),
+        "about.md",
+        "about.md is not a standard top-level page",
     ),
     "top-level pages out of order": (
         lambda r: write(
             r,
             "index.md",
-            root_index(
-                "terminology", "how_to_use", "contributing", *GOOD_ROOT_ENTRIES[3:]
-            ),
+            root_index("how_to_use", *LEVEL_ENTRIES, "contributing", "terminology"),
         ),
         "index.md",
         "list the top-level pages in the order how_to_use, terminology, contributing",
@@ -212,23 +207,23 @@ CASES = {
     ),
     "Contributing page there but missing from the menu": (
         lambda r: write(
-            r, "index.md", root_index("how_to_use", "terminology", *LEVEL_ENTRIES)
+            r, "index.md", root_index("how_to_use", *LEVEL_ENTRIES, "terminology")
         ),
         "index.md",
-        "'contributing' is missing from the toctree: list it above the levels",
+        "'contributing' is missing from the toctree: list it below the levels",
     ),
-    "Terminology page missing from the menu": (
+    "Glossary page missing from the menu": (
         lambda r: write(
-            r, "index.md", root_index("how_to_use", "contributing", *LEVEL_ENTRIES)
+            r, "index.md", root_index("how_to_use", *LEVEL_ENTRIES, "contributing")
         ),
         "index.md",
-        "'terminology' is missing from the toctree: list it above the levels",
+        "'terminology' is missing from the toctree: list it below the levels",
     ),
     "optional page there but out of order": (
         lambda r: (
             (r / "how_to_use.md").unlink(),
             write(
-                r, "index.md", root_index("contributing", "terminology", *LEVEL_ENTRIES)
+                r, "index.md", root_index(*LEVEL_ENTRIES, "contributing", "terminology")
             ),
         ),
         "index.md",
@@ -243,23 +238,26 @@ CASES = {
         lambda r: write(
             r,
             "index.md",
-            root_index(
-                "how_to_use",
-                "a1/index",
-                "a2/index",
-                "b1/index",
-                "b2/index",
-                "contributing",
-                "terminology",
-            ),
+            root_index(*LEVEL_ENTRIES, "how_to_use", "terminology", "contributing"),
         ),
         "index.md",
-        "top-level page 'contributing' comes after 'a1/index': move it above the first level",
+        "top-level page 'how_to_use' comes after 'a1/index': "
+        "move it above the first level",
+    ),
+    "Glossary page above the levels": (
+        lambda r: write(
+            r,
+            "index.md",
+            root_index("how_to_use", "terminology", *LEVEL_ENTRIES, "contributing"),
+        ),
+        "index.md",
+        "top-level page 'terminology' comes before 'a1/index': "
+        "move it below the last level",
     ),
     "another page in the menu": (
-        lambda r: write(r, "index.md", root_index("glossary", *GOOD_ROOT_ENTRIES)),
+        lambda r: write(r, "index.md", root_index("about", *GOOD_ROOT_ENTRIES)),
         "index.md",
-        "'glossary' is not a standard top-level page: the menu lists only "
+        "'about' is not a standard top-level page: the menu lists only "
         "how_to_use, terminology, contributing and the levels, remove it",
     ),
     "root has no toctree": (
@@ -277,7 +275,15 @@ CASES = {
         lambda r: write(
             r,
             "index.md",
-            root_index(*TOP_LEVEL, "a2/index", "a1/index", "b1/index", "b2/index"),
+            root_index(
+                "how_to_use",
+                "a2/index",
+                "a1/index",
+                "b1/index",
+                "b2/index",
+                "terminology",
+                "contributing",
+            ),
         ),
         "index.md",
         "'a1/index' comes after 'a2/index': list the levels in order from A1 to B2",
@@ -296,7 +302,16 @@ CASES = {
     ),
     "level not in the menu": (
         lambda r: write(
-            r, "index.md", root_index(*TOP_LEVEL, "a1/index", "a2/index", "b1/index")
+            r,
+            "index.md",
+            root_index(
+                "how_to_use",
+                "a1/index",
+                "a2/index",
+                "b1/index",
+                "terminology",
+                "contributing",
+            ),
         ),
         "b2/index.md",
         "b2/index is not in the top-level index.md toctree",
@@ -419,7 +434,7 @@ def test_validate_reports_a_menu_error_on_the_root_index(tmp_path):
     write(
         repo,
         "index.md",
-        root_index("a1/index", "a2/index", "b1/index", "b2/index", *TOP_LEVEL),
+        root_index(*TOP_LEVEL, *LEVEL_ENTRIES),
     )
     result = runner.invoke(app, ["validate", "--workspace", str(repo)])
     assert result.exit_code == 1, result.output

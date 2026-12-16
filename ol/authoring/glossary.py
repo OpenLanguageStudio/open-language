@@ -2,7 +2,7 @@
 
 A term is on the shared list (``glossary-terms.yml`` in this package) or on the
 language repository's own list of the same name. Each has one entry in a
-``{glossary}`` directive on the Terminology page. An article writes the first
+``{glossary}`` directive on the Glossary page. An article writes the first
 use of a term with Sphinx's ``term`` role, or links to the article that covers
 it, and the build fails on a term the glossary does not hold.
 
@@ -237,7 +237,7 @@ def check_terminology(rep, body: str, workspace: Path | None, offset: int = 0):
 
     Args:
         rep: The page's report.
-        body: The Terminology page's Markdown.
+        body: The Glossary page's Markdown.
         workspace: The language repository's root.
         offset: Lines above ``body`` in the file.
     """
@@ -246,7 +246,7 @@ def check_terminology(rep, body: str, workspace: Path | None, offset: int = 0):
     entries = glossary_entries(blocks)
     if not entries and len(body.strip()) >= SPECS["common"]["stub_body_bytes"]:
         rep.error(
-            "no {glossary} directive: the entries of the Terminology page are "
+            "no {glossary} directive: the entries of the Glossary page are "
             "written in one, see `ol templates terminology.md`",
             code="OL-G2",
         )

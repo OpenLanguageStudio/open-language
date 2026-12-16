@@ -2,7 +2,7 @@
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
      The H1 is exactly "Contributing".
      The page is optional. A Coursebook that has it lists it in the toctree
-     of index.md, after terminology. -->
+     of index.md, after terminology, below the levels. -->
 ---
 myst:
   html_meta:

@@ -37,7 +37,7 @@ INTRODUCTION = (
     + "\n## Where to start\n\n"
     "- New to the language: [A1](#a1-index).\n"
     "- An unfamiliar term: [the glossary](#terminology-page).\n\n"
-    "```{toctree}\n:hidden:\n\nhow_to_use\nterminology\ncontributing\na1/index\n```\n"
+    "```{toctree}\n:hidden:\n\nhow_to_use\na1/index\nterminology\ncontributing\n```\n"
 )
 LEVEL = (
     f"{SIDEBAR}# A1\n\nThe first level of the course.\n\n"
@@ -59,7 +59,7 @@ LEVEL = (
 MENU_PAGES = {
     "index.md": INTRODUCTION,
     "how_to_use.md": "# How to use\n\nHow to read it.\n",
-    "terminology.md": "# Terminology\n\nThe terms.\n",
+    "terminology.md": "# Glossary\n\nThe terms.\n",
     "contributing.md": "# Contributing\n\nHow to help.\n",
     "a1/index.md": LEVEL,
     **{
@@ -77,7 +77,7 @@ MENU_PAGES = {
 def no_shared_terms(tmp_path, monkeypatch):
     """Hide the term list this package ships.
 
-    A test's pages then need not link the list's words, and its Terminology page
+    A test's pages then need not link the list's words, and its Glossary page
     need not hold an entry for each. A test about term lists sets its own, and
     ``test_glossary.py`` reads the shipped one.
     """

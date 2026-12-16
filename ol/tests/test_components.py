@@ -133,7 +133,7 @@ GRAMMAR = {
     ),
     "a glossary in an article": (
         before(SECTION_2, "```{glossary}\nNoun\n  A word.\n```\n\n"),
-        "the glossary is on the Terminology page",
+        "the glossary is on the Glossary page",
     ),
     "a block quote": (
         before(SECTION_2, "> Der Hafen ist groß.\n\n"),

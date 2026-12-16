@@ -77,13 +77,14 @@ _Avoid_: theme pack, situation (for the field).
 **Menu**:
 The site's navigation, built from the toctree of the top-level `index.md` and of
 each level index. The top-level `index.md` is the Introduction page. Its toctree
-lists the other top-level pages, then the levels from A1 to B2.
+lists How to use, then the levels from A1 to B2, then the Glossary and
+Contributing.
 
 **Top-level page**:
 One of the four pages a Coursebook may have at its top level, in menu order:
-Introduction (`index.md`), How to use (`how_to_use.md`), Terminology
+Introduction (`index.md`), How to use (`how_to_use.md`), Glossary
 (`terminology.md`) and Contributing (`contributing.md`). Every Coursebook has the
-Introduction and Terminology; How to use and Contributing are optional. There are
+Introduction and the Glossary; How to use and Contributing are optional. There are
 no others.
 _Avoid_: navigation, sidebar (when the toctrees are meant).
 
@@ -204,7 +205,7 @@ it). It is the commit status `content-review`. See
 `docs/reference/content-review.md`.
 
 **Glossary**:
-The Terminology page's entries. A term on a term list has exactly one, and an
+The Glossary page's entries. A term on a term list has exactly one, and an
 article links it with the `term` role.
 
 **Check**:

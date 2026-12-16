@@ -23,7 +23,7 @@ families:
 | `OL-B` | The bend comments themselves |
 | `OL-C` | Components: directives, roles, notices, tabs, cards and examples boxes |
 | `OL-F` | Front matter |
-| `OL-G` | The glossary and the Terminology page |
+| `OL-G` | The Glossary page and its entries |
 | `OL-I` | Index pages: category and level indexes, the Introduction and the site menu |
 | `OL-L` | Links, labels and Related articles |
 | `OL-S` | Article structure: titles, headings, sections, tables and page hygiene |

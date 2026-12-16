@@ -1,8 +1,10 @@
-<!-- TEMPLATE: terminology.md at the top level (the Terminology page, which is
-     the glossary). Replace {{PLACEHOLDERS}}; DELETE every template comment.
-     The H1 is exactly "Terminology". Every term on the term lists has exactly
-     one entry here: the shared list (ol/authoring/glossary-terms.yml) and this
-     repository's own glossary-terms.yml.
+<!-- TEMPLATE: terminology.md at the top level (the Glossary page).
+     Replace {{PLACEHOLDERS}}; DELETE every template comment.
+     The H1 is exactly "Glossary"; the file name stays terminology.md. The
+     toctree of index.md lists it below the levels. Every term on the term
+     lists has exactly one entry here: the shared list
+     (ol/authoring/glossary-terms.yml) and this repository's own
+     glossary-terms.yml.
      An entry is the term, its name in the language taught after " : " when the
      language needs it, then indented, one sentence of 30 words or fewer and one
      example. An article links an entry with {term}`noun`, or
@@ -14,7 +16,7 @@ myst:
     keywords: "{{language}}, grammar terms, terminology"
 ---
 
-# Terminology
+# Glossary
 
 {{1 paragraph: why the terms matter, and that each comes with its name in
 {{language}}.}}

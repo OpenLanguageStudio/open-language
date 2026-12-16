@@ -2,9 +2,10 @@
 
 The menu is the toctree of the root ``index.md`` and of each level index. The
 top level holds only the standard pages in ``TOP_LEVEL_PAGES``: the Introduction
-and Terminology always, How to use and Contributing when the Coursebook has them
-(``OPTIONAL_PAGES``). The root page is the Introduction: its toctree lists the
-other standard pages that exist in their order, then the levels from A1 to B2.
+and the Glossary always, How to use and Contributing when the Coursebook has them
+(``OPTIONAL_PAGES``). The root page is the Introduction: its toctree lists How to
+use, then the levels from A1 to B2, then the Glossary and Contributing
+(``BACK_PAGES``), each optional page only when the Coursebook has it.
 Each level lists its categories in the order how-to, grammar, writing,
 vocabulary, topics. Nothing else goes in the menu. Situation pages have no
 category of their own: they sit in the topics groups, next to the word packs of
@@ -37,13 +38,15 @@ MENU_CATEGORIES = tuple(CATEGORY_NAMES)
 TOP_LEVEL_PAGES = {
     "index": "Introduction",
     "how_to_use": "How to use",
-    "terminology": "Terminology",
+    "terminology": "Glossary",
     "contributing": "Contributing",
 }
 """Every top-level page, by name, with its H1, in menu order."""
 OPTIONAL_PAGES = frozenset({"how_to_use", "contributing"})
 """The top-level pages a Coursebook may leave out. Each one it has is checked."""
 MENU_PAGES = tuple(name for name in TOP_LEVEL_PAGES if name != "index")
+BACK_PAGES = frozenset({"terminology", "contributing"})
+"""The top-level pages the menu lists below the levels. The others go above them."""
 
 _LEVEL_DIR = re.compile(r"[abc]\d")
 _TOCTREE = re.compile(r"^(`{3,}|:{3,})\{toctree\}[^\n]*\n(.*?)^\1", re.S | re.M)
@@ -211,6 +214,7 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
     pages: list[str] = []
     seen: set[str] = set()
     first_level: str | None = None
+    back_page: str | None = None
     for entry in entries:
         if _EXTERNAL.match(entry):
             errors.append(f"menu: external link '{entry}' in the menu: remove it")
@@ -237,6 +241,12 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
                     f"menu: '{entry}' comes after '{listed[-1]}/index': list the "
                     "levels in order from A1 to B2"
                 )
+            if back_page:
+                errors.append(
+                    f"menu: top-level page '{back_page}' comes before '{entry}': "
+                    "move it below the last level"
+                )
+                back_page = None
             listed.append(level)
             first_level = first_level or entry
         elif len(parts) == 1 and target in MENU_PAGES:
@@ -244,7 +254,9 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
                 errors.append(f"menu: '{entry}' has no page {target}.md: remove it")
                 continue
             pages.append(target)
-            if first_level:
+            if target in BACK_PAGES:
+                back_page = back_page or entry
+            elif first_level:
                 errors.append(
                     f"menu: top-level page '{entry}' comes after '{first_level}': "
                     "move it above the first level"
@@ -263,8 +275,10 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
         if name in OPTIONAL_PAGES and not (workspace / f"{name}.md").is_file():
             continue
         if name not in pages:
+            where = "below" if name in BACK_PAGES else "above"
             errors.append(
-                f"menu: '{name}' is missing from the toctree: list it above the levels"
+                f"menu: '{name}' is missing from the toctree: "
+                f"list it {where} the levels"
             )
     present = [name for name in MENU_PAGES if name in pages]
     if pages != present:
