@@ -372,7 +372,7 @@ def _place(block: Block, page: Page) -> str | None:
     ):
         return "card grids are for index pages and the Introduction"
     if block.name == "glossary" and page.kind != "terminology":
-        return "the glossary is on the Terminology page"
+        return "the glossary is on the Glossary page"
     if block.name == "tab-set" and not (
         article and page.category in ("grammar", "how-to")
     ):

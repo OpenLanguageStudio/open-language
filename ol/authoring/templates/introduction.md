@@ -2,8 +2,8 @@
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
      The H1 is exactly "Introduction". The sections below are the only ones, in
      this order, and the page is 350 words or fewer. This page holds the site
-     menu: one hidden toctree listing how_to_use, terminology and contributing
-     in that order, then every level from a1/index to b2/index that exists.
+     menu: one hidden toctree listing how_to_use, then every level from a1/index
+     to b2/index that exists, then terminology and contributing.
      How to use and Contributing are optional: leave out the line of either
      page the Coursebook does not have. Nothing else goes in the toctree. -->
 ---
@@ -93,10 +93,10 @@ read first, and that each ends with sentences to listen to.}}
 :hidden:
 
 how_to_use
-terminology
-contributing
 a1/index
 a2/index
 b1/index
 b2/index
+terminology
+contributing
 ```

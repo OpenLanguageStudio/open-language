@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-16
+
+### Changed
+
+- The glossary page is the Glossary. The H1 of `terminology.md` is "Glossary", and a page still titled "Terminology" fails with `menu: the H1 of terminology.md is 'Glossary' (found 'Terminology')`. The file name, the page's address and its `terminology-page` label are unchanged, so links to it and the `term` role keep working.
+- The root toctree lists the Glossary and Contributing below the levels: `how_to_use`, then `a1/index` to `b2/index`, then `terminology` and `contributing`. A Glossary or Contributing entry above a level fails with `menu: top-level page 'terminology' comes before 'a1/index': move it below the last level`, and a missing one is told to go below the levels. How to use stays above them.
+- The Introduction and Glossary templates, the How to use and Contributing templates, the page standard, the authoring and component references, the README and `CONTEXT.md` say so. Check messages and code summaries call the page the Glossary page.
+
+Content valid under 0.36.0 fails until two edits are made: retitle `terminology.md` to `# Glossary`, and move `terminology` (and `contributing`, when the Coursebook has it) below the last level in the toctree of `index.md`.
+
 ## [0.36.0] - 2026-12-15
 
 ### Changed

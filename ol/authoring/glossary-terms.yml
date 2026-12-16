@@ -1,7 +1,7 @@
 # The technical terms every Coursebook shares. A language repository adds its
 # own in a glossary-terms.yml next to its open-language.yml.
 #
-# A term on either list has exactly one entry on the Terminology page, and the
+# A term on either list has exactly one entry on the Glossary page, and the
 # first use of it in an article's prose is written with the {term} role, or its
 # sentence links to the article that covers it.
 #

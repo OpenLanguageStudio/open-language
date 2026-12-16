@@ -1265,7 +1265,7 @@ def validate_introduction(path: Path, workspace: Path) -> Report:
 
 
 def validate_terminology(path: Path, workspace: Path) -> Report:
-    """Hold the Terminology page to the glossary's rules."""
+    """Hold the Glossary page to the glossary's rules."""
     rep = Report(path, workspace)
     text = read_page(path)
     _fm, body = split_frontmatter(text)

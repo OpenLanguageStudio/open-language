@@ -11,7 +11,7 @@
 #   OL-B  bends: the bend comments themselves
 #   OL-C  components: directives, roles, notices, tabs, cards, examples boxes
 #   OL-F  front matter
-#   OL-G  the glossary and the Terminology page
+#   OL-G  the Glossary page and its entries
 #   OL-I  index pages: category and level indexes, the Introduction, the menu
 #   OL-L  links, labels and Related articles
 #   OL-S  article structure: titles, headings, sections, tables, page hygiene
@@ -121,7 +121,7 @@ OL-F21: {severity: error, summary: "'tags:' is a list of strings.", anchor: "fro
 OL-F22: {severity: error, summary: "Every tag in 'tags:' is in track-tags.yml.", anchor: "front-matter:tags"}
 
 OL-G1: {severity: error, summary: "The first use of a glossary term links its article or is written with the term role."}
-OL-G2: {severity: error, summary: "The Terminology page writes its entries in one glossary directive."}
+OL-G2: {severity: error, summary: "The Glossary page writes its entries in one glossary directive."}
 OL-G3: {severity: error, summary: "A glossary entry ends with its example."}
 OL-G4: {severity: error, summary: "A glossary entry is one sentence and one example."}
 OL-G5: {severity: error, summary: "A glossary entry is at most the words in specs.yml."}

@@ -39,7 +39,7 @@ This page shows how to write each component. How many a page may hold, and where
 
 The full list, which `ol validate` holds a page to:
 
-- **Directives:** `ol-examples`, `audio-examples`, `note`, `tip`, `important`, `warning`, `admonition` (the three titles only), `culture-note` in how-to, grammar and writing, `scene` in writing and situation articles, `skills` on level pages, `situations` on how-to articles and `how-to-links` on situation articles (both retired: see below), `tab-set`, `tab-item`, `grid`, `grid-item-card`, `toctree`, and `glossary` on the Terminology page.
+- **Directives:** `ol-examples`, `audio-examples`, `note`, `tip`, `important`, `warning`, `admonition` (the three titles only), `culture-note` in how-to, grammar and writing, `scene` in writing and situation articles, `skills` on level pages, `situations` on how-to articles and `how-to-links` on situation articles (both retired: see below), `tab-set`, `tab-item`, `grid`, `grid-item-card`, `toctree`, and `glossary` on the Glossary page.
 - **Roles:** the language repository's marking roles, `stack`, `term`, `level` and `bdg-light`; on How to use and Contributing also `kbd`, `guilabel`, `menuselection`, `file`, `command` and `samp`.
 
 ## Inline
@@ -74,7 +74,7 @@ Words in the language taught inside English prose are written with the role name
 
 ### Glossary term
 
-``{term}`accusative` `` links a term to its entry on the Terminology page, and ``{term}`accusative case <accusative>` `` writes another form of it. Use it when no article covers the term. The glossary holds grammar jargon and terms of the language taught that a general reader would not know. An everyday word, such as "question word", needs no link. The [authoring rules](authoring-rules.md#the-glossary) give the entry format.
+``{term}`accusative` `` links a term to its entry on the Glossary page, and ``{term}`accusative case <accusative>` `` writes another form of it. Use it when no article covers the term. The glossary holds grammar jargon and terms of the language taught that a general reader would not know. An everyday word, such as "question word", needs no link. The [authoring rules](authoring-rules.md#the-glossary) give the entry format.
 
 ### Page links
 

@@ -33,7 +33,7 @@ SHIPPED_TERMS = {
     "subordinate clause",
     "superlative",
 }
-TERMINOLOGY = """# Terminology
+TERMINOLOGY = """# Glossary
 
 Grammar has its own words, and each one is explained here in one plain sentence with one example.
 
@@ -148,7 +148,7 @@ def test_a_badly_shaped_entry_is_red(repository, change, expected):
 
 
 def test_a_page_with_no_glossary_directive_is_red(repository):
-    text = "# Terminology\n\n" + "A long page of text with no entries. " * 10 + "\n\n"
+    text = "# Glossary\n\n" + "A long page of text with no entries. " * 10 + "\n\n"
     found = terminology_errors(repository, text)
     assert any("no {glossary} directive" in msg for msg in found), found
 

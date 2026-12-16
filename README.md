@@ -61,8 +61,8 @@ The pages sit at the top of the workspace, next to `conf.py`, and the build goes
 
 Every workspace builds the same menu, and `ol validate` fails when it does not:
 
-- The top level holds `index.md` ("Introduction") and `terminology.md` ("Terminology"), and may hold `how_to_use.md` ("How to use") and `contributing.md` ("Contributing"). Each page there has its H1 and at least one paragraph of prose. Any other `.md` there fails, apart from `README.md` and `AGENTS.md`. `ol templates` has a template for each: `introduction.md`, `how-to-use.md`, `terminology.md`, `contributing.md`.
-- `index.md` is the Introduction page and holds the menu. Its one toctree lists `how_to_use`, `terminology` and `contributing` in that order, leaving out either optional page the Coursebook does not have, then `a1/index`, `a2/index`, `b1/index` and `b2/index` in that order.
+- The top level holds `index.md` ("Introduction") and `terminology.md` ("Glossary"), and may hold `how_to_use.md` ("How to use") and `contributing.md` ("Contributing"). Each page there has its H1 and at least one paragraph of prose. Any other `.md` there fails, apart from `README.md` and `AGENTS.md`. `ol templates` has a template for each: `introduction.md`, `how-to-use.md`, `terminology.md`, `contributing.md`.
+- `index.md` is the Introduction page and holds the menu. Its one toctree lists `how_to_use`, then `a1/index`, `a2/index`, `b1/index` and `b2/index` in that order, then `terminology` and `contributing`, leaving out either optional page the Coursebook does not have.
 - Every level directory has an `index.md` in that toctree, not marked `orphan: true`. There are no levels above B2.
 - Each level index has one toctree listing only `how-to/index`, `grammar/index`, `writing/index`, `vocabulary/index` and `topics/index`, in that order. Situation pages are no category: they sit in the topics groups, `<level>/topics/<group>/<name>.md`, marked by their `how-to:` front matter. A level may leave a category out. A level has no other category directories.
 - No external links or other entries in these toctrees. A menu error is never covered by the baseline.
@@ -163,7 +163,7 @@ A level other than A1, A2, B1 or B2 is a build warning with the page and line, a
 
 ## The glossary
 
-The Terminology page is the glossary, and its entries sit in Sphinx `{glossary}` directives. A technical term is any word on the shared `ol/authoring/glossary-terms.yml` or on a language repository's own `glossary-terms.yml`. The shared list holds grammar jargon a general reader would not know, not everyday words such as "noun" or "question word". `ol validate` fails a listed term with no entry, and the first use of a listed term in an article's prose unless it is written with the `term` role or its sentence links to an article, the one that covers it. The build fails on a `{term}` the glossary does not hold. [The authoring rules](docs/reference/authoring-rules.md#the-glossary) show the format.
+The Glossary page (`terminology.md`) holds the glossary, and its entries sit in Sphinx `{glossary}` directives. A technical term is any word on the shared `ol/authoring/glossary-terms.yml` or on a language repository's own `glossary-terms.yml`. The shared list holds grammar jargon a general reader would not know, not everyday words such as "noun" or "question word". `ol validate` fails a listed term with no entry, and the first use of a listed term in an article's prose unless it is written with the `term` role or its sentence links to an article, the one that covers it. The build fails on a `{term}` the glossary does not hold. [The authoring rules](docs/reference/authoring-rules.md#the-glossary) show the format.
 
 ## The audio-examples block
 
