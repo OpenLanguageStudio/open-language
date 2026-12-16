@@ -36,8 +36,8 @@ INTRODUCTION = (
     )
     + "\n## Where to start\n\n"
     "- New to the language: [A1](#a1-index).\n"
-    "- An unfamiliar term: [the glossary](#terminology-page).\n\n"
-    "```{toctree}\n:hidden:\n\nhow_to_use\na1/index\nterminology\ncontributing\n```\n"
+    "- An unfamiliar term: [the glossary](#glossary-page).\n\n"
+    "```{toctree}\n:hidden:\n\nhow_to_use\na1/index\nglossary\ncontributing\n```\n"
 )
 LEVEL = (
     f"{SIDEBAR}# A1\n\nThe first level of the course.\n\n"
@@ -59,7 +59,7 @@ LEVEL = (
 MENU_PAGES = {
     "index.md": INTRODUCTION,
     "how_to_use.md": "# How to use\n\nHow to read it.\n",
-    "terminology.md": "# Glossary\n\nThe terms.\n",
+    "glossary.md": "# Glossary\n\nThe terms.\n",
     "contributing.md": "# Contributing\n\nHow to help.\n",
     "a1/index.md": LEVEL,
     **{

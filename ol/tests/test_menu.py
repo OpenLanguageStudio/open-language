@@ -20,7 +20,7 @@ from ol.cli import app
 
 runner = CliRunner()
 
-TOP_LEVEL = ("how_to_use", "terminology", "contributing")
+TOP_LEVEL = ("how_to_use", "glossary", "contributing")
 
 
 def toctree(*entries: str) -> str:
@@ -41,7 +41,7 @@ def level_index(level: str, *entries: str, orphan: bool = False) -> str:
 
 
 LEVEL_ENTRIES = ("a1/index", "a2/index", "b1/index", "b2/index")
-GOOD_ROOT_ENTRIES = ("how_to_use", *LEVEL_ENTRIES, "terminology", "contributing")
+GOOD_ROOT_ENTRIES = ("how_to_use", *LEVEL_ENTRIES, "glossary", "contributing")
 GOOD_ROOT = root_index(*GOOD_ROOT_ENTRIES)
 GOOD_LEVEL = ("how-to/index", "grammar/index", "writing/index", "vocabulary/index")
 
@@ -88,7 +88,7 @@ def test_menu_entries_may_carry_a_title_or_a_leading_slash(tmp_path):
             "a2/index",
             "b1/index",
             "b2/index",
-            "/terminology",
+            "/glossary",
             "contributing",
         )
     )
@@ -121,7 +121,7 @@ def test_how_to_use_and_contributing_may_be_left_out(tmp_path):
     repo = menu_repository(tmp_path)
     (repo / "how_to_use.md").unlink()
     (repo / "contributing.md").unlink()
-    write(repo, "index.md", root_index(*LEVEL_ENTRIES, "terminology"))
+    write(repo, "index.md", root_index(*LEVEL_ENTRIES, "glossary"))
     assert menu_errors(repo) == {}
 
 
@@ -172,9 +172,9 @@ CASES = {
         "index.md has no prose below its H1: write at least one paragraph",
     ),
     "standard page missing": (
-        lambda r: (r / "terminology.md").unlink(),
-        "terminology.md",
-        "no terminology.md at the top level: every Coursebook has the page 'Glossary'",
+        lambda r: (r / "glossary.md").unlink(),
+        "glossary.md",
+        "no glossary.md at the top level: every Coursebook has the page 'Glossary'",
     ),
     "standard page with the wrong H1": (
         lambda r: write(r, "how_to_use.md", "# How To Use\n\nText.\n"),
@@ -186,6 +186,11 @@ CASES = {
         "how_to_use.md",
         "how_to_use.md has no prose below its H1",
     ),
+    "glossary page under its old name": (
+        lambda r: (r / "glossary.md").rename(r / "terminology.md"),
+        "terminology.md",
+        "terminology.md is now glossary.md: rename the file",
+    ),
     "another page at the top level": (
         lambda r: write(r, "about.md", "# About\n\nWords.\n"),
         "about.md",
@@ -195,10 +200,10 @@ CASES = {
         lambda r: write(
             r,
             "index.md",
-            root_index("how_to_use", *LEVEL_ENTRIES, "contributing", "terminology"),
+            root_index("how_to_use", *LEVEL_ENTRIES, "contributing", "glossary"),
         ),
         "index.md",
-        "list the top-level pages in the order how_to_use, terminology, contributing",
+        "list the top-level pages in the order how_to_use, glossary, contributing",
     ),
     "standard page missing from the menu": (
         lambda r: write(r, "index.md", root_index(*GOOD_ROOT_ENTRIES[1:])),
@@ -207,7 +212,7 @@ CASES = {
     ),
     "Contributing page there but missing from the menu": (
         lambda r: write(
-            r, "index.md", root_index("how_to_use", *LEVEL_ENTRIES, "terminology")
+            r, "index.md", root_index("how_to_use", *LEVEL_ENTRIES, "glossary")
         ),
         "index.md",
         "'contributing' is missing from the toctree: list it below the levels",
@@ -217,17 +222,17 @@ CASES = {
             r, "index.md", root_index("how_to_use", *LEVEL_ENTRIES, "contributing")
         ),
         "index.md",
-        "'terminology' is missing from the toctree: list it below the levels",
+        "'glossary' is missing from the toctree: list it below the levels",
     ),
     "optional page there but out of order": (
         lambda r: (
             (r / "how_to_use.md").unlink(),
             write(
-                r, "index.md", root_index(*LEVEL_ENTRIES, "contributing", "terminology")
+                r, "index.md", root_index(*LEVEL_ENTRIES, "contributing", "glossary")
             ),
         ),
         "index.md",
-        "list the top-level pages in the order how_to_use, terminology, contributing",
+        "list the top-level pages in the order how_to_use, glossary, contributing",
     ),
     "optional page there with the wrong H1": (
         lambda r: write(r, "contributing.md", "# Contribute\n\nText.\n"),
@@ -238,7 +243,7 @@ CASES = {
         lambda r: write(
             r,
             "index.md",
-            root_index(*LEVEL_ENTRIES, "how_to_use", "terminology", "contributing"),
+            root_index(*LEVEL_ENTRIES, "how_to_use", "glossary", "contributing"),
         ),
         "index.md",
         "top-level page 'how_to_use' comes after 'a1/index': "
@@ -248,17 +253,17 @@ CASES = {
         lambda r: write(
             r,
             "index.md",
-            root_index("how_to_use", "terminology", *LEVEL_ENTRIES, "contributing"),
+            root_index("how_to_use", "glossary", *LEVEL_ENTRIES, "contributing"),
         ),
         "index.md",
-        "top-level page 'terminology' comes before 'a1/index': "
+        "top-level page 'glossary' comes before 'a1/index': "
         "move it below the last level",
     ),
     "another page in the menu": (
         lambda r: write(r, "index.md", root_index("about", *GOOD_ROOT_ENTRIES)),
         "index.md",
         "'about' is not a standard top-level page: the menu lists only "
-        "how_to_use, terminology, contributing and the levels, remove it",
+        "how_to_use, glossary, contributing and the levels, remove it",
     ),
     "root has no toctree": (
         lambda r: write(r, "index.md", "# Introduction\n\nWelcome.\n"),
@@ -281,7 +286,7 @@ CASES = {
                 "a1/index",
                 "b1/index",
                 "b2/index",
-                "terminology",
+                "glossary",
                 "contributing",
             ),
         ),
@@ -309,7 +314,7 @@ CASES = {
                 "a1/index",
                 "a2/index",
                 "b1/index",
-                "terminology",
+                "glossary",
                 "contributing",
             ),
         ),

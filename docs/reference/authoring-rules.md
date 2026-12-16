@@ -92,7 +92,7 @@ The language being taught decides the examples. Give each track to the presenter
 
 Link to an article before the glossary. The glossary holds grammar jargon and terms of the language taught that a general reader would not know, such as *dative* or *separable verb*. Everyday words, such as "question word", "noun" or "plural", are not on the term list and need no link. The first use of a listed term is linked by a link, in the same sentence, to the article that covers it. Only when no article covers it is it written as `{term}`. The lead holds no links at all, so a term in it is linked at its first use in the body, which starts after the lead. A grammar word that is not on the list may keep a `{term}` link, which opens its entry in place.
 
-The glossary is the Glossary page, `terminology.md`. An entry sits in a `{glossary}` directive, with the term's name in the language taught after ` : ` when the language needs it, and an indented definition:
+The glossary is the Glossary page, `glossary.md`. An entry sits in a `{glossary}` directive, with the term's name in the language taught after ` : ` when the language needs it, and an indented definition:
 
 ```markdown
 :::{glossary}

@@ -120,7 +120,7 @@ class Page:
     """Where a page sits, which decides the components it may use.
 
     Attributes:
-        kind: ``article``, ``index``, ``introduction``, ``terminology``,
+        kind: ``article``, ``index``, ``introduction``, ``glossary``,
             ``how_to_use`` or ``contributing``.
         path: The page's file.
         workspace: The language repository's root, or None outside one.
@@ -371,7 +371,7 @@ def _place(block: Block, page: Page) -> str | None:
         "introduction",
     ):
         return "card grids are for index pages and the Introduction"
-    if block.name == "glossary" and page.kind != "terminology":
+    if block.name == "glossary" and page.kind != "glossary":
         return "the glossary is on the Glossary page"
     if block.name == "tab-set" and not (
         article and page.category in ("grammar", "how-to")

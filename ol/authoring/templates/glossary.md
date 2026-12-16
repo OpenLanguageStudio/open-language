@@ -1,6 +1,6 @@
-<!-- TEMPLATE: terminology.md at the top level (the Glossary page).
+<!-- TEMPLATE: glossary.md at the top level (the Glossary page).
      Replace {{PLACEHOLDERS}}; DELETE every template comment.
-     The H1 is exactly "Glossary"; the file name stays terminology.md. The
+     The H1 is exactly "Glossary"; the file name is glossary.md. The
      toctree of index.md lists it below the levels. Every term on the term
      lists has exactly one entry here: the shared list
      (ol/authoring/glossary-terms.yml) and this repository's own

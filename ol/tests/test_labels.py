@@ -15,5 +15,5 @@ def test_the_readme_and_agents_file_are_not_pages(tmp_path):
 
 
 def test_a_page_at_the_top_takes_the_page_suffix():
-    assert label_of("terminology") == "terminology-page"
+    assert label_of("glossary") == "glossary-page"
     assert label_of("a1/grammar/cases/dativ") == "a1-grammar-cases-dativ"
