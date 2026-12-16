@@ -1657,9 +1657,9 @@ def _glossary_label(workspace: Path) -> str:
     from ol.authoring.labels import label_index, label_of
 
     for label, names in label_index(workspace).items():
-        if "terminology" in names:
+        if "glossary" in names:
             return label
-    return label_of("terminology")
+    return label_of("glossary")
 
 
 def check_introduction(rep, body, workspace: Path, offset=0):
@@ -1725,7 +1725,7 @@ def check_introduction(rep, body, workspace: Path, offset=0):
         glossary = _glossary_label(workspace)
         last = link_targets(items[-1]) if items else []
         if items and not any(
-            _page(t) == "terminology" or t == f"#{glossary}" for t in last
+            _page(t) == "glossary" or t == f"#{glossary}" for t in last
         ):
             rep.error(
                 f"line {section.line}: the last 'Where to start' bullet links to "

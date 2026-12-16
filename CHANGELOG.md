@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-17
+
+### Changed
+
+- The Glossary page is `glossary.md`, at the address `glossary/`. The root toctree lists `glossary` where it listed `terminology`, below the levels. A Coursebook that still has `terminology.md` fails with `menu: terminology.md is now glossary.md: rename the file, keep its label, and list glossary in the toctree of index.md`.
+- The page keeps the label it was first written with: a Coursebook whose page carries `(terminology-page)=` keeps it, so every link to the page and the `term` role keep working. A new Coursebook's page gets `glossary-page`. `ol templates glossary.md` is the template.
+- The checks, templates, references, the README and `CONTEXT.md` name the file `glossary.md`.
+
+Content valid under 0.37.0 fails until `terminology.md` is renamed `glossary.md` and `terminology` becomes `glossary` in the toctree of `index.md`.
+
 ## [0.37.0] - 2026-12-16
 
 ### Changed

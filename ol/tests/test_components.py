@@ -534,10 +534,10 @@ def test_how_to_use_holds_no_unlisted_directive(pages):
     assert any("the dropdown directive is a collapsible" in m for m in found), found
 
 
-def test_terminology_may_not_use_interface_roles(pages):
-    terminology = pages / "terminology.md"
-    text = terminology.read_text(encoding="utf-8") + "\nPress {kbd}`Ctrl`.\n"
-    found = page_errors(pages, "terminology.md", text)
+def test_the_glossary_page_may_not_use_interface_roles(pages):
+    page = pages / "glossary.md"
+    text = page.read_text(encoding="utf-8") + "\nPress {kbd}`Ctrl`.\n"
+    found = page_errors(pages, "glossary.md", text)
     assert any("the {kbd} role is not a component" in m for m in found), found
 
 

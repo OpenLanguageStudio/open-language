@@ -129,7 +129,7 @@ def _article_files(workspace: Path) -> list[Path]:
     """
     files = [
         page
-        for name in ("index", "how_to_use", "terminology", "contributing")
+        for name in ("index", "how_to_use", "glossary", "contributing")
         if (page := workspace / f"{name}.md").is_file()
     ]
     for level_dir in sorted(p for p in workspace.iterdir() if p.is_dir()):

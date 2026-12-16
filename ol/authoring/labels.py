@@ -48,13 +48,13 @@ def label_of(docname: str) -> str:
     Args:
         docname: The page name, such as ``a1/grammar/articles/artikel``.
 
-    A page at the top of the repository, such as ``terminology``, gets
+    A page at the top of the repository, such as ``glossary``, gets
     ``-page`` after its name, so the label is never also a page name, which
     would make a link to it ambiguous.
 
     Returns:
         The label, such as ``a1-grammar-articles-artikel`` or
-        ``terminology-page``.
+        ``glossary-page``.
     """
     label = re.sub(r"[^a-z0-9]+", "-", docname.lower()).strip("-")
     return label if "/" in docname else f"{label}-page"

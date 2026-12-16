@@ -38,14 +38,14 @@ MENU_CATEGORIES = tuple(CATEGORY_NAMES)
 TOP_LEVEL_PAGES = {
     "index": "Introduction",
     "how_to_use": "How to use",
-    "terminology": "Glossary",
+    "glossary": "Glossary",
     "contributing": "Contributing",
 }
 """Every top-level page, by name, with its H1, in menu order."""
 OPTIONAL_PAGES = frozenset({"how_to_use", "contributing"})
 """The top-level pages a Coursebook may leave out. Each one it has is checked."""
 MENU_PAGES = tuple(name for name in TOP_LEVEL_PAGES if name != "index")
-BACK_PAGES = frozenset({"terminology", "contributing"})
+BACK_PAGES = frozenset({"glossary", "contributing"})
 """The top-level pages the menu lists below the levels. The others go above them."""
 
 _LEVEL_DIR = re.compile(r"[abc]\d")
@@ -167,6 +167,12 @@ def _check_top_level_pages(problems: dict[str, list[str]], workspace: Path):
             )
     for page in sorted(workspace.glob("*.md")):
         if page.name in ROOT_EXCLUDES or page.stem in TOP_LEVEL_PAGES:
+            continue
+        if page.name == "terminology.md":
+            problems.setdefault(page.name, []).append(
+                "menu: terminology.md is now glossary.md: rename the file, keep its "
+                "label, and list glossary in the toctree of index.md"
+            )
             continue
         problems.setdefault(page.name, []).append(
             f"menu: {page.name} is not a standard top-level page: the top level "

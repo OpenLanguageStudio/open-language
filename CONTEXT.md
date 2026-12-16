@@ -83,7 +83,7 @@ Contributing.
 **Top-level page**:
 One of the four pages a Coursebook may have at its top level, in menu order:
 Introduction (`index.md`), How to use (`how_to_use.md`), Glossary
-(`terminology.md`) and Contributing (`contributing.md`). Every Coursebook has the
+(`glossary.md`) and Contributing (`contributing.md`). Every Coursebook has the
 Introduction and the Glossary; How to use and Contributing are optional. There are
 no others.
 _Avoid_: navigation, sidebar (when the toctrees are meant).

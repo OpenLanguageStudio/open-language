@@ -33,7 +33,7 @@ SHIPPED_TERMS = {
     "subordinate clause",
     "superlative",
 }
-TERMINOLOGY = """# Glossary
+GLOSSARY_PAGE = """# Glossary
 
 Grammar has its own words, and each one is explained here in one plain sentence with one example.
 
@@ -66,8 +66,8 @@ def shipped_items(monkeypatch):
     return yaml.safe_load(SHIPPED_LIST.read_text(encoding="utf-8"))["terms"]
 
 
-def terminology_errors(root: Path, text: str) -> list[str]:
-    page = root / "terminology.md"
+def glossary_page_errors(root: Path, text: str) -> list[str]:
+    page = root / "glossary.md"
     page.write_text(text, encoding="utf-8")
     return [m for lvl, m in validate_file(page, root).items if lvl == "ERROR"]
 
@@ -107,24 +107,24 @@ def test_both_lists_are_read(repository, monkeypatch):
 
 
 def test_every_listed_term_with_its_entry_passes(repository):
-    assert terminology_errors(repository, TERMINOLOGY) == []
+    assert glossary_page_errors(repository, GLOSSARY_PAGE) == []
 
 
 def test_a_listed_term_with_no_entry_is_red(repository):
-    text = TERMINOLOGY.replace("Noun : Nomen", "Pronoun : Pronomen", 1)
+    text = GLOSSARY_PAGE.replace("Noun : Nomen", "Pronoun : Pronomen", 1)
     assert any(
         "'noun' has no glossary entry" in m
-        for m in terminology_errors(repository, text)
+        for m in glossary_page_errors(repository, text)
     )
 
 
 def test_a_term_with_two_entries_is_red(repository):
-    text = TERMINOLOGY.replace(
+    text = GLOSSARY_PAGE.replace(
         "```\n",
         "\nNoun\n  Another word for a thing. *Example: der Tisch, the table.*\n```\n",
     )
     assert any(
-        "'noun' has 2 entries" in m for m in terminology_errors(repository, text)
+        "'noun' has 2 entries" in m for m in glossary_page_errors(repository, text)
     )
 
 
@@ -143,19 +143,19 @@ def test_a_term_with_two_entries_is_red(repository):
     ],
 )
 def test_a_badly_shaped_entry_is_red(repository, change, expected):
-    found = terminology_errors(repository, TERMINOLOGY.replace(*change, 1))
+    found = glossary_page_errors(repository, GLOSSARY_PAGE.replace(*change, 1))
     assert any(expected in msg for msg in found), found
 
 
 def test_a_page_with_no_glossary_directive_is_red(repository):
     text = "# Glossary\n\n" + "A long page of text with no entries. " * 10 + "\n\n"
-    found = terminology_errors(repository, text)
+    found = glossary_page_errors(repository, text)
     assert any("no {glossary} directive" in msg for msg in found), found
 
 
 def test_an_entry_may_give_the_term_in_several_forms(repository):
-    text = TERMINOLOGY.replace("Noun : Nomen\n", "Noun\nNomen\n", 1)
-    assert terminology_errors(repository, text) == []
+    text = GLOSSARY_PAGE.replace("Noun : Nomen\n", "Noun\nNomen\n", 1)
+    assert glossary_page_errors(repository, text) == []
 
 
 class TestUses:

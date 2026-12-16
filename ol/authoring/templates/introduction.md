@@ -3,7 +3,7 @@
      The H1 is exactly "Introduction". The sections below are the only ones, in
      this order, and the page is 350 words or fewer. This page holds the site
      menu: one hidden toctree listing how_to_use, then every level from a1/index
-     to b2/index that exists, then terminology and contributing.
+     to b2/index that exists, then glossary and contributing.
      How to use and Contributing are optional: leave out the line of either
      page the Coursebook does not have. Nothing else goes in the toctree. -->
 ---
@@ -84,7 +84,7 @@ read first, and that each ends with sentences to listen to.}}
 
 - {{New to the language}}: [{{link text}}]({{level}}/index.md)
 - {{A single problem}}: [{{link text}}]({{path.md}})
-- {{An unfamiliar term}}: [the glossary](terminology.md)
+- {{An unfamiliar term}}: [the glossary](glossary.md)
 <!-- Two to four bullets, each pairing a situation with a link. The last always
      links to the glossary. -->
 
@@ -97,6 +97,6 @@ a1/index
 a2/index
 b1/index
 b2/index
-terminology
+glossary
 contributing
 ```

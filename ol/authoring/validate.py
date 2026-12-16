@@ -70,7 +70,7 @@ from ol.authoring import (
 )
 from ol.authoring.codes import Finding
 from ol.authoring.components import Page, check_components, unfenced_lines
-from ol.authoring.glossary import check_terminology
+from ol.authoring.glossary import check_glossary_page
 from ol.authoring.specs_data import SPECS
 from ol.authoring.wanted import page_links
 from ol.blocks import Block, BlockFormatError, BlockReader, Box, Refusal
@@ -1264,15 +1264,15 @@ def validate_introduction(path: Path, workspace: Path) -> Report:
     return rep
 
 
-def validate_terminology(path: Path, workspace: Path) -> Report:
+def validate_glossary_page(path: Path, workspace: Path) -> Report:
     """Hold the Glossary page to the glossary's rules."""
     rep = Report(path, workspace)
     text = read_page(path)
     _fm, body = split_frontmatter(text)
     offset = text.count("\n", 0, len(text) - len(body))
     check_common(rep, body, offset)
-    check_components(rep, body, Page("terminology", path, workspace), offset)
-    check_terminology(rep, body, workspace, offset)
+    check_components(rep, body, Page("glossary", path, workspace), offset)
+    check_glossary_page(rep, body, workspace, offset)
     return rep
 
 
@@ -1316,8 +1316,8 @@ def check_file(path: Path, ws: Path | None, ctype: str | None) -> Report:
     parts = page_path(path, ws) if ws else None
     if parts == ("index",):
         return validate_introduction(path, ws)
-    if parts == ("terminology",):
-        return validate_terminology(path, ws)
+    if parts == ("glossary",):
+        return validate_glossary_page(path, ws)
     if parts in (("how_to_use",), ("contributing",)):
         return validate_standard_page(path, ws, parts[0])
     if path.name == "index.md":

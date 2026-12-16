@@ -63,7 +63,7 @@ Every page has a label, the stable name other pages link it by. It is a MyST tar
 # Definite and indefinite articles
 ```
 
-- The label is the page's path when the page is first written, with `/` as `-`: `a1/grammar/articles/artikel` is `a1-grammar-articles-artikel`. A page at the top of the repository adds `-page`, so `terminology` is `terminology-page` and the label is never also a page name. It is lower-case letters and digits joined by hyphens. [V]
+- The label is the page's path when the page is first written, with `/` as `-`: `a1/grammar/articles/artikel` is `a1-grammar-articles-artikel`. A page at the top of the repository adds `-page`, so `glossary` is `glossary-page` and the label is never also a page name. It is lower-case letters and digits joined by hyphens. [V]
 - A label never changes, not even when the page moves: every link to the page keeps working. [R]
 - No two pages share a label. [V]
 - A page without a label fails, and the message gives the label it should have. `ol migrate` adds a label to every page that has none. [V]
@@ -321,7 +321,7 @@ The top-level `index.md`. H1 is exactly **Introduction**. [M] The sections are, 
 3. `## Levels`: a card grid with one card per level that exists, each linking to its level page, its sentence 20 words or fewer. A level that exists has a card, and a card names a level that exists.
 4. `## Categories`: a card grid of one card for each category the first level has, in the order how-to, grammar, writing, vocabulary, topics, each linking to the first level's category index, its sentence 25 words or fewer.
 5. `## Where to start`: two to four bullets, each pairing a situation with a link: new to the language, a single problem, an unfamiliar term. The last always links to the glossary.
-6. The hidden toctree: `how_to_use`, then each level, then `terminology` and `contributing`. How to use and Contributing are optional pages: the toctree lists each one the Coursebook has, and only those. [M]
+6. The hidden toctree: `how_to_use`, then each level, then `glossary` and `contributing`. How to use and Contributing are optional pages: the toctree lists each one the Coursebook has, and only those. [M]
 
 The page is 350 words or fewer. [V]
 

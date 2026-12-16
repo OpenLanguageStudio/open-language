@@ -1512,7 +1512,7 @@ INTRODUCTION_PAGE = {
         "has a link",
     ),
     "glossary is not last": (
-        lambda s: s.replace("[the glossary](#terminology-page)", "[A1](#a1-index)", 1),
+        lambda s: s.replace("[the glossary](#glossary-page)", "[A1](#a1-index)", 1),
         "links to the glossary",
     ),
     "page too long": (

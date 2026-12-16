@@ -232,7 +232,7 @@ def glossary_entries(blocks: list[Block]) -> list[tuple[int, list[str], str]]:
     return [(line, terms, " ".join(text)) for line, terms, text in entries]
 
 
-def check_terminology(rep, body: str, workspace: Path | None, offset: int = 0):
+def check_glossary_page(rep, body: str, workspace: Path | None, offset: int = 0):
     """Every listed term has one entry, and every entry has the standard's shape.
 
     Args:
@@ -247,7 +247,7 @@ def check_terminology(rep, body: str, workspace: Path | None, offset: int = 0):
     if not entries and len(body.strip()) >= SPECS["common"]["stub_body_bytes"]:
         rep.error(
             "no {glossary} directive: the entries of the Glossary page are "
-            "written in one, see `ol templates terminology.md`",
+            "written in one, see `ol templates glossary.md`",
             code="OL-G2",
         )
     counts: dict[str, int] = {}
