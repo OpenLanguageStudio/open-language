@@ -29,12 +29,16 @@ def declare(repo: Path, block: str = SECTIONS) -> Path:
 
 
 def section_index(
-    title: str = "Citizenship test", entries=("family-matters/index",), hidden=True
+    title: str = "Citizenship test",
+    entries=("family-matters/index",),
+    hidden=True,
+    style="group",
 ) -> str:
     option = ":hidden:\n" if hidden else ""
     listed = "".join(f"{e}\n" for e in entries)
+    front = f"---\nmenu_style: {style}\n---\n" if style else ""
     return (
-        f"(citizenship-index)=\n# {title}\n\n"
+        f"{front}(citizenship-index)=\n# {title}\n\n"
         "These pages teach the words behind the test. They hold one subject each. "
         "Their tracks state the facts. The questions close each page.\n\n"
         f"```{{toctree}}\n:maxdepth: 1\n{option}\n{listed}```\n\n"
@@ -247,6 +251,26 @@ def test_a_section_index_hides_its_toctree(tmp_path):
     repo = section_repository(tmp_path)
     (repo / "citizenship/index.md").write_text(section_index(hidden=False))
     assert any(":hidden:" in e for e in menu_errors(repo)["citizenship/index.md"])
+
+
+@pytest.mark.parametrize("style", ["", "collapse"])
+def test_a_section_index_is_drawn_as_a_group(tmp_path, style):
+    repo = section_repository(tmp_path)
+    (repo / "citizenship/index.md").write_text(section_index(style=style))
+    assert menu_errors(repo)["citizenship/index.md"] == [
+        "menu: a section index needs 'menu_style: group' in its front matter: "
+        "without it the sidebar draws the section as a plain entry, not as a "
+        "group like the levels"
+    ]
+
+
+def test_the_section_index_template_is_drawn_as_a_group():
+    from ol.authoring.situations import front_matter
+    from ol.authoring.validate import TEMPLATES_DIR
+
+    text = (TEMPLATES_DIR / "section-index.md").read_text(encoding="utf-8")
+    body = text[text.index("-->") + 3 :].lstrip()
+    assert front_matter(body)["menu_style"] == "group"
 
 
 def test_a_numbered_toctree_in_a_section_is_a_menu_error(tmp_path):

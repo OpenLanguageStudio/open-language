@@ -15,7 +15,9 @@ A repository may declare sections beside the levels in ``open-language.yml``
 (``ol.sections``). The root toctree lists each one's ``<section>/index`` after
 the levels and before the Glossary and Contributing, in the order they are
 declared. A section index has the section's
-title as its H1, and its hidden toctree lists the section's group indexes.
+title as its H1, ``menu_style: group`` in its front matter so the sidebar draws
+it as a top-level group like a level, and its hidden toctree lists the
+section's group indexes.
 
 The sidebar names the categories, and no toctree numbers its entries: the
 course is not read in a line, so the menu never says first, second, third.
@@ -29,6 +31,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ol.authoring.situations import front_matter
 from ol.levels import LEVELS
 from ol.sections import config_problems, declared
 from ol.workspace import CONFIG_FILE, ROOT_EXCLUDES
@@ -342,7 +345,7 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
 def check_section_index(
     problems: dict[str, list[str]], workspace: Path, section: str, title: str
 ):
-    """Check a section index: its H1, and a hidden toctree of group indexes.
+    """Check a section index: its H1, its menu style and a hidden toctree.
 
     Args:
         problems: The errors so far, by file.
@@ -360,6 +363,12 @@ def check_section_index(
         errors.append(
             f"menu: the H1 of a section index is the section's title in "
             f"{CONFIG_FILE}, '{title}' (found {found})"
+        )
+    if front_matter(body).get("menu_style") != "group":
+        errors.append(
+            "menu: a section index needs 'menu_style: group' in its front "
+            "matter: without it the sidebar draws the section as a plain entry, "
+            "not as a group like the levels"
         )
     entries = _single_toctree(problems, rel, body)
     if entries is None:
