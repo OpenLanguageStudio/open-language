@@ -202,3 +202,11 @@ possessive: "Staff questions", not "The staff's questions", and "Understanding s
 "Understanding the staff". The wording is corporate and declarative, and a heading never names
 anyone. Reason: a short heading scans fast in the page contents, and a heading that names a
 person reads as a story, not as the function the section teaches.
+
+**OL-W40. Translations are direct.** An English translation renders the target-language words
+as closely as natural English allows: *Geschwister* is "siblings", not "brothers or sisters",
+and *Sie hat keine Geschwister* is "She has no siblings". A translation never swaps in a
+different word or phrase because it is supposedly more usual in English. Translations are not
+word-for-word where that breaks English grammar. Reason: learners map words one to one, and a
+freer translation makes them wonder why the German doesn't use the words they see. What is
+"usual" also differs between English-speaking places.
