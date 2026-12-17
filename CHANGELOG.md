@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Writing rule OL-W40: translations are direct. An English translation renders the target-language words as closely as natural English allows, never a different word or phrase chosen as more usual in English.
+
 ## [0.39.0] - 2026-12-17
 
 ### Added
