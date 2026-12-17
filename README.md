@@ -50,10 +50,11 @@ Releases and their notes are listed on the repository's Releases page.
 
 ```text
 german/
-├── open-language.yml      language code, name, title, description, translation_headers
+├── open-language.yml      language code, name, title, description, translation_headers, sections
 ├── conf.py
 ├── index.md
 ├── <level>/<category>/... the pages
+├── <section>/<group>/...  the pages of a section beside the levels, such as citizenship/
 └── .ol-validate-baseline  optional list of known failures
 ```
 

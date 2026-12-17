@@ -38,6 +38,27 @@ PAGE_LABEL = re.compile(
 
 A link to a label of this shape that no page has is a wanted page.
 """
+
+
+def is_page_label(label: str, workspace: Path | None = None) -> bool:
+    """Whether a label has the shape of a page's, so a link to it may be wanted.
+
+    That is a label in the shape of an article's path (``PAGE_LABEL``), or the
+    label of a page in a section ``open-language.yml`` declares, such as
+    ``citizenship-berlin``.
+
+    Args:
+        label: The label a link names.
+        workspace: The language repository's root, which declares the sections.
+
+    Returns:
+        True when a link to the label, if no page has it, is a wanted page.
+    """
+    from ol.sections import is_section_label
+
+    return bool(PAGE_LABEL.fullmatch(label)) or is_section_label(label, workspace)
+
+
 LABEL_LINK = re.compile(r"(?<!!)\[([^\]]*)\]\(#([^)\s]+)\)")
 """A link by label: ``[text](#label)``."""
 

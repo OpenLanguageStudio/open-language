@@ -125,8 +125,11 @@ def _article_files(workspace: Path) -> list[Path]:
     """Every page held to the page standard.
 
     The standard top-level pages, then every Markdown file under the CEFR level
-    directories (<level>/...).
+    directories (<level>/...), then every one under the sections
+    ``open-language.yml`` declares, in its order.
     """
+    from ol.sections import declared
+
     files = [
         page
         for name in ("index", "how_to_use", "glossary", "contributing")
@@ -139,6 +142,9 @@ def _article_files(workspace: Path) -> list[Path]:
             and level_dir.name[1] in "12"
         ):
             files.extend(sorted(level_dir.rglob("*.md")))
+    for section in declared(workspace):
+        if (workspace / section).is_dir():
+            files.extend(sorted((workspace / section).rglob("*.md")))
     return files
 
 

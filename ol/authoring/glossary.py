@@ -37,17 +37,18 @@ _LINK = re.compile(r"\[(?P<text>[^\]]*)\]\((?P<target>[^)]*)\)")
 _EXTERNAL = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 
 
-def _to_article(target: str) -> bool:
+def _to_article(target: str, workspace: Path | None = None) -> bool:
     """Whether a link goes to another page of the Coursebook, written or wanted.
 
-    A page is linked by its label, ``#a1-grammar-cases-dativ``. A link to an
+    A page is linked by its label, ``#a1-grammar-cases-dativ``, or for a page of
+    a section the workspace declares, ``#citizenship-elections``. A link to an
     anchor of another shape goes somewhere on the same page.
     """
-    from ol.authoring.labels import PAGE_LABEL
+    from ol.authoring.labels import is_page_label
 
     target = target.strip()
     if target.startswith("#"):
-        return bool(PAGE_LABEL.fullmatch(target[1:]))
+        return is_page_label(target[1:], workspace)
     return bool(target) and not _EXTERNAL.match(target)
 
 
@@ -91,12 +92,15 @@ def _scanner(forms: dict[str, str]) -> re.Pattern:
     )
 
 
-def term_uses(text: str, forms: dict[str, str]) -> list[tuple[str, bool]]:
+def term_uses(
+    text: str, forms: dict[str, str], workspace: Path | None = None
+) -> list[tuple[str, bool]]:
     """Each use of a listed term in inline Markdown.
 
     Args:
         text: Inline Markdown.
         forms: The list from ``load_terms``.
+        workspace: The language repository's root, which declares the sections.
 
     Returns:
         The term and whether this use is linked, in order. A use is linked when
@@ -121,15 +125,15 @@ def term_uses(text: str, forms: dict[str, str]) -> list[tuple[str, bool]]:
                     uses.append((forms[name], True))
         if link is None:
             break
-        if _to_article(link["target"]):
+        if _to_article(link["target"], workspace):
             uses += [(term, True) for term, _ in term_uses(link["text"], forms)]
         at = link.end()
     return uses
 
 
-def links_to_article(text: str) -> bool:
+def links_to_article(text: str, workspace: Path | None = None) -> bool:
     """Whether inline Markdown holds a link to another page of the Coursebook."""
-    return any(_to_article(m["target"]) for m in _LINK.finditer(text))
+    return any(_to_article(m["target"], workspace) for m in _LINK.finditer(text))
 
 
 _LINK_ROLE = re.compile(r"\{(?:term|ref|doc)\}`[^`]*`")
@@ -171,6 +175,7 @@ def check_terms(
     title: str,
     forms: dict[str, str],
     lead: Block | None = None,
+    workspace: Path | None = None,
 ):
     """The first use of each listed term in an article's body is linked.
 
@@ -186,12 +191,13 @@ def check_terms(
         title: The H1.
         forms: The list from ``load_terms``.
         lead: The lead paragraph, which the check leaves out.
+        workspace: The language repository's root, which declares the sections.
     """
     seen = {term for term, _ in term_uses(title, forms)}
     for line, text in prose(blocks, skip=lead):
         for sentence in sentences(text) or [text]:
-            to_article = links_to_article(sentence)
-            for term, linked in term_uses(sentence, forms):
+            to_article = links_to_article(sentence, workspace)
+            for term, linked in term_uses(sentence, forms, workspace):
                 if term in seen:
                     continue
                 seen.add(term)

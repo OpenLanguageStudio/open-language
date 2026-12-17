@@ -44,6 +44,14 @@ A directory of a level, which decides the template of the articles in it:
 that order, and no other. The sidebar shows each by its name: How to, Grammar,
 Writing, Vocabulary, Topics.
 
+**Section**:
+A part of the Coursebook beside the levels, such as the citizenship test pages.
+A language repository declares each one in `open-language.yml` under
+`sections:`, by its directory, with its title. The section's pages sit in
+groups, `<section>/<group>/<name>.md`, and are held to the rules of topics
+pages, read as B1. Its tracks are addressed `<section>/topics/<name>`
+(ADR 7).
+
 **Situation page**:
 A page type inside the `topics` category: one everyday scene, heard, such as a
 conversation at a party. It sits in the topics group of its scene,
@@ -77,8 +85,8 @@ _Avoid_: theme pack, situation (for the field).
 **Menu**:
 The site's navigation, built from the toctree of the top-level `index.md` and of
 each level index. The top-level `index.md` is the Introduction page. Its toctree
-lists How to use, then the levels from A1 to B2, then the Glossary and
-Contributing.
+lists How to use, then the levels from A1 to B2, then any sections in the
+order `open-language.yml` declares them, then the Glossary and Contributing.
 
 **Top-level page**:
 One of the four pages a Coursebook may have at its top level, in menu order:
@@ -133,7 +141,8 @@ is identified by its language, level, category and name.
 
 **Address**:
 A track's level, category and name within its language, such as
-`a2/grammar/nebensatz-mit-weil`. It is what an `audio-examples` block names a
+`a2/grammar/nebensatz-mit-weil`. A section's track takes the section in place
+of the level, such as `citizenship/topics/elections`. It is what an `audio-examples` block names a
 track by. An album is never part of it.
 
 **Block**:

@@ -14,12 +14,14 @@ moved to labels.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from docutils import nodes
 from sphinx import addnodes
 from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util import logging
 
-from ol.authoring.labels import PAGE_LABEL, near_label
+from ol.authoring.labels import is_page_label, near_label
 from ol.authoring.wanted import near_page, page_link, words_of, words_of_label
 
 logger = logging.getLogger(__name__)
@@ -41,7 +43,7 @@ class DrawWanted(SphinxPostTransform):
                 # MyST has already matched the link to a page that exists.
                 continue
             target = ref["reftarget"]
-            if PAGE_LABEL.fullmatch(target):
+            if is_page_label(target, Path(self.env.srcdir)):
                 if target in labels:
                     continue
                 name, near = target, near_label(target, labels)

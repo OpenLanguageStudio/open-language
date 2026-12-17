@@ -134,9 +134,14 @@ class Page:
 
     @property
     def level(self) -> str | None:
-        """The level the page belongs to, or None above the levels."""
+        """The level the page belongs to, or None above the levels.
+
+        A page of a section counts as a page of ``ol.sections.SECTION_LEVEL``.
+        """
+        from ol.sections import level_of
+
         parts = page_path(self.path, self.workspace) if self.workspace else None
-        return parts[0] if parts and parts[0] in LEVELS else None
+        return level_of(parts, self.workspace)
 
     def target(self, link: str) -> Path | None:
         """The file a page link goes to, or None for a link off the site.
@@ -170,8 +175,11 @@ class Page:
 
     def level_of(self, link: str) -> str | None:
         """The level of the page a link goes to, by its path or its label."""
+        from ol.sections import level_of
+
         if link.startswith("#"):
             from ol.authoring.labels import PAGE_LABEL, label_index
+            from ol.sections import SECTION_LEVEL, is_section_label
 
             label = link[1:]
             names = label_index(self.workspace).get(label) if self.workspace else None
@@ -179,12 +187,13 @@ class Page:
                 name = names[0]
             elif PAGE_LABEL.fullmatch(label):
                 name = label.split("-", 1)[0]
+            elif is_section_label(label, self.workspace):
+                return SECTION_LEVEL
             else:
                 return None
         else:
             name = self.name(link)
-        first = name.split("/")[0] if name else None
-        return first if first in LEVELS else None
+        return level_of(name.split("/"), self.workspace) if name else None
 
 
 @dataclass

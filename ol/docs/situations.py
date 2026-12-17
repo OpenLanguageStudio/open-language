@@ -27,12 +27,15 @@ again, so adding a situation redraws the how-to articles it names.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from docutils import nodes
 from docutils.parsers.rst import Directive
 from sphinx import addnodes
 from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util import logging
 
+from ol import sections
 from ol.authoring.situations import (
     HOME,
     HOW_TO_BOX,
@@ -121,16 +124,34 @@ def generated_on(env) -> dict[str, tuple[str, ...]]:
     return _kept(env, "ol_related_generated")
 
 
-def level_of(docname: str) -> str:
-    """The level a page belongs to, or nothing for a page outside the levels."""
-    level = docname.partition("/")[0]
-    return level if level in LEVELS else ""
+def level_of(docname: str, env=None) -> str:
+    """The level a page belongs to, or nothing for a page outside the levels.
+
+    A page of a section is read as a page of ``ol.sections.SECTION_LEVEL``,
+    which needs the build environment to know the sections.
+    """
+    workspace = Path(env.srcdir) if env is not None else None
+    return sections.level_of(docname.split("/"), workspace) or ""
+
+
+def section_of_page(docname: str, env) -> str | None:
+    """The section a page belongs to.
+
+    Args:
+        docname: The page's name.
+        env: The Sphinx build environment, whose source holds the sections.
+
+    Returns:
+        The section's directory, or None for a page outside the sections.
+    """
+    return sections.section_of(docname.split("/"), Path(env.srcdir))
 
 
 def read_how_to_links(app, docname, source):
     """Keep the how-to articles a situation page's front matter names."""
     fm = front_matter(source[0])
-    if is_situation(docname.split("/"), fm):
+    parts = sections.as_level_path(docname.split("/"), Path(app.env.srcdir))
+    if is_situation(parts, fm):
         how_to_links_on(app.env)[docname] = how_to_names(fm) or []
 
 
@@ -154,11 +175,15 @@ def situations_naming(env, docname: str) -> tuple[str, ...]:
         return listed.index(page) if page in listed else len(listed)
 
     def order(situation: str) -> tuple[int, int, str, int, str]:
-        level = level_of(situation)
+        level = level_of(situation, env)
+        section = section_of_page(situation, env)
         group = situation.rpartition("/")[0]
         return (
             LEVELS.index(level),
-            place(f"{level}/{HOME}/index", f"{group}/index"),
+            place(
+                f"{section}/index" if section else f"{level}/{HOME}/index",
+                f"{group}/index",
+            ),
             group,
             place(f"{group}/index", situation),
             situation,
@@ -328,8 +353,8 @@ def link_item(transform, target: str, docname: str) -> nodes.list_item:
         refwarn=True,
         refdoc=docname,
     )
-    level = level_of(target)
-    if level and level != level_of(docname):
+    level = level_of(target, transform.env)
+    if level and level != level_of(docname, transform.env):
         paragraph += nodes.Text(" ")
         paragraph += level_badge(transform, level)
     return nodes.list_item("", paragraph)

@@ -23,6 +23,20 @@ A language repository's `AGENTS.md` links this page and does not restate it. It 
 
 Each level has up to five categories, each a directory directly under the level: `how-to`, `grammar`, `writing`, `vocabulary` and `topics`. There are no others. A Situation page is a page type inside Topics, not a category: it sits in a topics group next to the packs of its field (ADR 6). `ol validate` checks the menu these make (see `CONTEXT.md`, Menu).
 
+## Sections
+
+A language repository may hold a section beside the levels, such as the citizenship test pages (ADR 7). It declares each one in `open-language.yml`, by its directory, with the title the sidebar shows:
+
+```yaml
+sections:
+  citizenship:
+    title: Citizenship test
+```
+
+The root toctree lists `<section>/index` after the levels and before the Glossary and Contributing, in the order the sections are declared. The section index has the title as its H1, prose, and a hidden toctree of its group indexes with a card for each. Each group holds the pages, `<section>/<group>/<name>.md`. A section page is a topics page: a word pack, or a Situation page when its front matter has `how-to:`. It is read as B1 wherever a level matters and takes no running number. Its label is `(<section>-<name>)=`, a group index's `(<section>-<group>-index)=` and the section index's `(<section>-index)=`. Its track is addressed `<section>/topics/<name>`.
+
+Code that needs to know about sections reads them through `ol.sections`: `declared` gives each section's title by its directory, `config_problems` what is wrong with the key, `section_of` the section a page belongs to, `level_of` the level a page counts as, `as_level_path` a section page's path as the topics path it is checked as, `page_label` and `track_address` the label and track address a section page takes, and `is_section_label` whether a label has a section page's shape. `ol.authoring.labels.is_page_label` says whether a link's label may name a wanted page, at a level or in a section.
+
 ## File names
 
 - The file name of a published article never changes. Links depend on it. A track does not: its `:track:` gives its own name.
