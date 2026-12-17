@@ -28,7 +28,7 @@ Nothing about the citizenship test is written into the engine. Another language,
 
 The root toctree may list `<section>/index` after the levels and before the Glossary and Contributing, in the order `open-language.yml` declares the sections, and the sidebar shows each section below B2 and above the Glossary. A declared section's directory is not an error. A directory listed in the root toctree that is not declared is an error that says how to declare it.
 
-A section index has the section's title as its H1, prose, and a hidden toctree that lists the index of each group, `<group>/index`, followed by a card for each group. Its opening may run longer than a category index's three sentences, as it introduces the whole section. A group index works like a topics group index: one or two sentences and a toctree of its pages.
+A section index has the section's title as its H1, `menu_style: group` in its front matter so the sidebar draws it as a top-level group like a level, prose, and a hidden toctree that lists the index of each group, `<group>/index`, followed by a card for each group. Its opening may run longer than a category index's three sentences, as it introduces the whole section. A group index works like a topics group index: one or two sentences and a toctree of its pages.
 
 ### Section pages are topics pages read as B1
 

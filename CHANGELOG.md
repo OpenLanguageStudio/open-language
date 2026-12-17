@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-17
+
+### Fixed
+
+- A section index needs `menu_style: group` in its front matter, so the sidebar draws the section as a top-level group like a level rather than as a plain collapsible entry. `ol check` fails a section index without it with `menu: a section index needs 'menu_style: group' in its front matter`. `ol templates section-index.md` is the section index template, and carries it.
+
 ### Added
 
 - Writing rule OL-W40: translations are direct. An English translation renders the target-language words as closely as natural English allows, never a different word or phrase chosen as more usual in English.
