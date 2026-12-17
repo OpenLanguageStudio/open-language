@@ -222,7 +222,7 @@ def wanted_pages(workspace: Path, files: Iterable[Path]) -> dict[str, list[str]]
         Each wanted label, in order, mapped to the names of the pages that link
         to it, in order.
     """
-    from ol.authoring.labels import PAGE_LABEL, label_index, near_label
+    from ol.authoring.labels import is_page_label, label_index, near_label
     from ol.authoring.validate import split_frontmatter
 
     labels = label_index(workspace)
@@ -236,7 +236,7 @@ def wanted_pages(workspace: Path, files: Iterable[Path]) -> dict[str, list[str]]
         for _line, _text, label in label_links(body):
             if (
                 label not in labels
-                and PAGE_LABEL.fullmatch(label)
+                and is_page_label(label, workspace)
                 and near_label(label, labels) is None
             ):
                 wanted.setdefault(label, set()).add(docname)

@@ -1283,7 +1283,14 @@ def check_article(rep, body, fm, ctype, spec, context):
         if opening and opening[0].kind == "paragraph" and not _no_lead(ctype)
         else None
     )
-    check_terms(rep, blocks, title, load_terms(context["workspace"]), lead)
+    check_terms(
+        rep,
+        blocks,
+        title,
+        load_terms(context["workspace"]),
+        lead,
+        context["workspace"],
+    )
     if fm is not None and SIDEBAR_KEY in fm:
         rep.error(
             f"front matter has {SIDEBAR_KEY}: on-this-page navigation shows on "
@@ -1365,8 +1372,12 @@ def _check_overview_toctree(rep, blocks):
         )
 
 
-def check_category_index(rep, body, offset=0):
+def check_category_index(rep, body, offset=0, section=False):
     """A category index opens with one to three plain sentences.
+
+    A section index (``ol.sections``) introduces a part of the Coursebook
+    beside the levels, so its opening has no upper limit. It still opens with
+    at least one sentence.
 
     The opening is the paragraphs before the first H2, or before the toctree
     when that comes first. After it the index may give an overview in H2
@@ -1386,7 +1397,7 @@ def check_category_index(rep, body, offset=0):
         if block.kind == "paragraph":
             count += len(sentences(plain(block.text)))
     limit = COMMON["index_max_sentences"]
-    if not 1 <= count <= limit:
+    if count < 1 or (count > limit and not section):
         rep.error(
             f"the page opens with {count} sentences before its first section or "
             f"toctree (it has 1 to {limit}): say what its articles have in common",

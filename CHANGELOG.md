@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-17
+
+### Added
+
+- Sections beside the levels (ADR 7). A language repository declares them in `open-language.yml`, each by its directory with the title the sidebar shows: `sections: {citizenship: {title: Citizenship test}}`. The engine holds nothing specific to any one section.
+- The root toctree may list `<section>/index` after the levels and before the Glossary and Contributing, in the order the sections are declared, and the sidebar shows each below B2 and above the Glossary. A Glossary or Contributing entry above a section fails with `menu: top-level page 'glossary' comes before 'citizenship/index': move it below the last section`. A section index has the section's title as its H1, prose, and a hidden toctree of its group indexes with a card for each. Its opening may be longer than a category index's three sentences. A directory the root toctree lists that is not declared is a menu error that says how to declare it, and so is a `sections:` key that is not a mapping of names to titles.
+- Every page under a declared section is checked as a topics page: a word pack, or a Situation page when it has `how-to:`. Wherever a check needs a level, a section page counts as B1. It needs no running number in its file name (`OL-S87` does not apply).
+- `ol check`, `ol validate` and `ol wanted` read the pages of every declared section. A section page is labelled `<section>-<name>`, a group index `<section>-<group>-index` and the section index `<section>-index`, and a link to a section label no page has yet is a wanted page.
+- A section page's track is addressed `<section>/topics/<name>`, such as `citizenship/topics/elections`. Any other address is warned about (`OL-A22`).
+- The docs build builds a section like any directory, and Related articles groups its pages with the topics pages.
+
+A repository that declares no section is checked as before. Content valid under 0.38.0 stays valid.
+
 ## [0.38.0] - 2026-12-17
 
 ### Changed

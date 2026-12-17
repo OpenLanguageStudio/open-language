@@ -11,6 +11,12 @@ vocabulary, topics. Nothing else goes in the menu. Situation pages have no
 category of their own: they sit in the topics groups, next to the word packs of
 their field.
 
+A repository may declare sections beside the levels in ``open-language.yml``
+(``ol.sections``). The root toctree lists each one's ``<section>/index`` after
+the levels and before the Glossary and Contributing, in the order they are
+declared. A section index has the section's
+title as its H1, and its hidden toctree lists the section's group indexes.
+
 The sidebar names the categories, and no toctree numbers its entries: the
 course is not read in a line, so the menu never says first, second, third.
 
@@ -24,7 +30,8 @@ import re
 from pathlib import Path
 
 from ol.levels import LEVELS
-from ol.workspace import ROOT_EXCLUDES
+from ol.sections import config_problems, declared
+from ol.workspace import CONFIG_FILE, ROOT_EXCLUDES
 
 CATEGORY_NAMES = {
     "how-to": "How to",
@@ -198,7 +205,7 @@ def _single_toctree(problems: dict[str, list[str]], rel: str, body: str):
 
 
 def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
-    """Check the root toctree and return the levels it lists."""
+    """Check the root toctree and return the levels and sections it lists."""
     rel = "index.md"
     index = workspace / rel
     errors = problems.setdefault(rel, [])
@@ -211,6 +218,8 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
     entries = _single_toctree(problems, rel, body)
     if entries is None:
         return set()
+    sections = list(declared(workspace))
+    listed_sections: list[str] = []
     if ":hidden:" not in _options(body)[0]:
         errors.append(
             "menu: the toctree of the Introduction page is hidden: add :hidden:"
@@ -253,8 +262,44 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
                     "move it below the last level"
                 )
                 back_page = None
+            if listed_sections:
+                errors.append(
+                    f"menu: '{entry}' comes after '{listed_sections[-1]}/index': "
+                    "list the sections after the levels"
+                )
             listed.append(level)
             first_level = first_level or entry
+        elif len(parts) == 2 and parts[1] == "index" and parts[0] in sections:
+            section = parts[0]
+            if not (workspace / section / "index.md").is_file():
+                errors.append(f"menu: '{entry}' has no page {target}.md: remove it")
+                continue
+            if listed_sections and sections.index(section) < sections.index(
+                listed_sections[-1]
+            ):
+                errors.append(
+                    f"menu: '{entry}' comes after '{listed_sections[-1]}/index': "
+                    f"list the sections in the order {CONFIG_FILE} declares them, "
+                    f"{', '.join(sections)}"
+                )
+            if back_page:
+                errors.append(
+                    f"menu: top-level page '{back_page}' comes before '{entry}': "
+                    "move it below the last section"
+                )
+                back_page = None
+            listed_sections.append(section)
+            first_level = first_level or entry
+        elif (
+            len(parts) == 2
+            and parts[1] == "index"
+            and (workspace / parts[0] / "index.md").is_file()
+        ):
+            errors.append(
+                f"menu: '{entry}' is not a level or a section: declare "
+                f"{parts[0]}/ under 'sections:' in {CONFIG_FILE}, with its title, "
+                "or remove it"
+            )
         elif len(parts) == 1 and target in MENU_PAGES:
             if target in OPTIONAL_PAGES and not (workspace / f"{target}.md").is_file():
                 errors.append(f"menu: '{entry}' has no page {target}.md: remove it")
@@ -291,7 +336,55 @@ def _check_root(problems: dict[str, list[str]], workspace: Path) -> set[str]:
         errors.append(
             f"menu: list the top-level pages in the order {', '.join(MENU_PAGES)}"
         )
-    return set(listed)
+    return set(listed) | set(listed_sections)
+
+
+def check_section_index(
+    problems: dict[str, list[str]], workspace: Path, section: str, title: str
+):
+    """Check a section index: its H1, and a hidden toctree of group indexes.
+
+    Args:
+        problems: The errors so far, by file.
+        workspace: The language repository's root.
+        section: The section's directory.
+        title: The section's title in ``open-language.yml``.
+    """
+    rel = f"{section}/index.md"
+    index = workspace / section / "index.md"
+    errors = problems.setdefault(rel, [])
+    body = index.read_text(encoding="utf-8")
+    h1 = re.search(r"^# (.+?)\s*$", body, re.M)
+    if not h1 or h1.group(1) != title:
+        found = f"'{h1.group(1)}'" if h1 else "no H1"
+        errors.append(
+            f"menu: the H1 of a section index is the section's title in "
+            f"{CONFIG_FILE}, '{title}' (found {found})"
+        )
+    entries = _single_toctree(problems, rel, body)
+    if entries is None:
+        return
+    if ":hidden:" not in _options(body)[0]:
+        errors.append(
+            "menu: the toctree of a section page is hidden: add :hidden:, its "
+            "cards show it"
+        )
+    seen: set[str] = set()
+    for entry in entries:
+        target = _target(entry)
+        parts = target.split("/")
+        if len(parts) != 2 or parts[1] != "index":
+            errors.append(
+                f"menu: '{entry}' is not a group index: a section lists only the "
+                "index of each of its groups, <group>/index, remove it"
+            )
+            continue
+        if not (workspace / section / f"{target}.md").is_file():
+            errors.append(f"menu: '{entry}' has no page {section}/{target}.md")
+            continue
+        if target in seen:
+            errors.append(f"menu: '{entry}' is listed twice: remove the second one")
+        seen.add(target)
 
 
 def _check_level(problems: dict[str, list[str]], workspace: Path, level: str):
@@ -379,8 +472,11 @@ def _check_numbering(problems: dict[str, list[str]], workspace: Path):
         workspace: The language repository's root.
     """
     pages = [*sorted(workspace.glob("*.md"))]
+    sections = declared(workspace)
     for directory in sorted(workspace.iterdir()):
-        if directory.is_dir() and _LEVEL_DIR.fullmatch(directory.name):
+        if directory.is_dir() and (
+            _LEVEL_DIR.fullmatch(directory.name) or directory.name in sections
+        ):
             pages += sorted(directory.rglob("*.md"))
     for page in pages:
         if page.name in ROOT_EXCLUDES:
@@ -435,4 +531,28 @@ def check_menu(workspace: Path) -> dict[str, list[str]]:
                 )
         _check_level(problems, workspace, d.name)
         _check_category_names(problems, workspace, d.name)
+    for problem in config_problems(workspace):
+        problems.setdefault(CONFIG_FILE, []).append(f"menu: {problem}")
+    for section, title in declared(workspace).items():
+        d = workspace / section
+        if not d.is_dir():
+            continue
+        rel = f"{section}/index.md"
+        if not (d / "index.md").is_file():
+            problems.setdefault(rel, []).append(
+                f"menu: {section}/ has no index.md: add the section index, "
+                f"with the H1 '{title}'"
+            )
+            continue
+        if _orphan((d / "index.md").read_text(encoding="utf-8")):
+            problems.setdefault(rel, []).append(
+                "menu: marked 'orphan: true': remove it and list "
+                f"{section}/index in the top-level index.md toctree"
+            )
+        if section not in listed:
+            problems.setdefault(rel, []).append(
+                f"menu: {section}/index is not in the top-level index.md "
+                "toctree: list it there, after the levels and before the Glossary"
+            )
+        check_section_index(problems, workspace, section, title)
     return {rel: errors for rel, errors in problems.items() if errors}

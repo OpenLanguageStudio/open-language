@@ -57,6 +57,7 @@ from pathlib import Path
 
 import yaml
 
+from ol import sections
 from ol.authoring import (
     codes,
     labels,
@@ -74,7 +75,6 @@ from ol.authoring.glossary import check_glossary_page
 from ol.authoring.specs_data import SPECS
 from ol.authoring.wanted import page_links
 from ol.blocks import Block, BlockFormatError, BlockReader, Box, Refusal
-from ol.levels import LEVELS
 from ol.workspace import find_workspace, page_path
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
@@ -203,7 +203,9 @@ def infer_context(path: Path, workspace: Path | None):
     """Infer (workspace, level, page type) from <workspace>/<level>/<category>/...
 
     The page type is the category, except that a page under topics/ whose
-    front matter has a ``how-to:`` list is a situation page.
+    front matter has a ``how-to:`` list is a situation page. A page of a
+    section ``open-language.yml`` declares is read as a topics page of
+    ``ol.sections.SECTION_LEVEL``.
 
     The workspace, when not given, is the nearest folder above the file that
     holds open-language.yml.
@@ -212,6 +214,7 @@ def infer_context(path: Path, workspace: Path | None):
     parts = page_path(path, ws) if ws else None
     if parts is None:
         return ws, None, None
+    parts = sections.as_level_path(parts, ws)
     level = parts[0] if len(parts) > 1 else None
     category = parts[1] if len(parts) > 2 else None
     if category is not None and category not in CATEGORIES:
@@ -357,6 +360,23 @@ def check_audio_block(rep: Report, block: Block, ctype: str | None):
         )
 
 
+def first_label(page: str, workspace: Path | None) -> str:
+    """The label a page gets when it is first written.
+
+    Args:
+        page: The page's name, such as ``citizenship/federal-states/berlin``.
+        workspace: The language repository's root, which declares the sections.
+
+    Returns:
+        The label: ``citizenship-berlin`` for a page of a section, the page's
+        path joined by hyphens for any other.
+    """
+    parts = page.split("/")
+    if sections.section_of(parts, workspace):
+        return sections.page_label(parts)
+    return labels.label_of(page)
+
+
 def check_label(rep: Report, body: str, path: Path, workspace: Path | None, offset=0):
     """The page has one label, above its title, that no other page has.
 
@@ -371,7 +391,7 @@ def check_label(rep: Report, body: str, path: Path, workspace: Path | None, offs
         return
     found = labels.page_label(body)
     if found is None:
-        wanted = labels.label_of(page_name(path, workspace))
+        wanted = first_label(page_name(path, workspace), workspace)
         rep.error(
             f"the page has no label: put '({wanted})=' on the line above its title, "
             "its path when it is first written, and never change it",
@@ -426,7 +446,7 @@ def check_doc_links(
     for line, text, page in page_links(body, docname, offset):
         known = [label for label, names in index.items() if page in names]
         if known or (workspace / f"{page}.md").is_file():
-            label = known[0] if known else labels.label_of(page)
+            label = known[0] if known else first_label(page, workspace)
             rep.error(
                 f"line {line}: a link by path to {page}: link a page by its label, "
                 f"[{text or '...'}](#{label}), which stays when the page moves",
@@ -436,7 +456,7 @@ def check_doc_links(
             rep.error(
                 f"line {line}: a link by path to {page}, which does not exist: link "
                 f"a page not written yet by the label it will have, "
-                f"[{text or '...'}](#{labels.label_of(page)})",
+                f"[{text or '...'}](#{first_label(page, workspace)})",
                 code="OL-L5",
             )
     for line_no, line in unfenced_lines(body, offset):
@@ -450,7 +470,7 @@ def check_doc_links(
                         rule="OL-W17",
                     )
                 continue
-            if label in own or not labels.PAGE_LABEL.fullmatch(label):
+            if label in own or not labels.is_page_label(label, workspace):
                 continue
             near = labels.near_label(label, index)
             if near:
@@ -1080,7 +1100,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         rep,
         fm if isinstance(fm, dict) else None,
         workspace,
-        own[0] if own and own[0] in LEVELS else None,
+        sections.level_of(own, workspace),
     )
     fm_dict = fm if isinstance(fm, dict) else None
     links = related_links(body, path, workspace, offset)
@@ -1093,6 +1113,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     check_disclosures(rep, body, offset)
 
     parts = page_path(path, workspace) if workspace else None
+    section = sections.section_of(parts, workspace)
     config = language_config(workspace)
     found = standard.check_article(
         rep,
@@ -1103,7 +1124,8 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         {
             "language": config.get("language"),
             "translation_headers": config.get("translation_headers") or [],
-            "level": parts[0] if parts else None,
+            "level": sections.level_of(parts, workspace)
+            or (parts[0] if parts else None),
             "workspace": workspace,
             "offset": offset,
             "path": path,
@@ -1146,7 +1168,11 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     # english filename rule
     if spec.get("english_filename") and re.search(r"[äöüß]", path.stem):
         rep.error("filename must be English kebab-case (found umlaut/ß)", code="OL-S86")
-    if spec.get("numbered_filename") and not re.search(r"-\d+$", path.stem):
+    if (
+        spec.get("numbered_filename")
+        and not section
+        and not re.search(r"-\d+$", path.stem)
+    ):
         rep.error(
             f"filename '{path.stem}' needs a running number (at-the-beach-1): "
             "the next article on the same theme continues it",
@@ -1165,6 +1191,8 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         for block in blocks:
             check_audio_block(rep, block, ctype)
             tags.check_block_tags(rep, block, track_tags)
+            if section:
+                check_section_track(rep, block, section)
         if ctype == situations.PAGE_TYPE:
             situations.check_situation_tracks(rep, len(blocks))
 
@@ -1173,6 +1201,27 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     check_label(rep, body, path, workspace, offset)
 
     return rep
+
+
+def check_section_track(rep: Report, block: Block, section: str):
+    """A section page's track is addressed ``<section>/topics/<name>``.
+
+    Args:
+        rep: The page's report.
+        block: One of the page's audio-examples blocks.
+        section: The section the page belongs to.
+    """
+    if block.address is None:
+        return
+    if block.level != section or block.category != sections.CATEGORY:
+        name = block.page.rsplit("/", 1)[-1]
+        rep.warn(
+            f"audio-examples (line {block.line}): :track: {block.address} is not "
+            f"a track of the {section} section: a section page's track is "
+            f"{section}/{sections.CATEGORY}/<name>, such as "
+            f"{sections.track_address(section, name)}",
+            code="OL-A22",
+        )
 
 
 def validate_index(path: Path, ctype: str | None, workspace: Path | None) -> Report:
@@ -1187,7 +1236,9 @@ def validate_index(path: Path, ctype: str | None, workspace: Path | None) -> Rep
     # title rules: no CEFR level in category/subcategory index titles
     h1s = headings(body, 1)
     is_level_index = (
-        workspace is not None and path.resolve().parent.parent == workspace.resolve()
+        workspace is not None
+        and path.resolve().parent.parent == workspace.resolve()
+        and path.parent.name not in sections.declared(workspace)
     )
     if h1s and not is_level_index and re.match(r"^[ABC][12]\b", h1s[0]):
         rep.error(
@@ -1213,7 +1264,14 @@ def validate_index(path: Path, ctype: str | None, workspace: Path | None) -> Rep
     if is_level_index:
         standard.check_level_index(rep, body, path.parent.name, offset, fm)
     else:
-        standard.check_category_index(rep, body, offset)
+        standard.check_category_index(
+            rep,
+            body,
+            offset,
+            section=workspace is not None
+            and path.resolve().parent.parent == workspace.resolve()
+            and path.parent.name in sections.declared(workspace),
+        )
     if not entries:
         rep.error("toctree is empty", code="OL-I3")
     directory = path.parent

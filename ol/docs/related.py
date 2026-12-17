@@ -25,6 +25,7 @@ and a page still holding it stops the build.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from docutils import nodes
 from sphinx.errors import ExtensionError
@@ -32,6 +33,7 @@ from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
 
+from ol import sections
 from ol.authoring.menu import CATEGORY_NAMES
 from ol.authoring.related import DIRECTIVE, KEY
 from ol.authoring.situations import front_matter
@@ -332,7 +334,7 @@ def kind_of(env, docname: str) -> str:
     """
     if is_situation_page(env, docname):
         return SITUATIONS
-    parts = docname.split("/")
+    parts = sections.as_level_path(docname.split("/"), Path(env.srcdir))
     if len(parts) >= 3 and parts[0] in LEVELS and parts[1] in CATEGORY_NAMES:
         return parts[1]
     return ""

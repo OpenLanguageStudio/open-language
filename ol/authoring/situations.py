@@ -111,14 +111,19 @@ def situation_pages(workspace: Path | None) -> list[tuple[str, dict]]:
     """
     if workspace is None:
         return []
+    from ol import sections
+
+    homes = [workspace / level / HOME for level in LEVELS]
+    homes += [workspace / section for section in sections.declared(workspace)]
     found = []
-    for level in LEVELS:
-        for path in sorted((workspace / level / HOME).rglob("*.md")):
+    for home in homes:
+        for path in sorted(home.rglob("*.md")):
             parts = path.relative_to(workspace).with_suffix("").parts
-            if not in_home(parts):
+            checked = sections.as_level_path(parts, workspace)
+            if not in_home(checked):
                 continue
             fm = _front_matter(path)
-            if is_situation(parts, fm):
+            if is_situation(checked, fm):
                 found.append(("/".join(parts), fm))
     return found
 
@@ -158,8 +163,11 @@ def check_how_to_front_matter(rep, fm: dict | None, path: Path, workspace: Path 
             f"situation names {low} to {high})",
             code="OL-F12",
         )
+    from ol import sections
+
     parts = page_path(path, workspace) if workspace else None
-    own = LEVELS.index(parts[0]) if parts and parts[0] in LEVELS else None
+    level = sections.level_of(parts, workspace)
+    own = LEVELS.index(level) if level else None
     for name in names:
         bits = name.split("/")
         if len(bits) < 3 or bits[1] != "how-to" or bits[0] not in LEVELS:
