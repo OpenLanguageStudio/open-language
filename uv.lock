@@ -661,7 +661,7 @@ dev = [
     { name = "pytest", specifier = ">=9.1" },
     { name = "pytest-cov", specifier = ">=7.0" },
     { name = "ruff", specifier = ">=0.14" },
-    { name = "sphinx-daisyui", specifier = ">=0.5,<0.6" },
+    { name = "sphinx-daisyui", specifier = ">=0.6,<0.7" },
 ]
 
 [[package]]
@@ -1117,7 +1117,7 @@ wheels = [
 
 [[package]]
 name = "sphinx-daisyui"
-version = "0.5.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils" },
@@ -1126,9 +1126,9 @@ dependencies = [
     { name = "sphinx" },
     { name = "sphinxcontrib-serializinghtml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d6/bb/f3813ec696b2614574256f680f7b4e4a183963ba8f97af6640947f7d5cc3/sphinx_daisyui-0.5.0.tar.gz", hash = "sha256:3e61043477d2c8cc6e1ab17eab637778f38ad0041995cba61706871c49d9cd4e", size = 131834, upload-time = "2026-12-15T17:59:08.226Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/71/2cec0e435c36b0eae914539e9156243471e8a371dc7ea224b409941cf0dd/sphinx_daisyui-0.6.0.tar.gz", hash = "sha256:22f7705a192dea117b18d53c8156c1b9891bb6ad21539d8024c429ce7e4b113b", size = 134322, upload-time = "2026-12-16T20:29:29.103Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3e/d7/e27294f3f0e929a9a8437c5671cedfc10e77804e75f964914f67438417e8/sphinx_daisyui-0.5.0-py3-none-any.whl", hash = "sha256:aae4fb32dd9057ecbfb9fa9f029f6dafc77d6c7c30285f152adf71347059b25c", size = 132935, upload-time = "2026-12-15T17:59:07.047Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/57/5333715251d10b4805849714687b772ef432270b5a3944df75176620044f/sphinx_daisyui-0.6.0-py3-none-any.whl", hash = "sha256:65b1e063f6e9e4d5932e40028d8d83533eeda4438486a674d73724a78f2a1132", size = 135601, upload-time = "2026-12-16T20:29:27.49Z" },
 ]
 
 [[package]]
