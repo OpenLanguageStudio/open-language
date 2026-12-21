@@ -220,21 +220,6 @@ def test_a_keyword_only_in_a_table_cell_passes_on_a_how_to_page(tmp_path):
     assert errors(tmp_path, "how-to", text) == []
 
 
-@pytest.mark.parametrize(
-    "keyword",
-    ["präteritum", "hat gemacht"],
-    ids=["header cell", "body cell"],
-)
-def test_a_keyword_only_in_a_table_cell_passes_on_a_vocabulary_page(tmp_path, keyword):
-    """A vocabulary page has no prose, so its keywords live in its table."""
-    text = fixture("vocabulary").replace(
-        'keywords: "german, a1, vocabulary, regular verbs"',
-        f'keywords: "german, a1, vocabulary, regular verbs, {keyword}"',
-        1,
-    )
-    assert errors(tmp_path, "vocabulary", text) == []
-
-
 def test_a_disclosure_line_fails(tmp_path):
     text = fixture("how-to").replace(
         "Strangers and customers get the formal greeting.",

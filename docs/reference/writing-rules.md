@@ -152,7 +152,10 @@ notices and example translations. No stock openers ("Learn how to…", "After th
 **OL-W28.** Claims about third parties (exams, employers, stores, platforms) are hedged.
 
 **OL-W29.** Every phrase in `keywords` appears on the page, in a body sentence or a table cell.
-Teaching takes precedence over search ranking.
+Teaching takes precedence over search ranking. A word pack is exempt: a vocabulary pack
+(`<level>/vocabulary/`) or a topics pack (a page under `<level>/topics/` without `how-to:`). Its
+keywords are what a learner searches for, such as "german reflexive verbs", and the pack has no
+prose to hold them. A Situation page keeps the rule, like every other page.
 
 **OL-W30.** Give tracks to the presenters they suit where possible, and never write a first-person
 line that clashes with what a presenter's profile says (an engineer who doesn't understand
