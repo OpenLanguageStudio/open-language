@@ -221,18 +221,23 @@ def test_a_keyword_only_in_a_table_cell_passes_on_a_how_to_page(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "keyword",
-    ["präteritum", "hat gemacht"],
-    ids=["header cell", "body cell"],
+    ("category", "keywords"),
+    [
+        ("vocabulary", "german, a1, vocabulary, regular verbs"),
+        ("topics", "german, a1, topics, family"),
+    ],
 )
-def test_a_keyword_only_in_a_table_cell_passes_on_a_vocabulary_page(tmp_path, keyword):
-    """A vocabulary page has no prose, so its keywords live in its table."""
-    text = fixture("vocabulary").replace(
-        'keywords: "german, a1, vocabulary, regular verbs"',
-        f'keywords: "german, a1, vocabulary, regular verbs, {keyword}"',
+def test_a_pack_keyword_that_is_not_on_the_page_passes(tmp_path, category, keywords):
+    """A word pack is exempt from OL-W29: its keywords are search terms."""
+    page = fixture(category)
+    assert "german reflexive verbs" not in page.lower()
+    text = page.replace(
+        f'keywords: "{keywords}"',
+        f'keywords: "{keywords}, german reflexive verbs"',
         1,
     )
-    assert errors(tmp_path, "vocabulary", text) == []
+    assert text != page
+    assert errors(tmp_path, category, text) == []
 
 
 def test_a_disclosure_line_fails(tmp_path):

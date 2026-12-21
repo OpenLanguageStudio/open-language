@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.39.3] - 2026-12-21
+
+### Changed
+
+- Writing rule OL-W29 no longer applies to word packs. A vocabulary pack, or a topics pack (a page under `topics/` without `how-to:`), may list keywords that do not appear on the page: they are what a learner searches for, such as "german reflexive verbs", and a pack has no prose to hold them. A Situation page and every other page type keep the rule. The page standard says the same. Content valid under 0.39.2 stays valid.
+
 ## [0.39.2] - 2026-12-21
 
 ### Changed
