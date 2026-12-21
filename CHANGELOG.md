@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The development environment allows sphinx-daisyui 0.6 (`sphinx-daisyui>=0.6,<0.7`) and moves to 0.6.0
+
 ## [0.39.1] - 2026-12-17
 
 ### Fixed
