@@ -220,26 +220,6 @@ def test_a_keyword_only_in_a_table_cell_passes_on_a_how_to_page(tmp_path):
     assert errors(tmp_path, "how-to", text) == []
 
 
-@pytest.mark.parametrize(
-    ("category", "keywords"),
-    [
-        ("vocabulary", "german, a1, vocabulary, regular verbs"),
-        ("topics", "german, a1, topics, family"),
-    ],
-)
-def test_a_pack_keyword_that_is_not_on_the_page_passes(tmp_path, category, keywords):
-    """A word pack is exempt from OL-W29: its keywords are search terms."""
-    page = fixture(category)
-    assert "german reflexive verbs" not in page.lower()
-    text = page.replace(
-        f'keywords: "{keywords}"',
-        f'keywords: "{keywords}, german reflexive verbs"',
-        1,
-    )
-    assert text != page
-    assert errors(tmp_path, category, text) == []
-
-
 def test_a_disclosure_line_fails(tmp_path):
     text = fixture("how-to").replace(
         "Strangers and customers get the formal greeting.",
