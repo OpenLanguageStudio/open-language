@@ -31,7 +31,7 @@ written into rendered HTML are escaped through docutils or Jinja, never built by
 interpolation. Secrets never appear in code, fixtures or version control.
 
 ### Article VI — Documentation
-Public changes ship their docs in the same pull request: the README and `CHANGELOG.md`.
+Public changes ship their docs in the same pull request: the README and a changelog file in `changelog.d/`.
 Docstrings and code comments follow
 [`docs/contributing/standards/code-documentation.md`](docs/contributing/standards/code-documentation.md), and
 the README's quickstart follows
@@ -89,7 +89,7 @@ text-to-speech libraries.
 ### Article XII — Compatibility
 Language repositories pin a tagged version. A change that makes an article or block valid
 today fail tomorrow is a breaking change: it bumps the minor version while the package is
-below 1.0, and its CHANGELOG entry says what an author has to change.
+below 1.0, and its changelog entry says what an author has to change.
 
 ### Article XIII — Stack norms
 Python 3.13 and newer, uv-managed, built with hatchling. Ruff is the linter and formatter,
@@ -109,7 +109,7 @@ Read at planning and review; applies to every change.
   `.github/workflows/ci.yml`), and never falls on the code a change touches.
 - `ruff check` and `ruff format --check` pass.
 - The package builds, and the built wheel installs and runs `ol --help`.
-- Every public change updates the README and `CHANGELOG.md` in the same pull request.
+- Every public change updates the README and adds a file to `changelog.d/` in the same pull request.
 
 ## Non-negotiables
 

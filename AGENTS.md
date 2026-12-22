@@ -42,9 +42,10 @@ See `docs/agents/domain.md`.
 ## Releasing
 
 1. In a pull request, set the new version with `uv version <X.Y.Z>` (never edit
-   `pyproject.toml` alone, because `uv.lock` records it too) and move the entries
-   under `## [Unreleased]` in `CHANGELOG.md` into a new `## [X.Y.Z] - <date>`
-   section. Merge it.
+   `pyproject.toml` alone, because `uv.lock` records it too) and collect the files in
+   `changelog.d/` into a new `## [X.Y.Z] - <date>` section of `CHANGELOG.md` with
+   `uvx --from "scriv[toml]==1.8.2" scriv collect --version X.Y.Z`, which deletes them.
+   Merge it.
 2. Tag the merge commit on `main` as `vX.Y.Z` and push the tag.
 3. `.github/workflows/release.yml` checks that the tag is on `main`, matches the
    version and has a changelog section, runs the tests, builds the package and
@@ -56,6 +57,10 @@ version while the package is below 1.0.
 
 ## Rules for changes
 
+- Record each change as a file in `changelog.d/` (`scriv create`, or a Markdown file named
+  `<yyyymmdd>_<hhmmss>_<short-name>.md` with one `### Added`, `### Changed`, `### Deprecated`,
+  `### Removed`, `### Fixed` or `### Security` heading and a bullet saying what changed for
+  the user). Never edit `CHANGELOG.md` for a change: the release collects the files.
 - A check ships with a test in `ol/tests/` that breaks the fixture article or a sample
   block and asserts the check's error. A check nobody has seen fail is not trusted.
 - Every finding names its check. A check that enforces a writing rule passes its ID,

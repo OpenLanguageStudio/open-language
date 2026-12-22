@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+<!-- scriv-insert-here -->
+
 ## [0.39.3] - 2026-12-21
 
 ### Changed
