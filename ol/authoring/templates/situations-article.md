@@ -83,7 +83,8 @@ phrasing from keywords at least once.}}
      voicemail). Text messages are a dialogue.
      TRACK: a topics track of this level, named for the scene, without the
      group: a1/topics/at-a-party (ol validate warns about another address).
-     A dialogue has 6 to 20 lines. The first presenter listed is the person
+     A dialogue has 6 to 20 lines at A1 and A2, 6 to 24 at B1, 6 to 32
+     at B2, 6 to 40 at C1 and C2. The first presenter listed is the person
      the scene follows: they speak the spoken title and appear on the right.
      A blank line ends an exchange.
      Write natural speech AT THE LEVEL: only the grammar and words of this

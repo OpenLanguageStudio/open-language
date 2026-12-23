@@ -305,7 +305,17 @@ types:
     # The track modes a scene is written in, and how many tracks a page has.
     modes: [dialogue, correspondence, passage]
     max_tracks: 2
-    dialogue_lines: [6, 20]
+    # How many lines a dialogue has, by the level in the page's path. A higher
+    # level's scenes run at a natural pace: disputes, negotiations, debates.
+    # default holds for a page with no level in its path.
+    dialogue_lines:
+      default: [6, 20]
+      a1: [6, 20]
+      a2: [6, 20]
+      b1: [6, 24]
+      b2: [6, 32]
+      c1: [6, 40]
+      c2: [6, 40]
     listen_bullets: [2, 4]
     listen_bullet_max_words: 30
 

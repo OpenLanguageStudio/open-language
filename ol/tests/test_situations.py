@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from test_standard import FIXTURES, PATHS, errors, fixture, report, repository
 
+from ol.authoring.situations import dialogue_lines
 from ol.authoring.validate import infer_context, validate_file
 
 SITUATION = "a1/topics/people-and-relationships/at-a-party.md"
@@ -132,9 +133,81 @@ BROKEN = {
             "lina: Ich auch, seit einer Woche.\n: Me too, for a week.\n",
             "",
         ),
-        "the dialogue has 4 lines (a scene has 6 to 20)",
+        "the dialogue has 4 lines (a scene at A1 has 6 to 20)",
     ),
 }
+
+
+def situation_at_level(level: str, lines: int) -> str:
+    """The situation fixture moved to ``level``, with a dialogue of ``lines`` lines."""
+    text = fixture("situations")
+    start = text.index("roman: Hallo! Ich bin Roman.")
+    end = text.index(":::\n\n## What to listen for")
+    speakers = ("roman", "lina")
+    dialogue = "".join(
+        f"{speakers[i % 2]}: Satz {i + 1}.\n: Sentence {i + 1}.\n" for i in range(lines)
+    )
+    text = text[:start] + dialogue + text[end:]
+    return (
+        text.replace("a1/topics/", f"{level}/topics/")
+        .replace("(a1-topics-", f"({level}-topics-")
+        .replace("german, a1,", f"german, {level},")
+    )
+
+
+def level_errors(root: Path, level: str, lines: int) -> list[str]:
+    root.mkdir()
+    repository(root)
+    page = root / SITUATION.replace("a1/", f"{level}/", 1)
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(situation_at_level(level, lines), encoding="utf-8")
+    report = validate_file(page, root)
+    return [m for lvl, m in report.items if lvl == "ERROR"]
+
+
+DIALOGUE_LINES = {
+    "a1": (6, 20),
+    "a2": (6, 20),
+    "b1": (6, 24),
+    "b2": (6, 32),
+}
+"""The dialogue range at each level the course has."""
+
+
+@pytest.mark.parametrize("level", DIALOGUE_LINES)
+def test_a_dialogue_at_its_level_bounds_is_green(tmp_path, level):
+    low, high = DIALOGUE_LINES[level]
+    for lines in (low, high):
+        found = level_errors(tmp_path / str(lines), level, lines)
+        assert not [m for m in found if "the dialogue has" in m], found
+
+
+@pytest.mark.parametrize("level", DIALOGUE_LINES)
+def test_a_dialogue_outside_its_level_bounds_is_red(tmp_path, level):
+    low, high = DIALOGUE_LINES[level]
+    for lines in (low - 1, high + 1):
+        found = level_errors(tmp_path / str(lines), level, lines)
+        expected = (
+            f"the dialogue has {lines} lines "
+            f"(a scene at {level.upper()} has {low} to {high})"
+        )
+        assert any(expected in m for m in found), found
+
+
+@pytest.mark.parametrize(
+    ("page", "expected"),
+    [
+        ("a1/topics/people-and-relationships/at-a-party", (6, 20)),
+        ("a2/topics/people-and-relationships/at-a-party", (6, 20)),
+        ("b1/topics/work/a-job-interview", (6, 24)),
+        ("b2/topics/work/asking-for-a-pay-rise", (6, 32)),
+        ("c1/topics/society/a-radio-debate", (6, 40)),
+        ("c2/topics/society/a-radio-debate", (6, 40)),
+        ("topics/at-a-party", (6, 20)),
+    ],
+)
+def test_the_dialogue_range_follows_the_level_in_the_path(page, expected):
+    assert dialogue_lines(page) == expected
 
 
 @pytest.mark.parametrize("case", BROKEN)
