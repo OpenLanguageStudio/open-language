@@ -352,6 +352,20 @@ def track_address(page: str) -> str:
     return f"{parts[0]}/{HOME}/{parts[-1]}"
 
 
+def dialogue_lines(page: str) -> tuple[int, int]:
+    """The fewest and most lines a situation's dialogue has at the page's level.
+
+    The level is the first part of the page's name, as in every address. A
+    page with no level there takes the default range.
+
+    Args:
+        page: The page's name, such as ``b2/topics/work/asking-for-a-pay-rise``.
+    """
+    ranges = SPEC["dialogue_lines"]
+    low, high = ranges.get(page.split("/")[0], ranges["default"])
+    return low, high
+
+
 def check_situation_track(rep, block, where: str):
     """A situation's track is a scene: a dialogue, correspondence or passage.
 
@@ -376,11 +390,12 @@ def check_situation_track(rep, block, where: str):
             code="OL-A13",
         )
     if block.mode == "dialogue":
-        low, high = SPEC["dialogue_lines"]
+        low, high = dialogue_lines(block.page)
         if not low <= len(block.examples) <= high:
+            at = f" at {parts[0].upper()}" if parts[0] in LEVELS else ""
             rep.error(
-                f"{where}: the dialogue has {len(block.examples)} lines (a scene "
-                f"has {low} to {high})",
+                f"{where}: the dialogue has {len(block.examples)} lines (a scene"
+                f"{at} has {low} to {high})",
                 code="OL-A14",
             )
 
