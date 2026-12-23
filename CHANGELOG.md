@@ -4,6 +4,13 @@
 
 <!-- scriv-insert-here -->
 
+## [0.39.4] - 2026-12-23
+
+### Changed
+
+- A change to the package is now recorded as a file in `changelog.d/` instead of a line under `## [Unreleased]` in `CHANGELOG.md`, so two pull requests no longer edit the same file. The release pull request collects the files into the new version's section.
+- A Situation page's dialogue may be longer at higher levels: 6 to 20 lines at A1 and A2, as before, 6 to 24 at B1, 6 to 32 at B2, and 6 to 40 at C1 and C2. The level comes from the page's path. A page with no level in its path keeps 6 to 20. The error for a dialogue outside its range now names the level.
+
 ## [0.39.3] - 2026-12-21
 
 ### Changed
