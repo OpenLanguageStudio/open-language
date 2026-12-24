@@ -84,8 +84,11 @@ def label_of(docname: str) -> str:
 def page_label(body: str) -> tuple[int, str] | None:
     """The label above a page's title, with its line in ``body``.
 
-    The label is the last target before the H1, with only blank lines between
-    them.
+    The label is the last target before the H1, with only blank lines and
+    HTML comments between them. A bend for the title, such as
+    ``<!-- OL-S1 bent: reason -->``, stands on the line above the H1, so it
+    may stand between the label and the title. The build removes it, and the
+    label goes to the title.
 
     Args:
         body: The page's Markdown, without its front matter.
@@ -94,12 +97,20 @@ def page_label(body: str) -> tuple[int, str] | None:
         The line number (from 1) and the label, or None when the title has none.
     """
     found = None
+    in_comment = False
     for number, line in enumerate(body.splitlines(), 1):
+        text = line.strip()
+        if in_comment:
+            in_comment = "-->" not in text
+            continue
+        if text.startswith("<!--"):
+            in_comment = "-->" not in text[4:]
+            continue
         if line.startswith("# "):
             return found
         if m := LABEL_LINE.match(line):
             found = (number, m[1])
-        elif line.strip():
+        elif text:
             found = None
     return None
 

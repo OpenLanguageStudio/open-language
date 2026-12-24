@@ -52,6 +52,24 @@ class TestRelatedArticles:
         found = errors(tmp_path, listing(source, *labels))
         assert any(expected in m for m in found), found
 
+    @pytest.mark.parametrize(
+        "comment",
+        [
+            "<!-- OL-S1 bent: the title needs its six words -->\n",
+            "<!-- OL-S1 bent: the title\n     needs its six words -->\n",
+        ],
+    )
+    def test_a_label_with_a_comment_before_its_title_is_a_page(
+        self, tmp_path, source, comment
+    ):
+        page = tmp_path / "a1/grammar/other/sein.md"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(
+            f"(a1-grammar-other-sein)=\n{comment}# Page\n", encoding="utf-8"
+        )
+        text = listing(source, "a1-grammar-other-sein", "a1-grammar-cases-nominativ")
+        assert errors(tmp_path, text) == []
+
     def test_an_entry_is_held_to_the_subcategory_rule(self, tmp_path, source):
         write_page(tmp_path, "a1/grammar/articles/negativartikel.md")
         found = errors(tmp_path, listing(source, "a1-grammar-articles-negativartikel"))
