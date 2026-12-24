@@ -623,6 +623,31 @@ _STOCK_OPENER = re.compile(
 )
 
 
+def gerund(verb: str) -> str:
+    """The -ing form of an English verb: say, introduce, get, lie."""
+    if verb.endswith("ie"):
+        return verb[:-2] + "ying"
+    if verb.endswith("e") and not verb.endswith(("ee", "ye", "oe")):
+        return verb[:-1] + "ing"
+    if re.fullmatch(r"[^aeiou]*[aeiou][bdgmnprt]", verb):
+        return verb + verb[-1] + "ing"
+    return verb + "ing"
+
+
+def title_phrases(title: str) -> list[str]:
+    """The page's own title phrase, and its -ing form, as they may recur in prose.
+
+    A How to title is a second-person phrase ("Say how you feel") and the lead
+    reuses it as the page's keyword, so its "you" is not reader address.
+    """
+    words = re.sub(r"[*_`]", "", title).strip().split()
+    if not words:
+        return []
+    phrase = " ".join(words)
+    ing_form = " ".join([gerund(words[0].lower()), *words[1:]])
+    return [phrase, ing_form]
+
+
 def check_direct_address(rep: Report, body: str, offset: int = 0):
     """OL-W27: body prose does not address the reader.
 
@@ -630,8 +655,9 @@ def check_direct_address(rep: Report, body: str, offset: int = 0):
     checks. Admonitions, example translations and glosses legitimately keep
     "you" (it is the English of du/Sie), and generic "you" describing real
     German use is allowed, so a whole-file sweep would be all false positives.
+    The page's own title phrase, reused in the lead, is not reader address.
     """
-    m = re.search(r"^# [^\n]+\n+", body, re.M)
+    m = re.search(r"^# ([^\n]+)\n+", body, re.M)
     if not m:
         return
     lead, depth, first = [], 0, None
@@ -662,7 +688,7 @@ def check_direct_address(rep: Report, body: str, offset: int = 0):
             rule="OL-W27",
             line=first,
         )
-    elif _SECOND_PERSON.search(text):
+    elif _SECOND_PERSON.search(without_title(text, m.group(1))):
         # WARN, not ERROR: generic "you" describing real German use is allowed, and
         # a lead may legitimately quote the word ("two words for *you*") or an
         # article title ("builds on introducing yourself"). A human decides.
@@ -673,6 +699,13 @@ def check_direct_address(rep: Report, body: str, offset: int = 0):
             rule="OL-W27",
             line=first,
         )
+
+
+def without_title(text: str, title: str) -> str:
+    """``text`` with every occurrence of the page's title phrase removed."""
+    for phrase in title_phrases(title):
+        text = re.sub(rf"\b{re.escape(phrase)}\b", " ", text, flags=re.I)
+    return text
 
 
 EXTERNAL_SECTION = re.compile(
