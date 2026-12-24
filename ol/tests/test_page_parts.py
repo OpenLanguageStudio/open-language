@@ -451,6 +451,38 @@ def test_a_link_to_a_page_of_another_level_with_the_same_name_is_wanted(tmp_path
     }
 
 
+def test_a_link_to_a_section_anchor_of_another_page_is_not_wanted(tmp_path):
+    write(
+        tmp_path,
+        "a1/grammar/verbs/modal-verbs",
+        "(a1-grammar-verbs-modal-verbs)=\n# Modal verbs\n\nThe lead.\n\n"
+        "(a1-grammar-verbs-modal-verbs-can)=\n## Can\n\nAbility.\n",
+    )
+    write(
+        tmp_path,
+        "a1/how-to/ask",
+        "# Ask\n\nSee [can](#a1-grammar-verbs-modal-verbs-can).\n",
+    )
+    assert wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md"))) == {}
+
+
+def test_a_label_in_code_is_no_target(tmp_path):
+    write(
+        tmp_path,
+        "a1/grammar/verbs/modal-verbs",
+        "(a1-grammar-verbs-modal-verbs)=\n# Modal verbs\n\n"
+        "```\n(a1-grammar-verbs-modal-verbs-must)=\n```\n",
+    )
+    write(
+        tmp_path,
+        "a1/how-to/ask",
+        "# Ask\n\nSee [must](#a1-grammar-verbs-modal-verbs-must).\n",
+    )
+    assert wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md"))) == {
+        "a1-grammar-verbs-modal-verbs-must": ["a1/how-to/ask"]
+    }
+
+
 def test_a_link_to_an_anchor_on_the_page_is_not_wanted(tmp_path):
     write(tmp_path, "a1/how-to/greet", "# Greet\n\n[x](#formal-or-casual).\n")
     assert wanted_pages(tmp_path, sorted(tmp_path.rglob("*.md"))) == {}
