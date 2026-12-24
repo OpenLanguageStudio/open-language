@@ -35,3 +35,16 @@ def test_text_between_the_label_and_the_title_drops_the_label():
 
 def test_a_label_inside_a_comment_is_no_label():
     assert page_label("<!--\n(a1-x-y)=\n-->\n# Title\n") is None
+
+
+def test_text_after_a_comment_on_its_line_drops_the_label():
+    assert page_label("(a1-x-y)=\n<!-- OL-S1 bent: reason --> Text.\n# Title\n") is None
+
+
+def test_an_empty_comment_closes_on_its_own_line():
+    assert page_label("(a1-x-y)=\n<!-->\n# Title\n") == (1, "a1-x-y")
+
+
+def test_a_second_label_after_a_comment_is_the_label():
+    body = "(a1-x-y)=\n<!-- OL-S1 bent: reason -->\n(a1-x-z)=\n# Title\n"
+    assert page_label(body) == (3, "a1-x-z")

@@ -100,11 +100,15 @@ def page_label(body: str) -> tuple[int, str] | None:
     in_comment = False
     for number, line in enumerate(body.splitlines(), 1):
         text = line.strip()
+        if not in_comment and text.startswith("<!--"):
+            in_comment, text = True, text[2:]
         if in_comment:
-            in_comment = "-->" not in text
-            continue
-        if text.startswith("<!--"):
-            in_comment = "-->" not in text[4:]
+            _, end, rest = text.partition("-->")
+            if not end:
+                continue
+            in_comment = False
+            if rest.strip():
+                found = None
             continue
         if line.startswith("# "):
             return found
