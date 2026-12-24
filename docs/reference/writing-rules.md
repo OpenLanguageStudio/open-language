@@ -147,7 +147,11 @@ rewritten.
 **OL-W26.** No em dash in any text a reader or a platform sees.
 
 **OL-W27.** Body prose does not address the reader ("you"). Direct address is limited to
-notices and example translations. No stock openers ("Learn how to…", "After this page…").
+notices and example translations. A page's own title phrase, reused in its prose, is not
+reader address: English How to titles are second-person phrases (*Say how you feel*,
+*Introduce yourself*), and the lead reuses the title as the page's main keyword. On *Say how
+you feel*, "To say how you feel in English, ..." is allowed; "You can say ..." is not. No stock
+openers ("Learn how to…", "After this page…").
 
 **OL-W28.** Claims about third parties (exams, employers, stores, platforms) are hedged.
 

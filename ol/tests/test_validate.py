@@ -710,3 +710,43 @@ def test_an_examples_box_still_names_one_presenter(tmp_path, source):
     box = FIRST_BOX.replace(":presenters: emilia", ":presenters: emilia, deniz")
     found = errors(tmp_path, source.replace(FIRST_BOX, box, 1))
     assert any("names one presenter" in msg for msg in found), found
+
+
+def lead_findings(title: str, lead: str) -> list[str]:
+    from ol.authoring.validate import Report, check_direct_address
+
+    rep = Report(Path("page.md"))
+    check_direct_address(rep, f"# {title}\n\n{lead}\n\n## Phrases\n")
+    return [text for _, text in rep.items if text.startswith("OL-W27")]
+
+
+@pytest.mark.parametrize(
+    "lead",
+    [
+        "To say how you feel in English, start with *I feel*.",
+        "Saying how you feel starts with *I feel*.",
+    ],
+)
+def test_the_title_phrase_in_the_lead_is_not_reader_address(lead):
+    assert lead_findings("Say how you feel", lead) == []
+
+
+def test_the_gerund_of_a_title_ending_in_e_is_not_reader_address():
+    assert (
+        lead_findings("Introduce yourself", "Introducing yourself takes a name.") == []
+    )
+
+
+@pytest.mark.parametrize(
+    "lead",
+    [
+        "You can say *I feel* and an adjective.",
+        "To say how you feel, you use *I feel*.",
+    ],
+)
+def test_other_you_in_a_lead_with_the_title_phrase_is_still_flagged(lead):
+    assert len(lead_findings("Say how you feel", lead)) == 1
+
+
+def test_you_in_a_lead_is_flagged_when_the_title_has_none():
+    assert len(lead_findings("Definite Articles", "You use *der* for men.")) == 1
