@@ -4,6 +4,16 @@
 
 <!-- scriv-insert-here -->
 
+## [0.40.0] - 2026-12-24
+
+### Added
+
+- Check OL-S108: every row of a pipe table has one cell for each column of its header. The Markdown parser fills a short row with empty cells and drops the cells past the header, so a missing or extra `|` used to move a row's forms into the wrong columns without any error. A cell is left empty, `| |`, where its form does not exist, and a `|` inside a cell is written `\|`. A table that passed under 0.39.5 with a row of the wrong length now fails.
+
+### Fixed
+
+- A page's label is found when a bend comment, such as `<!-- OL-S1 bent: reason -->`, stands between the label and the title. Related articles (OL-L8) no longer reports such a page's label as the label of no page, and OL-L1 no longer reports the page as having no label. A comment over several lines counts as well. Text between the label and the title, on a line of its own or after a comment, still leaves the title without one.
+
 ## [0.39.5] - 2026-12-24
 
 ### Fixed
