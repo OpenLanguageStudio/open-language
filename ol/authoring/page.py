@@ -166,10 +166,11 @@ def _directive(token: Token, line: int) -> Block:
         return Block("code", line, token.content)
     block = Block("directive", line, token.content, name=m[1], arg=m[2].strip())
     if m[1] not in _NOT_PROSE and not block.examples:
-        lines = token.content.splitlines()
-        while lines and _OPTION.match(lines[0]):
-            lines.pop(0)
-        block.children = parse("\n".join(lines) + "\n", line)
+        lines = token.content.split("\n")
+        options = 0
+        while options < len(lines) and _OPTION.match(lines[options]):
+            options += 1
+        block.children = parse("\n".join(lines[options:]), line + options)
     return block
 
 
@@ -188,7 +189,9 @@ def parse(body: str, offset: int = 0) -> list[Block]:
         The blocks, in page order.
     """
     tokens = _PARSER.parse(body)
-    lines = body.splitlines()
+    # The parser splits lines at "\n" alone, after turning "\r\n" and "\r"
+    # into "\n", and its line numbers count them that way.
+    lines = re.sub(r"\r\n?", "\n", body).split("\n")
     blocks: list[Block] = []
     i = 0
     while i < len(tokens):

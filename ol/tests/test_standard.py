@@ -13,7 +13,15 @@ from pathlib import Path
 import pytest
 
 from ol.authoring.labels import label_of
-from ol.authoring.page import parse, plain, sections, sentences, word_count
+from ol.authoring.page import (
+    parse,
+    plain,
+    sections,
+    sentences,
+    walk,
+    word_count,
+    written_cells,
+)
 from ol.authoring.specs_data import SPECS
 from ol.authoring.validate import TEMPLATES_DIR, validate_file
 
@@ -1688,8 +1696,24 @@ def test_a_row_in_a_grammar_table_is_counted_too(tmp_path):
 
 
 def test_a_pipe_written_inside_a_cell_is_not_a_new_cell():
-    from ol.authoring.page import written_cells
-
     assert written_cells("| {stack}`sagen \\| to say` | hat gesagt | sagte |") == 3
     assert written_cells("{stack}`sagen \\| to say` | hat gesagt | sagte") == 3
     assert written_cells("| a | | c |") == 3
+
+
+def test_a_row_inside_a_directive_names_its_own_line():
+    body = ":::{tab-item} Formal\n:sync: formal\n\n| A | B |\n|---|---|\n| 1 |\n:::\n"
+    table = next(b for b in walk(parse(body)) if b.kind == "table")
+    assert table.widths == [(6, 1)]
+
+
+def test_line_numbers_count_only_newlines():
+    body = "a\u2028b\n\n| A | B |\n|---|---|\n| 1 |\n"
+    table = next(b for b in parse(body) if b.kind == "table")
+    assert table.widths == [(5, 1)]
+
+
+def test_an_indented_row_without_outer_pipes_is_counted():
+    body = "  A | B\n  ---|---\n  1 | 2 | 3\n"
+    table = next(b for b in parse(body) if b.kind == "table")
+    assert table.widths == [(3, 3)]
