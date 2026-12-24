@@ -576,6 +576,14 @@ def check_table(rep, block, ctype, translation_headers):
             "put a translation under its phrase with the stack role",
             code="OL-S59",
         )
+    for line, cells in block.widths:
+        if cells != columns:
+            rep.error(
+                f"line {line}: the row has {cells} cells and the header {columns}: "
+                "every row has a cell for each column, an empty one where a form "
+                "does not exist, and a '|' inside a cell is written '\\|'",
+                code="OL-S108",
+            )
     for cell in block.header:
         if translation_headers.search(plain(cell)):
             rep.error(

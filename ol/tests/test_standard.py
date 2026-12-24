@@ -13,7 +13,15 @@ from pathlib import Path
 import pytest
 
 from ol.authoring.labels import label_of
-from ol.authoring.page import parse, plain, sections, sentences, word_count
+from ol.authoring.page import (
+    parse,
+    plain,
+    sections,
+    sentences,
+    walk,
+    word_count,
+    written_cells,
+)
 from ol.authoring.specs_data import SPECS
 from ol.authoring.validate import TEMPLATES_DIR, validate_file
 
@@ -1659,3 +1667,53 @@ def test_a_track_inside_an_h3_section_is_red(tmp_path):
     text = h3_tracks("### With *wer*", "track-wer", "Text.", "### With *wo*", "Text.")
     found = errors(tmp_path, "grammar", text)
     assert any("OL-W9" in m and "its H2 or H3 section" in m for m in found), found
+
+
+SHORT_ROW = "| {stack}`sagen \\| to say` | sagte |"
+LONG_ROW = "| {stack}`sagen \\| to say` | | hat gesagt | sagte |"
+
+
+@pytest.mark.parametrize(("row", "cells"), [(SHORT_ROW, 2), (LONG_ROW, 4)])
+def test_a_row_with_a_cell_too_few_or_too_many_is_red(tmp_path, row, cells):
+    text = fixture("vocabulary").replace(
+        "| {stack}`sagen \\| to say` | hat gesagt | sagte |", row, 1
+    )
+    found = errors(tmp_path, "vocabulary", text)
+    assert any(
+        msg.startswith(f"OL-S108: line 15: the row has {cells} cells and the header 3")
+        for msg in found
+    ), found
+
+
+def test_a_row_in_a_grammar_table_is_counted_too(tmp_path):
+    text = fixture("grammar").replace(
+        "| Accusative | **den** | die | das | die |",
+        "| Accusative | **den** | die | das |",
+        1,
+    )
+    found = errors(tmp_path, "grammar", text)
+    assert any("the row has 4 cells and the header 5" in msg for msg in found), found
+
+
+def test_a_pipe_written_inside_a_cell_is_not_a_new_cell():
+    assert written_cells("| {stack}`sagen \\| to say` | hat gesagt | sagte |") == 3
+    assert written_cells("{stack}`sagen \\| to say` | hat gesagt | sagte") == 3
+    assert written_cells("| a | | c |") == 3
+
+
+def test_a_row_inside_a_directive_names_its_own_line():
+    body = ":::{tab-item} Formal\n:sync: formal\n\n| A | B |\n|---|---|\n| 1 |\n:::\n"
+    table = next(b for b in walk(parse(body)) if b.kind == "table")
+    assert table.widths == [(6, 1)]
+
+
+def test_line_numbers_count_only_newlines():
+    body = "a\u2028b\n\n| A | B |\n|---|---|\n| 1 |\n"
+    table = next(b for b in parse(body) if b.kind == "table")
+    assert table.widths == [(5, 1)]
+
+
+def test_an_indented_row_without_outer_pipes_is_counted():
+    body = "  A | B\n  ---|---\n  1 | 2 | 3\n"
+    table = next(b for b in parse(body) if b.kind == "table")
+    assert table.widths == [(3, 3)]
