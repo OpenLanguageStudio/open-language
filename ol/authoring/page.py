@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from markdown_it import MarkdownIt
+from markdown_it.rules_block.table import escapedSplit
 from markdown_it.token import Token
 from mdit_py_plugins.colon_fence import colon_fence_plugin
 from mdit_py_plugins.deflist import deflist_plugin
@@ -47,6 +48,13 @@ class Block:
     items: list[str] = field(default_factory=list)
     header: list[str] = field(default_factory=list)
     rows: list[list[str]] = field(default_factory=list)
+    widths: list[tuple[int, int]] = field(default_factory=list)
+    """Each body row of a table, as its line and the cells written on it.
+
+    The parser fills a short row with empty cells and drops the cells past the
+    header's, so ``rows`` always has the header's width. ``widths`` keeps what
+    the source says.
+    """
     children: list[Block] = field(default_factory=list)
 
     def is_directive(self, name: str, arg: str | None = None) -> bool:
@@ -96,7 +104,28 @@ def _inline(token: Token) -> str:
     return " ".join(token.content.split())
 
 
-def _table(tokens: list[Token], line: int) -> Block:
+def written_cells(line: str) -> int:
+    """How many cells a pipe table row is written with.
+
+    Cells are split at each ``|`` that is not escaped as ``\\|``, and a pipe
+    at the start or end of the row opens or closes it, as the Markdown parser
+    reads a row.
+
+    Args:
+        line: One row of a pipe table, as written.
+
+    Returns:
+        The number of cells.
+    """
+    cells = escapedSplit(line.strip())
+    if cells and cells[0] == "":
+        cells.pop(0)
+    if cells and cells[-1] == "":
+        cells.pop()
+    return len(cells)
+
+
+def _table(tokens: list[Token], line: int, lines: list[str], offset: int) -> Block:
     block = Block("table", line)
     row: list[str] = []
     in_header = False
@@ -114,6 +143,9 @@ def _table(tokens: list[Token], line: int) -> Block:
                 block.header = row
             else:
                 block.rows.append(row)
+        if token.type == "tr_open" and not in_header and token.map:
+            first = token.map[0]
+            block.widths.append((offset + first + 1, written_cells(lines[first])))
     return block
 
 
@@ -156,6 +188,7 @@ def parse(body: str, offset: int = 0) -> list[Block]:
         The blocks, in page order.
     """
     tokens = _PARSER.parse(body)
+    lines = body.splitlines()
     blocks: list[Block] = []
     i = 0
     while i < len(tokens):
@@ -174,7 +207,7 @@ def parse(body: str, offset: int = 0) -> list[Block]:
             end = _consume(tokens, i)
         elif token.type == "table_open":
             end = _consume(tokens, i)
-            blocks.append(_table(tokens[i:end], line))
+            blocks.append(_table(tokens[i:end], line, lines, offset))
         elif token.type in ("bullet_list_open", "ordered_list_open"):
             end = _consume(tokens, i)
             blocks.append(_list(tokens[i:end], line))
