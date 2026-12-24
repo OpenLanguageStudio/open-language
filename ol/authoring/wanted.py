@@ -211,8 +211,9 @@ def label_links(body: str, offset: int = 0) -> list[tuple[int, str, str]]:
 def wanted_pages(workspace: Path, files: Iterable[Path]) -> dict[str, list[str]]:
     """Every wanted page, by the label it will have, with the pages that link to it.
 
-    A missing label that looks like a typo for one that exists is a broken
-    link, not a wanted page, and is left out.
+    A label that stands above a section of a page, not only above its title,
+    exists. A missing label that looks like a typo for one that exists is a
+    broken link, not a wanted page, and is left out.
 
     Args:
         workspace: The language repository's root.
@@ -222,10 +223,10 @@ def wanted_pages(workspace: Path, files: Iterable[Path]) -> dict[str, list[str]]
         Each wanted label, in order, mapped to the names of the pages that link
         to it, in order.
     """
-    from ol.authoring.labels import is_page_label, label_index, near_label
+    from ol.authoring.labels import is_page_label, near_label, targets
     from ol.authoring.validate import split_frontmatter
 
-    labels = label_index(workspace)
+    labels = targets(workspace)
     wanted: dict[str, set[str]] = {}
     for path in files:
         parts = page_path(path, workspace)

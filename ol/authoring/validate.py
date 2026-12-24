@@ -443,6 +443,7 @@ def check_doc_links(
     docname = page_name(path, workspace)
     index = labels.label_index(workspace)
     own = {label for label, names in index.items() if docname in names}
+    existing = labels.targets(workspace)
     for line, text, page in page_links(body, docname, offset):
         known = [label for label, names in index.items() if page in names]
         if known or (workspace / f"{page}.md").is_file():
@@ -462,7 +463,7 @@ def check_doc_links(
     for line_no, line in unfenced_lines(body, offset):
         for m in labels.LABEL_LINK.finditer(line):
             text, label = m[1], m[2]
-            if label in index:
+            if label in existing:
                 if not text.strip():
                     rep.warn(
                         f"line {line_no}: the link to {label} has no text: give "
@@ -472,7 +473,7 @@ def check_doc_links(
                 continue
             if label in own or not labels.is_page_label(label, workspace):
                 continue
-            near = labels.near_label(label, index)
+            near = labels.near_label(label, existing)
             if near:
                 rep.error(
                     f"line {line_no}: broken link to {label}, did you mean {near}?",

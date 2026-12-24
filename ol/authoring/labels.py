@@ -154,6 +154,39 @@ def label_index(workspace: Path) -> dict[str, list[str]]:
     return _index(workspace.resolve(), stamp)
 
 
+@lru_cache(maxsize=8)
+def read_targets(workspace: Path, stamp: tuple) -> frozenset[str]:
+    """Every target in a language repository, read once for each ``stamp``."""
+    from ol.authoring.components import unfenced_lines
+
+    found = set()
+    for page in pages(workspace):
+        for line in unfenced_lines(_body(page[1].read_text(encoding="utf-8"))):
+            if m := LABEL_LINE.match(line[1]):
+                found.add(m[1])
+    return frozenset(found)
+
+
+def targets(workspace: Path) -> frozenset[str]:
+    """Every label a link can go to: each page's label and each section's.
+
+    A page's label stands above its title; a section's stands above a heading
+    further down, as in ``(a1-grammar-verbs-modal-verbs-can)=``. A link to
+    either goes somewhere, so neither is a wanted page. A target in a code
+    block is not one. The set is read again whenever a page changes.
+
+    Args:
+        workspace: The language repository's root.
+
+    Returns:
+        The labels.
+    """
+    stamp = tuple(
+        (docname, path.stat().st_mtime_ns) for docname, path in pages(workspace)
+    )
+    return read_targets(workspace.resolve(), stamp)
+
+
 def _level(label: str) -> str | None:
     """The level a label names at its start, such as ``a1``, or None."""
     first = label.partition("-")[0]
