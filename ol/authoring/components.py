@@ -481,6 +481,19 @@ def check_nesting(rep, blocks: list[Block]):
             )
 
 
+def check_track_fences(rep, blocks: list[Block]):
+    """An audio-examples block opens with colons, never with backticks or tildes."""
+    for block in walk(blocks):
+        if block.is_directive("audio-examples") and not block.fence.startswith(":"):
+            rep.error(
+                f"line {block.line}: the audio-examples block opens with "
+                f"'{block.fence}': a track is read only from a block fenced with "
+                f"colons, so this one is never extracted; write it as "
+                f"':::{{audio-examples}}' and close it with ':::'",
+                code="OL-A24",
+            )
+
+
 def _is_notice(block: Block) -> bool:
     return block.kind == "directive" and (
         block.name in FREE_NOTICES or block.name in ("admonition", CULTURE_NOTE)
@@ -992,6 +1005,7 @@ def check_components(rep, body: str, page: Page, offset: int = 0, card_limits=No
     check_hidden(rep, blocks)
     check_directives(rep, blocks, page)
     check_nesting(rep, blocks)
+    check_track_fences(rep, blocks)
     check_notices(rep, blocks, page)
     check_bold_labels(rep, blocks)
     check_level_badges(rep, body, page, offset)

@@ -809,3 +809,27 @@ def test_a_backtick_directive_inside_a_colon_directive_is_not_nesting(tmp_path):
     tip = ":::{note}\nRead this.\n\n```{tip}\nA short aside.\n```\n:::\n\n"
     found = errors(tmp_path, "grammar", before(SECTION_2, tip)(fixture("grammar")))
     assert with_codes(found, "OL-C48") == []
+
+
+def fenced_with(fence: str):
+    """A breaker that rewrites the page's first audio-examples block with ``fence``."""
+
+    def rewrite(text: str) -> str:
+        box = AUDIO_BOX.search(text)[0]
+        body = box[len(":::{audio-examples}") : -len(":::\n")]
+        return text.replace(box, f"{fence}{{audio-examples}}{body}{fence}\n", 1)
+
+    return rewrite
+
+
+@pytest.mark.parametrize("fence", ["```", "~~~"])
+def test_a_track_fenced_with_backticks_or_tildes_is_red(tmp_path, fence):
+    found = errors(tmp_path, "grammar", fenced_with(fence)(fixture("grammar")))
+    [lost] = with_codes(found, "OL-A24")
+    assert f"opens with '{fence}'" in lost
+    assert "write it as ':::{audio-examples}'" in lost
+
+
+def test_a_track_fenced_with_colons_raises_no_backtick_error(tmp_path):
+    found = errors(tmp_path, "grammar", fixture("grammar"))
+    assert with_codes(found, "OL-A24") == []
