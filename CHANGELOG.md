@@ -4,6 +4,12 @@
 
 <!-- scriv-insert-here -->
 
+## [0.42.0] - 2026-12-25
+
+### Added
+
+- Check OL-A24: an `audio-examples` block opens and closes with colons, `:::{audio-examples}` and `:::`. A block fenced with backticks, `` ```{audio-examples} ``, or with tildes, draws on the page, but a track is read only from a block fenced with colons, so it was never extracted, had no audio, and no check reported it. A page that passed under 0.41.0 with such a block now fails.
+
 ## [0.41.0] - 2026-12-25
 
 ### Added
