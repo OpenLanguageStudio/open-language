@@ -45,7 +45,7 @@ OL-A20: {severity: error, summary: "A vocabulary or topics pack's track sets `:d
 OL-A21: {severity: warning, summary: "A situation's track is a topics track of its level, <level>/topics/<name>."}
 OL-A22: {severity: warning, summary: "A section page's track is a topics track of its section, <section>/topics/<name>."}
 OL-A23: {severity: error, summary: "An audio-examples block stands at the top level of the page, never inside another block."}
-OL-A24: {severity: error, summary: "An audio-examples block opens and closes with colons, `:::{audio-examples}`, never with backticks."}
+OL-A24: {severity: error, summary: "An audio-examples block opens and closes with colons, `:::{audio-examples}`, never with backticks or tildes."}
 
 OL-B1: {severity: error, summary: "A bend names a code `ol validate --list-codes` lists, or a writing rule."}
 OL-B2: {severity: error, summary: "A bend gives its reason."}

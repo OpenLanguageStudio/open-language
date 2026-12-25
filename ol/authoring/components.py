@@ -482,9 +482,9 @@ def check_nesting(rep, blocks: list[Block]):
 
 
 def check_track_fences(rep, blocks: list[Block]):
-    """An audio-examples block opens with colons, never with backticks."""
+    """An audio-examples block opens with colons, never with backticks or tildes."""
     for block in walk(blocks):
-        if block.is_directive("audio-examples") and block.fence.startswith("`"):
+        if block.is_directive("audio-examples") and not block.fence.startswith(":"):
             rep.error(
                 f"line {block.line}: the audio-examples block opens with "
                 f"'{block.fence}': a track is read only from a block fenced with "
