@@ -7,6 +7,7 @@ no error is raised at all.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -736,3 +737,63 @@ def test_a_footnote_is_still_refused_under_a_table(tmp_path):
     )
     found = errors(tmp_path, "grammar", text)
     assert any(m.startswith("OL-C3") and "a footnote" in m for m in found), found
+
+
+AUDIO_BOX = re.compile(r":::\{audio-examples\}.*?\n:::\n", re.S)
+
+
+def in_note(colons: str):
+    """A breaker that wraps the page's first audio-examples block in a note."""
+
+    def wrap(text: str) -> str:
+        box = AUDIO_BOX.search(text)[0]
+        return text.replace(box, f"{colons}{{note}}\nListen.\n\n{box}{colons}\n", 1)
+
+    return wrap
+
+
+def with_codes(found: list[str], code: str) -> list[str]:
+    return [m for m in found if m.startswith(f"{code}:")]
+
+
+def test_a_directive_opened_inside_another_with_the_same_fence_is_red(tmp_path):
+    found = errors(tmp_path, "grammar", in_note(":::")(fixture("grammar")))
+    [nested] = with_codes(found, "OL-C48")
+    assert "the audio-examples directive opens with ':::' inside the note" in nested
+    assert "open and close the note with '::::'" in nested
+
+
+def test_a_track_inside_a_note_with_the_same_fence_is_red(tmp_path):
+    found = errors(tmp_path, "grammar", in_note(":::")(fixture("grammar")))
+    [lost] = with_codes(found, "OL-A23")
+    assert "the audio-examples block sits inside the note" in lost
+
+
+def test_a_track_inside_a_note_with_a_longer_fence_is_red(tmp_path):
+    found = errors(tmp_path, "grammar", in_note("::::")(fixture("grammar")))
+    assert len(with_codes(found, "OL-A23")) == 1
+    assert with_codes(found, "OL-C48") == []
+
+
+def test_a_track_lost_beside_one_that_is_kept_is_still_red(tmp_path):
+    source = fixture("grammar")
+    box = AUDIO_BOX.search(source)[0]
+    nested = box.replace("bestimmter-artikel", "bestimmter-artikel-2", 1)
+    text = source.replace(
+        "## Summary", f":::{{note}}\nListen.\n\n{nested}:::\n\n## Summary", 1
+    )
+    found = errors(tmp_path, "grammar", text)
+    assert len(with_codes(found, "OL-C48")) == 1
+    assert len(with_codes(found, "OL-A23")) == 1
+
+
+def test_any_directive_inside_another_with_the_same_fence_is_red(tmp_path):
+    same = TWO_TABS.replace("::::", ":::")
+    found = errors(tmp_path, "how-to", how_to(same))
+    assert any("inside the tab-set" in m for m in with_codes(found, "OL-C48")), found
+
+
+def test_directives_nested_with_shorter_fences_raise_neither_code(tmp_path):
+    found = errors(tmp_path, "how-to", how_to(TWO_TABS))
+    assert with_codes(found, "OL-C48") == []
+    assert with_codes(found, "OL-A23") == []

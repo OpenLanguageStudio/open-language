@@ -448,6 +448,39 @@ def check_directives(rep, blocks: list[Block], page: Page):
             rep.error(f"{where}: {block.name} on this page: {why}", code="OL-C10")
 
 
+def nested_directives(blocks: list[Block]):
+    """Yield each directive inside another, with the directive straight around it."""
+    for outer in walk(blocks):
+        if outer.kind != "directive":
+            continue
+        for inner in outer.children:
+            if inner.kind == "directive":
+                yield outer, inner
+
+
+def check_nesting(rep, blocks: list[Block]):
+    """A directive inside another opens with a shorter fence, and holds no track."""
+    for outer, inner in nested_directives(blocks):
+        if inner.fence[:1] == outer.fence[:1] and len(inner.fence) >= len(outer.fence):
+            wider = outer.fence[0] * (len(inner.fence) + 1)
+            rep.error(
+                f"line {inner.line}: the {inner.name} directive opens with "
+                f"'{inner.fence}' inside the {outer.name} on line {outer.line}, "
+                f"which opens with '{outer.fence}': the {outer.name} ends at the "
+                f"closing fence of the {inner.name} and the page below is misread, "
+                f"so open and close the {outer.name} with '{wider}'",
+                code="OL-C48",
+            )
+        if inner.name == "audio-examples":
+            rep.error(
+                f"line {inner.line}: the audio-examples block sits inside the "
+                f"{outer.name} on line {outer.line}: a track is read only from "
+                f"the top level of the page, so this one is never extracted; "
+                f"move the block out of the {outer.name}",
+                code="OL-A23",
+            )
+
+
 def _is_notice(block: Block) -> bool:
     return block.kind == "directive" and (
         block.name in FREE_NOTICES or block.name in ("admonition", CULTURE_NOTE)
@@ -958,6 +991,7 @@ def check_components(rep, body: str, page: Page, offset: int = 0, card_limits=No
     check_markup(rep, body, page, offset)
     check_hidden(rep, blocks)
     check_directives(rep, blocks, page)
+    check_nesting(rep, blocks)
     check_notices(rep, blocks, page)
     check_bold_labels(rep, blocks)
     check_level_badges(rep, body, page, offset)
