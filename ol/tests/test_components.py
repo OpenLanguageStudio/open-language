@@ -797,3 +797,15 @@ def test_directives_nested_with_shorter_fences_raise_neither_code(tmp_path):
     found = errors(tmp_path, "how-to", how_to(TWO_TABS))
     assert with_codes(found, "OL-C48") == []
     assert with_codes(found, "OL-A23") == []
+
+
+def test_a_backtick_directive_inside_one_with_the_same_fence_is_red(tmp_path):
+    tip = "```{note}\nRead this.\n\n```{tip}\nA short aside.\n```\n```\n\n"
+    found = errors(tmp_path, "grammar", before(SECTION_2, tip)(fixture("grammar")))
+    assert any("inside the note" in m for m in with_codes(found, "OL-C48")), found
+
+
+def test_a_backtick_directive_inside_a_colon_directive_is_not_nesting(tmp_path):
+    tip = ":::{note}\nRead this.\n\n```{tip}\nA short aside.\n```\n:::\n\n"
+    found = errors(tmp_path, "grammar", before(SECTION_2, tip)(fixture("grammar")))
+    assert with_codes(found, "OL-C48") == []
