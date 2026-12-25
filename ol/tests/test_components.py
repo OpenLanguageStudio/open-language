@@ -809,3 +809,22 @@ def test_a_backtick_directive_inside_a_colon_directive_is_not_nesting(tmp_path):
     tip = ":::{note}\nRead this.\n\n```{tip}\nA short aside.\n```\n:::\n\n"
     found = errors(tmp_path, "grammar", before(SECTION_2, tip)(fixture("grammar")))
     assert with_codes(found, "OL-C48") == []
+
+
+def in_backticks(text: str) -> str:
+    """Rewrite the page's first audio-examples block with backtick fences."""
+    box = AUDIO_BOX.search(text)[0]
+    fenced = "```{audio-examples}" + box[len(":::{audio-examples}") : -len(":::\n")]
+    return text.replace(box, fenced + "```\n", 1)
+
+
+def test_a_track_fenced_with_backticks_is_red(tmp_path):
+    found = errors(tmp_path, "grammar", in_backticks(fixture("grammar")))
+    [lost] = with_codes(found, "OL-A24")
+    assert "opens with '```'" in lost
+    assert "write it as ':::{audio-examples}'" in lost
+
+
+def test_a_track_fenced_with_colons_raises_no_backtick_error(tmp_path):
+    found = errors(tmp_path, "grammar", fixture("grammar"))
+    assert with_codes(found, "OL-A24") == []
