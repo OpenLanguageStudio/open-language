@@ -56,6 +56,8 @@ class Block:
     the source says.
     """
     children: list[Block] = field(default_factory=list)
+    fence: str = ""
+    """The run of colons or backticks a directive opens with, such as ``:::``."""
 
     def is_directive(self, name: str, arg: str | None = None) -> bool:
         """Whether this is the directive ``name``, with ``arg`` when it is given."""
@@ -164,7 +166,14 @@ def _directive(token: Token, line: int) -> Block:
     m = _DIRECTIVE.fullmatch(token.info.strip())
     if not m:
         return Block("code", line, token.content)
-    block = Block("directive", line, token.content, name=m[1], arg=m[2].strip())
+    block = Block(
+        "directive",
+        line,
+        token.content,
+        name=m[1],
+        arg=m[2].strip(),
+        fence=token.markup,
+    )
     if m[1] not in _NOT_PROSE and not block.examples:
         lines = token.content.split("\n")
         options = 0

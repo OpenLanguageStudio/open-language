@@ -44,6 +44,7 @@ OL-A19: {severity: error, summary: "'The words' ends in the pack's track, after 
 OL-A20: {severity: error, summary: "A vocabulary or topics pack's track sets `:display: inline`."}
 OL-A21: {severity: warning, summary: "A situation's track is a topics track of its level, <level>/topics/<name>."}
 OL-A22: {severity: warning, summary: "A section page's track is a topics track of its section, <section>/topics/<name>."}
+OL-A23: {severity: error, summary: "An audio-examples block stands at the top level of the page, never inside another block."}
 
 OL-B1: {severity: error, summary: "A bend names a code `ol validate --list-codes` lists, or a writing rule."}
 OL-B2: {severity: error, summary: "A bend gives its reason."}
@@ -97,6 +98,7 @@ OL-C44: {severity: error, summary: "A scene holds its sentences and nothing else
 OL-C45: {severity: error, summary: "A scene is at most `scene_max_sentences` sentences and `scene_max_words` words."}
 OL-C46: {severity: error, summary: "A table cell that ends in a superscript digit has its note, a paragraph straight under the table that starts with the digit."}
 OL-C47: {severity: error, summary: "A note under a table starts with a digit that ends one of its cells, once."}
+OL-C48: {severity: error, summary: "A directive inside another opens with a shorter fence than the one around it, such as `:::` inside `::::`."}
 
 OL-F1: {severity: error, summary: "A page has YAML front matter."}
 OL-F2: {severity: error, summary: "The front matter parses."}
