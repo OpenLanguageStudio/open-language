@@ -46,6 +46,8 @@ OL-A21: {severity: warning, summary: "A situation's track is a topics track of i
 OL-A22: {severity: warning, summary: "A section page's track is a topics track of its section, <section>/topics/<name>."}
 OL-A23: {severity: error, summary: "An audio-examples block stands at the top level of the page, never inside another block."}
 OL-A24: {severity: error, summary: "An audio-examples block opens and closes with colons, `:::{audio-examples}`, never with backticks or tildes."}
+OL-A25: {severity: warning, summary: "Every sentence of a track or an examples box is within the level's `track_sentence_max_words`."}
+OL-A26: {severity: info, summary: "`wordlist_min_coverage` percent of a page's track words are on the level's word list or taught on the page.", anchor: title}
 
 OL-B1: {severity: error, summary: "A bend names a code `ol validate --list-codes` lists, or a writing rule."}
 OL-B2: {severity: error, summary: "A bend gives its reason."}

@@ -148,6 +148,17 @@ The stacked cell is written with the `stack` role: ``{stack}`Guten Morgen | Good
 
 Terms that are only a German word being taught, such as *der* or *Konjunktiv II* as the topic of its own article, are the subject of the page and are exempt on that page.
 
+### The language the learner hears
+
+The sentences in the language taught are what the learner listens to and repeats, so they are held to the level as well as the English prose is.
+
+- A sentence the learner hears is 13 words or fewer at A1, 16 at A2 and 20 at B1. B2 has no ceiling. This counts every sentence of a block that writes a track and of every `ol-examples` box. A dialogue line's presenter slug and every translation are left out, and a line break ends a sentence, so a letter's subject line and greeting each count on their own. The level is the page's, from its path; a section page counts as B1. [V: warning, `OL-A25`, one for each track or box]
+- When the language repository holds a word list for the page's level, at least 95% of the words in the page's tracks are on it, on a list of a lower level, or among the words the page teaches with the `stack` role. Without a list for the page's level nothing is measured. [V: information, `OL-A26`]
+
+A word list is a plain text file in the language repository named for its level, `wordlists/a1.txt`, `wordlists/a2.txt` and so on. Each line gives one word, or a word with its forms: on `gehen, geht, ging, gegangen` every word is listed. Blank lines and lines starting with `#` are skipped, and words compare in lower case. Nothing is reduced to its dictionary form, so an inflected form counts only when the list gives it. A word is a run of letters, which may join more letters with an apostrophe or a hyphen (*geht's*, *E-Mail*); numbers are not counted. The engine ships no list: each language repository writes its own, from the published list for its language and level.
+
+Both checks live in `ol/authoring/learner_text.py`. `LearnerText` splits the sentences and words a page gives the learner and runs the two checks, and `WordList.load(workspace, level)` reads a level's list together with the lists below it. A full stop after an abbreviation in `sentence_abbreviations` never ends a sentence, here or in the prose checks: both use `guard_abbreviations` and `unguard_abbreviations` from `ol/authoring/page.py`.
+
 ## Components
 
 A page is built from the components in [components](components.md), which shows how to write each one. The kit is small on purpose: a reader who has seen one page knows what every box, table and card on the next one means.

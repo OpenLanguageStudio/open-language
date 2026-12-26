@@ -28,6 +28,13 @@ families:
 | `OL-L` | Links, labels and Related articles |
 | `OL-S` | Article structure: titles, headings, sections, tables and page hygiene |
 
+A finding is an error, a warning or information. Only an error fails a page. A warning marks
+something a reviewer should look at, such as a track sentence longer than its level allows
+(`OL-A25`). Information is a measurement for the reviewer, such as the share of a page's
+track words on the level's word list (`OL-A26`). Warnings and information show in the `gcc`
+and `json` formats and in an editor, and in the default format on a page that fails, with
+`--verbose`. Either can be bent like an error.
+
 `ol validate --list-codes` lists every code with its severity and what it holds a page to,
 then the writing rules. The codes are defined in `ol/authoring/codes.yml`. A code is never
 reused for another check.

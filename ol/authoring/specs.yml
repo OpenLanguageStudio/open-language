@@ -140,6 +140,19 @@ common:
   max_audio_examples: 30
   # Writing model texts: below this the track is too short for the stores.
   min_model_text_words: 60
+  # The most words in one sentence the learner hears, by level: every sentence
+  # of a block that writes a track and of every ol-examples box, without a
+  # dialogue line's presenter or any translation. Over it is a warning. A level
+  # not listed has no ceiling.
+  track_sentence_max_words:
+    a1: 13
+    a2: 16
+    b1: 20
+  # The share of the words in a page's tracks, in percent, that the word lists
+  # of its level and below (wordlists/<level>.txt in the language repository)
+  # or the page's own stacked phrases hold. Below it is reported for review.
+  # No list for the page's level, no finding.
+  wordlist_min_coverage: 95
   # Stock machine-writing vocabulary, as regex fragments matched on whole
   # words in prose. Only words with no honest use in a grammar explanation
   # belong here; anything that can gloss the target language does not.
