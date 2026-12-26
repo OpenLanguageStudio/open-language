@@ -236,3 +236,34 @@ the start of the sentence and more than one word before the comma. That keeps a 
 closing comma and an answer such as "Yes, and you?". Reason: the comma breaks
 up a sentence that reads as one, and every language of the coursebook follows the same
 habit.
+
+**OL-W42. Say why, not that it matters.** "Matters" as a verb ("three things matter", "the
+word that matters", "matters most") is replaced by the reason: what happens, or what goes
+wrong without it.
+- Right: "The article shows the case, so the ending can stay short."
+- Wrong: "The article matters most."
+
+The noun ("a separate matter", "a matter of habit") and the negation ("it does not matter
+which") are fine. `ol validate` reports the verb as an error in English prose. Reason: the
+word claims importance without giving it, and repeated on page after page it reads as a
+habit.
+
+**OL-W43. Give the things, not their number.** A sentence does not announce how many
+sentences, phrases, questions, steps or things something takes before naming them.
+- Right: "Paying the bill in a café starts with *Zahlen, bitte* and ends with the tip."
+- Wrong: "Paying the bill in German takes one polite request and a few short answers."
+
+A plain description passes: "The apology is one sentence", "Every number is a single word".
+`ol validate` reports "takes", "needs" or "means" followed by a count and one of those nouns,
+as an error in English prose. Reason: the count delays the content and tells the reader
+nothing the list itself does not.
+
+**OL-W44. Pages do not all open the same way.** The first sentence of a page avoids the forms
+many pages already use: "To <do something> in <language>, …" and "<Doing something> in
+<language> takes (or needs, means, uses, is) …". Open on the situation or an example.
+- Right: "Shops, offices and strangers get *Guten Tag*. Friends get *Hallo*."
+- Wrong: "To say hello in German, one short word is enough."
+
+`ol validate` warns about the first sentence of the lead paragraph. A warning never fails a
+page: one page may open this way where it reads best. Reason: a reader who moves from page to
+page meets the same opening each time and stops reading it.

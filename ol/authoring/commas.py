@@ -39,19 +39,26 @@ Unit = list[tuple[int, str]]
 
 
 def units(body: str, offset: int = 0) -> Iterator[Unit]:
-    """Yield each run of text a sentence can span.
+    """Yield each run of text a sentence can span, as :func:`runs` reads them."""
+    for unit in runs(body, offset):
+        yield unit[1]
 
-    A prose paragraph or list item is one run, over however many lines it is
-    wrapped. In an examples box or a track, consecutive sentence lines are one
-    run and consecutive translation lines (``: ...``) another, so a passage
-    wrapped over lines reads as written.
+
+def runs(body: str, offset: int = 0) -> Iterator[tuple[str, Unit]]:
+    """Yield each run of text a sentence can span, with its kind.
+
+    A prose paragraph or list item is one run of kind ``prose``, over however
+    many lines it is wrapped. In an examples box or a track, consecutive
+    sentence lines are one run (``sentence``) and consecutive translation lines
+    (``: ...``) another (``translation``), so a passage wrapped over lines reads
+    as written.
 
     Args:
         body: The page's Markdown, without its front matter.
         offset: Lines above ``body`` in the file.
 
     Yields:
-        Each run, as its lines with their file line numbers.
+        Each run's kind, and its lines with their file line numbers.
     """
     run: Unit = []
     kind = None
@@ -86,13 +93,13 @@ def units(body: str, offset: int = 0) -> Iterator[Unit]:
         else:
             new, text = "prose", s
         if run and (new != kind or new in (None, "item")):
-            yield run
+            yield kind, run
             run = []
         kind = "prose" if new == "item" else new
         if text:
             run.append((number, text))
     if run:
-        yield run
+        yield kind, run
 
 
 def clause_commas(run: Unit) -> Iterator[tuple[int, str]]:

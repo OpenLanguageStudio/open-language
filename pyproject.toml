@@ -100,6 +100,7 @@ exempt-paths = [
     "ol/authoring/commas.py",
     "ol/authoring/glossary.py",
     "ol/authoring/page.py",
+    "ol/authoring/phrasing.py",
     "ol/authoring/render.py",
     "ol/authoring/specs_data.py",
     "ol/authoring/standard.py",

@@ -9,7 +9,7 @@ myst:
 
 A formal email in German runs on a fixed frame: a greeting, one clear request, a reason, and a set closing.
 
-The frame matters more than the words inside it. A German reader expects the request early and stated politely, then a reason, then the sign-off. Each part has a stock phrase, so an email at this level needs little else.
+A German reader looks at the frame before the words inside it. A German reader expects the request early and stated politely, then a reason, then the sign-off. Each part has a stock phrase, so an email at this level needs little else.
 
 ## Building blocks
 
