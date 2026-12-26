@@ -1,3 +1,0 @@
-### Added
-
-- OL-W41: no comma before "and" or "or" (German *und*, *oder*; Spanish *y*, *e*, *o*, *u*) where it joins two clauses: "My head hurts and my back hurts", not "My head hurts, and my back hurts". A comma that ends a list of three or more stays, and so does the German comma that closes an inserted clause (*Er sagte, dass er kommt, und ging.*). `ol validate` reports it as an error in prose, example boxes and track lines, in English and in the language taught, when the comma is the first since the start of the sentence and follows more than one word. Content that passed before can fail now. The templates and test articles no longer use the comma.
