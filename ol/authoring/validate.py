@@ -61,6 +61,7 @@ from ol import sections
 from ol.authoring import (
     codes,
     labels,
+    learner_text,
     packs,
     related,
     rules,
@@ -1132,6 +1133,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     closing = sections.closing_sections(workspace, section)
     if closing and ctype == sections.CATEGORY:
         spec = with_closing_sections(spec, closing)
+    level = sections.level_of(parts, workspace) or (parts[0] if parts else None)
     config = language_config(workspace)
     found = standard.check_article(
         rep,
@@ -1142,8 +1144,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         {
             "language": config.get("language"),
             "translation_headers": config.get("translation_headers") or [],
-            "level": sections.level_of(parts, workspace)
-            or (parts[0] if parts else None),
+            "level": level,
             "workspace": workspace,
             "offset": offset,
             "path": path,
@@ -1213,6 +1214,10 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
                 check_section_track(rep, block, section)
         if ctype == situations.PAGE_TYPE:
             situations.check_situation_tracks(rep, len(blocks))
+        learner_text.LearnerText.check_line_length(
+            rep, level, blocks, find_example_blocks(body, offset)
+        )
+        learner_text.LearnerText.check_coverage(rep, level, blocks, body)
 
     if common.get("check_doc_links"):
         check_doc_links(rep, body, path, workspace, offset)

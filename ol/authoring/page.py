@@ -353,14 +353,38 @@ def sentences(text: str) -> list[str]:
     Returns:
         The sentences, each with at least one word.
     """
-    guarded = text
+    parts = _SENTENCE_END.split(guard_abbreviations(text))
+    restored = [unguard_abbreviations(p) for p in parts]
+    return [p for p in restored if word_count(p)]
+
+
+def guard_abbreviations(text: str) -> str:
+    """Hide the full stop and space of each abbreviation, so neither ends a sentence.
+
+    Args:
+        text: Plain text.
+
+    Returns:
+        The text with every abbreviation in ``sentence_abbreviations`` guarded;
+        ``unguard_abbreviations`` gives it back.
+    """
     for abbreviation in SPECS["common"]["sentence_abbreviations"]:
-        guarded = re.sub(
+        text = re.sub(
             rf"(?<!\w){re.escape(abbreviation)}\s",
             lambda m: m[0].replace(".", "\0").replace(" ", "\1"),
-            guarded,
+            text,
             flags=re.I,
         )
-    parts = _SENTENCE_END.split(guarded)
-    restored = [p.replace("\0", ".").replace("\1", " ") for p in parts]
-    return [p for p in restored if word_count(p)]
+    return text
+
+
+def unguard_abbreviations(text: str) -> str:
+    """Give back the full stops and spaces ``guard_abbreviations`` hid.
+
+    Args:
+        text: Guarded text, or part of it.
+
+    Returns:
+        The text as it was.
+    """
+    return text.replace("\0", ".").replace("\1", " ")
