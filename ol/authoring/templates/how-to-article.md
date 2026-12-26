@@ -45,7 +45,7 @@ naturally.}}
 {{OPTIONAL OPENING PARAGRAPH: 120 words or fewer: the one idea that organises the
 page, such as "formal or informal decides the questions". It never previews the
 sections below: explanation sits at the top of the section it explains. Link a
-technical term to the article that covers it, or write it as {term}`term` when
+technical term to the article that covers it or write it as {term}`term` when
 no article does. Lead and this paragraph together are 180 words or fewer.
 Delete it when the lead is enough.}}
 <!-- Do not talk about the course or the page. No "After this page you can

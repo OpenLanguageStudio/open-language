@@ -97,6 +97,7 @@ extend-ignore = [
 # `ol validate`, the CLI through `ol`, and the Sphinx extensions through conf.py.
 exempt-paths = [
     "ol/cli.py",
+    "ol/authoring/commas.py",
     "ol/authoring/glossary.py",
     "ol/authoring/page.py",
     "ol/authoring/render.py",

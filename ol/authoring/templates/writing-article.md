@@ -57,7 +57,7 @@ Before reading this article, make sure you are comfortable with:
 ## Example: {{Situation, with a capital: "Accepting an invitation"}}
 
 :::{scene}
-{{One or two sentences, 50 words or fewer: who writes to whom, and why.}}
+{{One or two sentences, 50 words or fewer: who writes to whom and why.}}
 :::
 
 {{A note of 60 words or fewer on why the text works.}}

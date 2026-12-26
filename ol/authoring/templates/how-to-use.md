@@ -6,7 +6,7 @@
 ---
 myst:
   html_meta:
-    description: "How the articles of this coursebook are laid out, and how to read and hear them."
+    description: "How the articles of this coursebook are laid out and how to read and hear them."
     keywords: "{{language}}, how to use, coursebook, audio"
 ---
 
@@ -25,5 +25,5 @@ sections, each closed by its track, the Summary, and Related articles.}}
 
 ## The audio tracks
 
-{{How the tracks on each article relate to its audio, and where the tracks
+{{How the tracks on each article relate to its audio and where the tracks
 can be heard.}}

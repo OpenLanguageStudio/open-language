@@ -21,6 +21,8 @@ Usage:
   duplicate of a track nobody writes) are reported by `ol validate`.
 - Prose is checked for stock machine-writing vocabulary (specs.yml
   ai_vocabulary). Example blocks, tables and code are not prose.
+- Prose, example boxes and track lines are checked for a comma before a word
+  that joins two clauses (ol/authoring/commas.py).
 - Article structure: no CEFR level or category prefix in the title, no
   hand-numbered headings, no external-reading or "See also" section, at most
   `max_prerequisites` Prerequisites links, no Related articles link to another article of the same
@@ -70,6 +72,7 @@ from ol.authoring import (
     tags,
 )
 from ol.authoring.codes import Finding
+from ol.authoring.commas import check_clause_commas
 from ol.authoring.components import Page, check_components, unfenced_lines
 from ol.authoring.glossary import check_glossary_page
 from ol.authoring.specs_data import SPECS
@@ -610,6 +613,7 @@ def check_common(rep: Report, body: str, offset: int = 0):
                 rule="OL-W26",
             )
             break
+    check_clause_commas(rep, body, offset)
 
 
 # Stock openers. Any of these becomes "the phrase every article starts with",

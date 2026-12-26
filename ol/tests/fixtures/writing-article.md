@@ -35,14 +35,14 @@ The request comes first, politely framed with *ich möchte gern*.
 :mode: passage
 
 Sehr geehrte Frau Weber,
-ich möchte gern vom vierten bis zum fünfzehnten August Urlaub nehmen. Meine Familie in Polen feiert ein großes Fest, und ich möchte gern dabei sein.
-Ich habe noch zwölf Urlaubstage. Frau Schmidt kann in dieser Zeit meine Arbeit machen. Ich habe schon mit ihr gesprochen, und sie ist einverstanden.
+ich möchte gern vom vierten bis zum fünfzehnten August Urlaub nehmen. Meine Familie in Polen feiert ein großes Fest und ich möchte gern dabei sein.
+Ich habe noch zwölf Urlaubstage. Frau Schmidt kann in dieser Zeit meine Arbeit machen. Ich habe schon mit ihr gesprochen und sie ist einverstanden.
 Ist das für Sie in Ordnung? Vielen Dank für Ihre Antwort.
 Mit freundlichen Grüßen,
 Anna Kowalska
 : Dear Ms Weber,
-: I would like to take holiday from the fourth to the fifteenth of August. My family in Poland is holding a big celebration, and I would like to be there.
-: I still have twelve days of holiday. Ms Schmidt can do my work during this time. I have already spoken to her, and she agrees.
+: I would like to take holiday from the fourth to the fifteenth of August. My family in Poland is holding a big celebration and I would like to be there.
+: I still have twelve days of holiday. Ms Schmidt can do my work during this time. I have already spoken to her and she agrees.
 : Is that all right with you? Thank you for your answer.
 : Yours sincerely,
 : Anna Kowalska

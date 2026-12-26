@@ -11,13 +11,13 @@ myst:
 (a1-grammar-articles-bestimmter-artikel)=
 # Definite Articles
 
-The definite article is the German word for *the*, and it changes with the gender of the noun: **der**, **die** or **das**.
+The definite article is the German word for *the* and it changes with the gender of the noun: **der**, **die** or **das**.
 
-Every German noun has one of three genders, and the article shows which one. Beyond that, the definite article works much like English *the*: it points to something both speakers already know about. This page sets out the three forms, when to use them, and the one change the accusative makes.
+Every German noun has one of three genders and the article shows which one. Beyond that, the definite article works much like English *the*: it points to something both speakers already know about. This page sets out the three forms, when to use them, and the one change the accusative makes.
 
 ## The forms: *der*, *die*, *das*
 
-Every noun has a fixed gender, and the gender is part of the word. Always learn a noun together with its article.
+Every noun has a fixed gender and the gender is part of the word. Always learn a noun together with its article.
 
 | | Masculine | Feminine | Neuter | Plural |
 |---|---|---|---|---|

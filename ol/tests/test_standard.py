@@ -78,7 +78,10 @@ def test_fixture_passes(tmp_path, category):
     assert errors(tmp_path, category, fixture(category)) == []
 
 
-LEAD = "The definite article is the German word for *the*, and it changes with the gender of the noun: **der**, **die** or **das**."
+LEAD = (
+    "The definite article is the German word for *the* and it changes with the "
+    "gender of the noun: **der**, **die** or **das**."
+)
 EXPLANATION = "Every German noun has one of three genders"
 H1 = "# Definite Articles\n"
 SECTION = "## When to use *der*, *die*, *das*"

@@ -219,3 +219,20 @@ different word or phrase because it is supposedly more usual in English. Transla
 word-for-word where that breaks English grammar. Reason: learners map words one to one, and a
 freer translation makes them wonder why the German doesn't use the words they see. What is
 "usual" also differs between English-speaking places.
+
+**OL-W41. No comma before "and" or "or" except at the end of a list.** A comma before a
+word that joins two clauses ("and" and "or" in English, *und* and *oder* in German, *y*, *e*,
+*o* and *u* in Spanish) is dropped, or the sentence is split. The comma stays where it ends a
+list of three or more items. The rule covers English prose and text in the language taught:
+example lines, track lines and dialogue.
+- Right: "My head hurts and my back hurts." *Ich gehe nach Hause und du bleibst hier.*
+- Wrong: "My head hurts, and my back hurts." *Ich gehe nach Hause, und du bleibst hier.*
+- Right, a list: "Shops, offices, and strangers get the formal greeting."
+
+German needs a comma before *und* or *oder* where it closes an inserted clause or an
+infinitive group: *Er sagte, dass er kommt, und ging.* The rule does not touch that comma.
+`ol validate` reports a comma before one of these words when there is no other comma since
+the start of the sentence and more than one word before the comma. That keeps a list, a
+closing comma and an answer such as "Yes, and you?". Reason: the comma breaks
+up a sentence that reads as one, and every language of the coursebook follows the same
+habit.
