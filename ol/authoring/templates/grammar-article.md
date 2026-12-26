@@ -31,16 +31,17 @@ myst:
      No level, no category, no number. NO blockquote subtitle. -->
 
 {{LEAD: one or two sentences, 20 to 50 words: what the page covers in plain
-words, using the main phrasing from keywords at least once.}}
+words, using the main phrasing from keywords where it reads
+naturally.}}
 
 {{OPENING PARAGRAPH: 120 words or fewer: the one idea of the page in plain
 language. Write every technical term in it as {term}`term`. Lead and opening
 paragraph together aim for 180 words or fewer. One ol-examples box may follow
 it, before the first H2.}}
-<!-- Do NOT address the reader. Write about the grammar, not about the reader
-     or the page: "The dative marks to whom something happens", not "The dative
-     lets you say to whom something happens". Direct "you" belongs in
-     admonitions and example translations. -->
+<!-- Do not talk about the course or the page: no "you will learn", no "after
+     this page", no "this article shows". Generic and instructional "you" is
+     fine, and at A1 and A2 it is the default: "You use *dem* for a man or a
+     thing", not "The speaker uses *dem* ..." (OL-W27). -->
 
 :::{admonition} Prerequisites
 :class: note
@@ -93,7 +94,7 @@ Before reading this article, make sure you are comfortable with:
 :::{admonition} Common mistakes
 :class: caution
 
-- *{{Wrong sentence with \* marking the error}}* → {{Correct form in bold}}. ({{one-line why}})
+- *\*{{Wrong sentence}}* → {{Right sentence, the changed word in **bold**}}: {{one clause of reason, the word it explains linked}}.
 :::
 <!-- OPTIONAL: the mistakes actually made at this level, in the last body
      section or in the Summary. -->

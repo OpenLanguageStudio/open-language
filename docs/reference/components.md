@@ -211,8 +211,8 @@ Before reading this article, make sure you are comfortable with:
 :::{admonition} Common mistakes
 :class: caution
 
-- *\*Ich sehe der Mann.* → Ich sehe **den** Mann. (direct object, masculine)
-- *\*Wo kommst du?* → **Woher** kommst du? (learn more in [W-questions](#a1-grammar-questions-w-questions))
+- *\*Ich sehe der Mann.* → Ich sehe **den** Mann: a masculine direct object takes *den*.
+- *\*Wo kommst du?* → **Woher** kommst du?: origin takes [*woher*](#a1-grammar-questions-w-questions).
 :::
 
 :::{admonition} Key points
@@ -222,7 +222,7 @@ Before reading this article, make sure you are comfortable with:
 :::
 ```
 
-A common mistake that another article explains ends with a link to it, "(learn more in [Text](…))", with words of its own. The link may name a page not written yet. A wrong form in Common mistakes is in italics after an asterisk, the linguist's mark for a form no speaker uses, and its correction follows the arrow with the changed word in bold. Never strike a wrong form through: a screen reader reads struck text aloud as if it were right.
+Each common mistake is one line: the wrong form in italics after an asterisk, the linguist's mark for a form no speaker uses, an arrow, the right form with the changed word in bold, then a colon and one clause of reason, as in `*\*Ich komme von England.* → Ich komme **aus** England: origin takes *aus*.`. When another article explains the rule, the word the reason explains links to it. The link may name a page not written yet. Never strike a wrong form through: a screen reader reads struck text aloud as if it were right.
 
 A culture note is a notice of its own, with the fixed title "Culture note" and a violet no other notice uses. It stands anywhere in the body of a how-to, grammar or writing article, where it fits, and never under a `## Culture note` heading. It holds 80 words or fewer, an article has at most 3, and it does not count toward the free notices. It takes no title and no options:
 
@@ -348,7 +348,7 @@ The [page standard](page-standard.md) gives every page's sections in order, and 
 | Grammar article | Opening paragraphs, Prerequisites, form and use sections with forms tables, example blocks and a notice or culture note where one helps, each ending in its track where it has one, Common mistakes, the last body section closed by a track for the whole page where there is one, Summary with Key points, Related articles. |
 | How-to article | `target-title:`, the lead and an optional opening paragraph, Prerequisites, the When to use it notice linking the scene pages, then one section for each function of the goal, each opening on its phrase table (or one tab set) and closing on its `examples` track, culture notes where they fit, Summary, Related articles. |
 | Situation article | Lead, then one or two dialogue, correspondence or passage blocks, each after a scene where one helps, What to listen for as a list, Related articles. |
-| Writing article | Opening paragraphs, Prerequisites, Building blocks as a phrase table of four to six frames, one or two Example sections each with a scene, its note and its track, Summary, Related articles. |
+| Writing article | Opening paragraphs, Prerequisites, Building blocks as a phrase table of four to six frames, one to three Example sections each with a scene, its note and its track, Summary, Related articles. |
 | Vocabulary article | The words as one word table and then the track, Related articles. |
 | Topics article | The words as one to three word tables and then the track, Related articles. |
 

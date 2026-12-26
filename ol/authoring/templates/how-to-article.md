@@ -39,7 +39,8 @@ myst:
      "Ordering food and drink". -->
 
 {{LEAD: one or two sentences, 20 to 50 words: what the page covers in plain
-words, using the main phrasing from keywords at least once.}}
+words, using the main phrasing from keywords where it reads
+naturally.}}
 
 {{OPTIONAL OPENING PARAGRAPH: 120 words or fewer: the one idea that organises the
 page, such as "formal or informal decides the questions". It never previews the
@@ -47,13 +48,14 @@ sections below: explanation sits at the top of the section it explains. Link a
 technical term to the article that covers it, or write it as {term}`term` when
 no article does. Lead and this paragraph together are 180 words or fewer.
 Delete it when the lead is enough.}}
-<!-- Do NOT address the reader. No "After this page you can ...", no "you will
-     learn ...", no "Learn how to ..." either: any stock opener becomes the
-     phrase every article starts with, which is the problem. Open on the
-     CONTENT: the situation ("A cafe visit runs on a small, predictable script:
-     ..."), the pattern ("A German self-introduction rests on four sentences:
-     ..."), or the key word ("Weather talk costs almost nothing to learn: ...
-     es"). Direct "you" is reserved for admonitions and example translations. -->
+<!-- Do not talk about the course or the page. No "After this page you can
+     ...", no "you will learn ...", no "Learn how to ..." either: any stock
+     opener becomes the phrase every article starts with, which is the
+     problem. Open on the CONTENT: the situation ("A cafe visit runs on a
+     small, predictable script: ..."), the pattern ("A German
+     self-introduction rests on four sentences: ..."), or the key word
+     ("Weather talk costs almost nothing to learn: ... es"). Generic and instructional "you" is fine, and at A1 and A2 it is the
+     default (OL-W27). -->
 <!-- Vary the opening move between articles. Read two other articles in the
      category before writing this paragraph. -->
 
@@ -162,15 +164,15 @@ body, at most 3 on the page.}}
 :::{admonition} Common mistakes
 :class: caution
 
-- {{The rule broken, e.g. "Keeping *der* for a masculine dish"}}: {{why, with any link inside the sentence}}, so it is **{{Right}}**.
-- {{The rule broken}}: {{why}}. {{The right form in bold}}.
+- *\*{{Wrong sentence}}* → {{Right sentence, the changed word in **bold**}}: {{one clause of reason, the word it explains linked}}.
 :::
 <!-- Only mistakes that learners with the reader's language really make.
-     Each item names the rule that is broken, then gives a short example
-     (OL-W37): "- Keeping *der* for a masculine dish: the dish ordered is in
-     the [accusative](#a1-grammar-cases-akkusativ), so it is **Einen**
-     Kaffee, bitte." A link to the article that explains the rule sits inside
-     the sentence, on the word it explains, never in brackets at the end. -->
+     Each item is one line (OL-W37): the wrong form after an asterisk, an
+     arrow, the right form with the changed word in bold, a colon and one
+     clause of reason: "- *\*Ich komme von England.* → Ich komme **aus**
+     England: origin takes *aus*." A link to the article that explains the
+     rule sits on the word the reason explains, never in brackets at the
+     end. -->
 
 ## Related articles
 

@@ -58,7 +58,8 @@ explains.
 **OL-W5. One paragraph, one idea.** Sentences on different topics (verbs, question endings, age)
 belong in different sections. A paragraph that cannot take a single heading is split.
 
-**OL-W6. The opening states the goal.** The lead states what the reader can do after the page.
+**OL-W6. The opening states the goal.** The lead states the goal itself, what is said and to
+whom, without talking about the page (OL-W27).
 An optional opening paragraph states the one idea that organises the page (on *Introduce
 yourself*: register decides the questions). The opening never summarises the grammar that
 follows.
@@ -146,12 +147,11 @@ rewritten.
 
 **OL-W26.** No em dash in any text a reader or a platform sees.
 
-**OL-W27.** Body prose does not address the reader ("you"). Direct address is limited to
-notices and example translations. A page's own title phrase, reused in its prose, is not
-reader address: English How to titles are second-person phrases (*Say how you feel*,
-*Introduce yourself*), and the lead reuses the title as the page's main keyword. On *Say how
-you feel*, "To say how you feel in English, ..." is allowed; "You can say ..." is not. No stock
-openers ("Learn how to…", "After this page…").
+**OL-W27.** Body prose does not talk about the course or the page: no "you will learn", no
+"after this page", no "this article shows". Generic and instructional "you" is fine ("You say
+*Guten Tag* to someone you don't know"), and at A1 and A2 it is the default: it is shorter and
+warmer than "the speaker", "someone" or "one". No stock openers in the lead ("Learn how to…",
+"After this page…"), and no heading addresses the reader.
 
 **OL-W28.** Claims about third parties (exams, employers, stores, platforms) are hedged.
 
@@ -193,10 +193,12 @@ above", "the same endings as [*ein*](…)", never "the same endings" or "as abov
 far back up the page is replaced by a new example. Reason: an unnamed reference makes the
 reader scroll and guess.
 
-**OL-W37. A common mistake names the rule it breaks,** then gives a short example: "Mixing up
-*sein* and *ihr*", not a single wrong sentence as the heading of the mistake. A specific
-sentence is the mistake only where learners really make that exact one (OL-W19). Reason: the
-rule is what the reader can carry to the next sentence.
+**OL-W37. A common mistake is the wrong form, the right form and the rule, in one line.** The
+wrong form is in italics after an asterisk, an arrow follows, then the right form with the
+changed word in bold, then a colon and one clause of reason that names the rule. The word the
+reason explains links to the article that explains it: `*\*Ich komme von England.* → Ich komme **aus** England: origin takes *aus*.`, with
+the link on *origin*. A specific sentence is the mistake only where learners really make that
+exact one (OL-W19). Reason: the rule is what the reader can carry to the next sentence.
 
 **OL-W38. A heading subtitle only where it would be searched for.** A section heading carries a
 subtitle in the other language only when it is a word of the language taught or a grammar

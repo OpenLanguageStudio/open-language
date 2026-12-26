@@ -327,7 +327,7 @@ types:
       - heading: Building blocks
       - match: "^Example: [A-Z]"
         label: "Example: <Situation>"
-        count: [1, 2]
+        count: [1, 3]
       - heading: Summary
       - heading: Related articles
         count: [0, 1]

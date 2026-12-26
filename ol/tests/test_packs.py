@@ -324,6 +324,22 @@ class TestPackTitle:
         report = pack(tmp_path, "vocabulary", name, titled("vocabulary", title))
         assert any(expected in msg for msg in findings(report, "ERROR")), report.items
 
+    def test_a_rank_suffix_is_left_out_of_the_title_word_count(self, tmp_path):
+        title = "Common verbs with sein: 11 to 20"
+        report = pack(
+            tmp_path, "vocabulary", "regular-verbs-2", titled("vocabulary", title)
+        )
+        assert not any("OL-S1:" in msg for msg in findings(report, "ERROR")), (
+            report.items
+        )
+
+    def test_a_long_name_before_the_ranks_is_still_too_long(self, tmp_path):
+        title = "Very common verbs used with sein: 11 to 20"
+        report = pack(
+            tmp_path, "vocabulary", "regular-verbs-2", titled("vocabulary", title)
+        )
+        assert any("OL-S1:" in msg for msg in findings(report, "ERROR")), report.items
+
     def test_a_topics_title_may_end_in_its_pack_number(self, tmp_path):
         report = pack(tmp_path, "topics", "family-2", titled("topics", "Family 2"))
         assert not any("title" in msg for msg in findings(report, "ERROR"))

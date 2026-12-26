@@ -122,6 +122,11 @@ def test_a_repository_without_sections_declares_none(tmp_path):
         ("sections:\n  citizenship: {}\n", "section 'citizenship' has no 'title:'"),
         ("sections:\n  b1:\n    title: B1\n", "has the name of a level"),
         ("sections:\n  Citizenship:\n    title: C\n", "is not a directory name"),
+        (
+            "sections:\n  citizenship:\n    title: C\n"
+            "    closing_sections: Questions\n",
+            "'closing_sections:' is a list of headings",
+        ),
     ],
 )
 def test_a_section_declared_wrongly_is_a_menu_error(tmp_path, block, problem):
@@ -378,3 +383,53 @@ def test_a_link_to_a_section_page_counts_as_a_link_to_a_page(tmp_path):
 
     repo = declare(repository(tmp_path))
     assert links_to_article("See [Berlin](#citizenship-berlin).", repo)
+
+
+QUESTIONS = (
+    "\n## Questions\n\n"
+    "| Question |\n|---|\n"
+    "| {stack}`Wer wählt den Bundestag? \\| Who elects the Bundestag?` |\n"
+)
+CLOSING = (
+    "sections:\n  citizenship:\n    title: Citizenship test\n"
+    "    closing_sections: [Questions]\n"
+)
+
+
+def with_questions(page: str) -> str:
+    return page.rstrip("\n") + "\n" + QUESTIONS
+
+
+def closing_report(tmp_path: Path, text: str, block: str):
+    repo = repository(tmp_path)
+    declare(repo, block)
+    page = repo / PAGE
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(text, encoding="utf-8")
+    return validate_file(page, repo)
+
+
+def test_a_closing_section_the_section_declares_passes(tmp_path):
+    report = closing_report(tmp_path, with_questions(section_page()), CLOSING)
+    assert not [m for m in found(report, "ERROR") if "OL-S41" in m], report.items
+
+
+def test_a_closing_section_the_section_does_not_declare_fails(tmp_path):
+    report = closing_report(tmp_path, with_questions(section_page()), SECTIONS)
+    assert [m for m in found(report, "ERROR") if "OL-S41" in m], report.items
+
+
+def test_the_closing_sections_are_read_through_the_sections_module(tmp_path):
+    repo = declare(repository(tmp_path), CLOSING)
+    assert sections.closing_sections(repo, "citizenship") == ("Questions",)
+    assert sections.closing_sections(repo, "elsewhere") == ()
+
+
+def test_a_section_page_needs_no_skills(tmp_path):
+    report = page_report(tmp_path, section_page())
+    assert not [m for _, m in report.items if m.startswith("OL-F16")], report.items
+
+
+def test_a_topics_page_of_a_level_still_needs_skills(tmp_path):
+    report = page_report(tmp_path, fixture("topics"), "a1/topics/family/family-1.md")
+    assert [m for _, m in report.items if m.startswith("OL-F16")], report.items

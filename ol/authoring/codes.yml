@@ -187,7 +187,7 @@ OL-L12: {severity: error, summary: "'Related articles' holds one ':::{related-ar
 OL-L13: {severity: error, summary: "'Related articles' holds only ':::{related-articles}'."}
 OL-L14: {severity: error, summary: "':::{related-articles}' stands under '## Related articles', after the Summary."}
 
-OL-S1: {severity: error, summary: "A title is at most `h1_max_words` words.", anchor: title}
+OL-S1: {severity: error, summary: "A title is at most `h1_max_words` words, not counting a pack title's ranks.", anchor: title}
 OL-S2: {severity: error, summary: "A pack title carries only its ranks or its pack number.", anchor: title}
 OL-S3: {severity: error, summary: "A title carries no number.", anchor: title}
 OL-S4: {severity: error, summary: "A how-to title opens on a verb in its base form, not an -ing form.", anchor: title}
@@ -219,7 +219,7 @@ OL-S29: {severity: error, summary: "The first thing under the title is the lead 
 OL-S30: {severity: warning, summary: "The lead paragraph is `lead_min_words` to `lead_max_words` words."}
 OL-S31: {severity: warning, summary: "The lead paragraph is `lead_max_sentences` sentences or fewer."}
 OL-S32: {severity: error, summary: "The lead holds no links."}
-OL-S33: {severity: error, summary: "The lead uses one of the phrasings in html_meta.keywords."}
+OL-S33: {severity: warning, summary: "The lead uses one of the phrasings in html_meta.keywords."}
 OL-S34: {severity: error, summary: "The second paragraph under the title is the opening paragraph.", anchor: lead}
 OL-S35: {severity: warning, summary: "The opening paragraph is `opening_paragraph_max_words` words or fewer."}
 OL-S36: {severity: warning, summary: "The lead and opening paragraph are `opening_max_words` words or fewer together.", anchor: lead}
