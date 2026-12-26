@@ -12,7 +12,7 @@ myst:
 
 # Contributing
 
-{{1 paragraph: that anyone can help, and what kind of help is most useful.}}
+{{1 paragraph: that anyone can help and what kind of help is most useful.}}
 
 ## Who can help
 
@@ -25,4 +25,4 @@ form and the article-request form.}}
 
 ## Change a page
 
-{{How to open a pull request, and that `ol check` runs on it.}}
+{{How to open a pull request and that `ol check` runs on it.}}

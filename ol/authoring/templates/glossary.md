@@ -18,7 +18,7 @@ myst:
 
 # Glossary
 
-{{1 paragraph: why the terms matter, and that each comes with its name in
+{{1 paragraph: why the terms matter and that each comes with its name in
 {{language}}.}}
 
 ## Parts of speech

@@ -35,7 +35,7 @@ SHIPPED_TERMS = {
 }
 GLOSSARY_PAGE = """# Glossary
 
-Grammar has its own words, and each one is explained here in one plain sentence with one example.
+Grammar has its own words, each explained here in one plain sentence with one example.
 
 ## Parts of speech
 

@@ -10,7 +10,7 @@ myst:
 
 Saying hello in German depends on the time of day and on how well the two people know each other.
 
-A German greeting is a small choice between formal and casual, and most of the choice comes from the clock. Shops, offices and strangers get the time of day. Friends and family get something shorter. The same split runs through goodbyes, so a handful of phrases covers almost every meeting.
+A German greeting is a small choice between formal and casual and most of the choice comes from the clock. Shops, offices and strangers get the time of day. Friends and family get something shorter. The same split runs through goodbyes, so a handful of phrases covers almost every meeting.
 
 ## When to use it
 

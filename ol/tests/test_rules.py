@@ -233,3 +233,99 @@ def test_the_rules_ship_with_the_package():
     """The wheel carries the rules file beside this module; a checkout reads docs/."""
     assert rules.global_rules_file().name == rules.RULES_FILE
     assert "OL-W26" in rules.global_rules()
+
+
+CLAUSE_COMMA_LINE = "Strangers and customers get the formal greeting."
+
+
+def clause_comma_errors(tmp_path, sentence: str) -> list[str]:
+    """The OL-W41 errors on the how-to fixture with ``sentence`` in its prose."""
+    text = fixture("how-to").replace(CLAUSE_COMMA_LINE, sentence, 1)
+    return [e for e in errors(tmp_path, "how-to", text) if e.startswith("OL-W41")]
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Shops, offices, and strangers get the formal greeting.",
+        "Strangers get the formal greeting. Shops, offices, or banks too.",
+        "Er sagte, dass er kommt, und ging.",
+        "Shops and offices get the formal greeting and friends get a short one.",
+        "Strangers get the formal greeting. Yes, and friends get a short one.",
+    ],
+)
+def test_a_comma_that_ends_a_list_or_closes_a_clause_passes(tmp_path, sentence):
+    assert clause_comma_errors(tmp_path, sentence) == []
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "My head hurts, and my back hurts.",
+        "Ich gehe nach Hause, und du bleibst hier.",
+        "Es española, y vive en Madrid.",
+        "Strangers get the formal greeting. You can say *Hallo*, or you can wave.",
+    ],
+)
+def test_a_comma_before_a_word_that_joins_two_clauses_fails(tmp_path, sentence):
+    assert [e.split(":")[0] for e in clause_comma_errors(tmp_path, sentence)] == [
+        "OL-W41"
+    ]
+
+
+def test_a_comma_that_joins_two_clauses_names_its_line(tmp_path):
+    found = clause_comma_errors(tmp_path, "My head hurts, and my back hurts.")
+    assert found and found[0].startswith("OL-W41: line ")
+
+
+def test_a_comma_joining_clauses_wrapped_over_two_lines_fails(tmp_path):
+    assert clause_comma_errors(
+        tmp_path, "Strangers get the formal\ngreeting, and friends get a short one."
+    )
+
+
+def test_a_comma_joining_clauses_in_a_track_line_fails(tmp_path):
+    text = fixture("how-to").replace(
+        "Guten Morgen, Frau Weber.\n: Good morning, Ms Weber.",
+        "Ich gehe nach Hause, und du bleibst hier.\n: I go home and you stay here.",
+        1,
+    )
+    assert any(e.startswith("OL-W41") for e in errors(tmp_path, "how-to", text))
+
+
+def test_a_comma_joining_clauses_in_a_translation_line_fails(tmp_path):
+    text = fixture("how-to").replace(
+        ": Good day, Ms Weber.", ": I'm going home, and you're staying here.", 1
+    )
+    assert any(e.startswith("OL-W41") for e in errors(tmp_path, "how-to", text))
+
+
+def test_a_comma_joining_clauses_in_code_is_not_checked(tmp_path):
+    text = fixture("how-to").replace(
+        CLAUSE_COMMA_LINE,
+        CLAUSE_COMMA_LINE + "\n\n```text\nMy head hurts, and my back hurts.\n```",
+        1,
+    )
+    assert not [e for e in errors(tmp_path, "how-to", text) if e.startswith("OL-W41")]
+
+
+def test_a_bent_comma_before_and_passes(tmp_path):
+    text = fixture("how-to").replace(
+        CLAUSE_COMMA_LINE,
+        "<!-- OL-W41 bent: the quoted line keeps the speaker's comma -->\n"
+        "My head hurts, and my back hurts.",
+        1,
+    )
+    found = report(tmp_path, "how-to", text).items
+    assert not [m for lvl, m in found if lvl == "ERROR" and m.startswith("OL-W41")]
+    assert not [m for lvl, m in found if m.startswith("OL-B4")]
+
+
+def test_a_comma_after_one_word_in_a_track_line_passes(tmp_path):
+    """*Ja, und du?* answers and asks back: the comma follows *Ja*, not a clause."""
+    text = fixture("how-to").replace(
+        "Guten Morgen, Frau Weber.\n: Good morning, Ms Weber.",
+        "Ja, und du?\n: Yes, and you?",
+        1,
+    )
+    assert not [e for e in errors(tmp_path, "how-to", text) if e.startswith("OL-W41")]
