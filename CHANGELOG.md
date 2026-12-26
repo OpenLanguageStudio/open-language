@@ -4,6 +4,28 @@
 
 <!-- scriv-insert-here -->
 
+## [0.43.0] - 2026-12-26
+
+### Added
+
+- A section in `open-language.yml` may name the headings its word packs close with, after `## The words` and before Related articles: `closing_sections: [Questions]` (ADR 8). A citizenship test page's `## Questions` then passes OL-S41 without a bend. A page of a section no longer needs `skills:` (OL-F16). Skills it does name are still checked.
+
+### Changed
+
+- OL-W27 now forbids prose that talks about the course or the page ("you will learn", "after this page", "this article shows"), not the word "you". Generic and instructional "you" is fine, and at A1 and A2 it is the default. The warning on "you" in the lead paragraph is gone. A stock opener in the lead and a heading that addresses the reader are still errors. The how-to, grammar and Situation templates, the review rubric, the writing rules and the authoring rules say the same.
+
+- OL-S33, a lead paragraph that uses none of the phrasings in `html_meta.keywords`, is a warning instead of an error. OL-W29 still requires every keyword somewhere on the page.
+
+- OL-S1 leaves a pack title's ranks out of its word count: "Common verbs with *sein*: 11 to 20" counts as four words. The name before the ranks is still held to five words.
+
+- A writing article may hold one to three `## Example: <Situation>` sections, up from two. The writing template and the page standard say the same.
+
+- One format for a common mistake, in the page standard, the components reference, the authoring rules, the grammar, how-to and writing templates, the review rubric and OL-W37: the wrong form in italics after an asterisk, an arrow, the right form with the changed word in bold, a colon and one clause of reason, with a link on the word the reason explains: `*\*Ich komme von England.* → Ich komme **aus** England: origin takes *aus*.` No check changes.
+
+### Fixed
+
+- OL-I5 reads every toctree on an index, so a Situation page listed in a topics group's second toctree is no longer reported as an orphan. The check that keeps a page's previous and next pages out of Related articles reads them all too.
+
 ## [0.42.0] - 2026-12-25
 
 ### Added
