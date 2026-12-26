@@ -65,6 +65,7 @@ from ol.authoring import (
     labels,
     learner_text,
     packs,
+    phrasing,
     related,
     rules,
     situations,
@@ -635,9 +636,35 @@ def check_direct_address(rep: Report, body: str, offset: int = 0):
     Generic and instructional "you" is allowed anywhere, so the rest of the
     body is left to the review rubric.
     """
+    text, first = lead_paragraph(body, offset)
+    if not text:
+        return
+    if _STOCK_OPENER.match(text):
+        rep.error(
+            f"lead paragraph uses a stock opener ('{text[:40]}...') - open on the "
+            "content itself: the situation, the pattern, or the key word. Swapping "
+            "one formula for another is the same problem",
+            rule="OL-W27",
+            line=first,
+        )
+
+
+def lead_paragraph(body: str, offset: int = 0) -> tuple[str, int | None]:
+    """The first paragraph of plain prose under the H1, and its first line.
+
+    Directive blocks, option lines, tables, quotes and list items are skipped.
+
+    Args:
+        body: The page's Markdown, without its front matter.
+        offset: Lines above ``body`` in the file.
+
+    Returns:
+        The paragraph's lines joined by spaces, and its first file line, or
+        ``("", None)`` when there is no H1 or no prose under it.
+    """
     m = re.search(r"^# ([^\n]+)\n+", body, re.M)
     if not m:
-        return
+        return "", None
     lead, depth, first = [], 0, None
     above = body.count("\n", 0, m.end())
     for number, line in enumerate(body[m.end() :].splitlines(), above + offset + 1):
@@ -655,17 +682,7 @@ def check_direct_address(rep: Report, body: str, offset: int = 0):
             continue
         lead.append(s)
         first = first or number
-    text = " ".join(lead)
-    if not text:
-        return
-    if _STOCK_OPENER.match(text):
-        rep.error(
-            f"lead paragraph uses a stock opener ('{text[:40]}...') - open on the "
-            "content itself: the situation, the pattern, or the key word. Swapping "
-            "one formula for another is the same problem",
-            rule="OL-W27",
-            line=first,
-        )
+    return " ".join(lead), first
 
 
 EXTERNAL_SECTION = re.compile(
@@ -1131,6 +1148,10 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     check_example_blocks(rep, body, offset)
     check_ai_vocabulary(rep, body, offset)
     check_disclosures(rep, body, offset)
+    phrasing.check_matters_and_counts(rep, body, offset)
+    phrasing.check_lead_template(
+        rep, *lead_paragraph(body, offset), language_config(workspace).get("language")
+    )
 
     parts = page_path(path, workspace) if workspace else None
     section = sections.section_of(parts, workspace)

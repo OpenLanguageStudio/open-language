@@ -40,7 +40,8 @@ myst:
 
 {{LEAD: one or two sentences, 20 to 50 words: what the page covers in plain
 words, using the main phrasing from keywords where it reads
-naturally.}}
+naturally. Open on the situation or an example, not "To <do something> in
+{{language}}, ..." or "<Doing something> in {{language}} takes ..." (OL-W44).}}
 
 {{OPTIONAL OPENING PARAGRAPH: 120 words or fewer: the one idea that organises the
 page, such as "formal or informal decides the questions". It never previews the
