@@ -22,7 +22,7 @@ from ol.authoring.components import (
 )
 from ol.authoring.glossary import check_terms, lead_links, load_terms, prose
 from ol.authoring.menu import MENU_CATEGORIES
-from ol.authoring.packs import PACK_CATEGORIES, title_without_numbers
+from ol.authoring.packs import PACK_CATEGORIES, title_without_numbers, without_ranks
 from ol.authoring.page import (
     Block,
     Section,
@@ -216,7 +216,7 @@ def check_opening(rep, opening, fm, language, level, category):
         )
     phrasings = _learner_phrasings(fm, language, level, category)
     if phrasings and not any(p in lead_text.lower() for p in phrasings):
-        rep.error(
+        rep.warn(
             f"line {lead.line}: the lead paragraph uses none of the phrasings in "
             "html_meta.keywords: use the main one a learner would search with",
             code="OL-S33",
@@ -385,12 +385,15 @@ def check_title(rep, title, ctype=None, spec=None, path=None):
     """The H1 is short and has no number. ``validate`` checks level and category.
 
     A word pack's title may carry its ranks or its pack number, and nothing
-    else with a digit (``packs.title_without_numbers``).
+    else with a digit (``packs.title_without_numbers``). A pack title's ranks,
+    such as ": 11 to 20", are left out of its word count.
     """
     limit = COMMON["h1_max_words"]
-    if word_count(title) > limit:
+    counted = without_ranks(title) if ctype in PACK_CATEGORIES else title
+    if word_count(counted) > limit:
+        ranks = "" if counted == title else ", not counting its ranks"
         rep.error(
-            f"title '{title}' is {word_count(title)} words (maximum {limit})",
+            f"title '{title}' is {word_count(counted)} words{ranks} (maximum {limit})",
             code="OL-S1",
         )
     rest = title

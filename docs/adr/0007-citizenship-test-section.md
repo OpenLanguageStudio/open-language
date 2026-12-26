@@ -1,6 +1,6 @@
 # 7. A citizenship test section beside the levels
 
-- **Status:** Accepted, 2026-12-16.
+- **Status:** Accepted, 2026-12-16. The questions section is decided by [ADR 8](0008-section-closing-sections.md).
 
 ## Context
 

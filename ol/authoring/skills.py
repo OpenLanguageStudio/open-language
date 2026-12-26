@@ -71,7 +71,9 @@ def level_skill_ids(workspace: Path | None, level: str) -> set[str] | None:
     return {s["id"] for s in skills_of(front_matter(page.read_text("utf-8"))) or []}
 
 
-def check_article_skills(rep, fm: dict | None, workspace: Path | None, level):
+def check_article_skills(
+    rep, fm: dict | None, workspace: Path | None, level, required: bool = True
+):
     """An article names one or two of its level's skills.
 
     Args:
@@ -79,9 +81,14 @@ def check_article_skills(rep, fm: dict | None, workspace: Path | None, level):
         fm: The article's front matter.
         workspace: The language repository's root.
         level: The article's level, or None when the page is outside the levels.
+        required: False for a page of a section, which stands beside the
+            levels and may leave ``skills:`` out. Skills it does name are
+            checked all the same.
     """
     low, high = SPECS["common"]["article_skills"]
     if not fm or "skills" not in fm:
+        if not required:
+            return
         rep.warn(
             "front matter has no 'skills:': name the skills of the level page "
             f"that this article teaches ({low} or {high}), by id",

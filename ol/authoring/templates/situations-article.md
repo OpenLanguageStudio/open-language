@@ -57,10 +57,12 @@ myst:
 
 {{LEAD: one or two sentences, 20 to 50 words, setting the scene: who, where,
 what is happening, and what the main presenter wants from it. Use the main
-phrasing from keywords at least once.}}
-<!-- Do NOT address the reader, and do not explain any German here. Open on
-     the scene: "Lina has just moved to Freiburg, and her new colleague Deniz
-     has invited her to a birthday party where she knows nobody."
+phrasing from keywords where it reads
+naturally.}}
+<!-- Do not talk about the course or the page, and do not explain any German
+     here. Open on the scene: "Lina has just moved to Freiburg, and her new
+     colleague Deniz has invited her to a birthday party where she knows
+     nobody."
      There is no opening paragraph. -->
 
 :::{audio-examples}

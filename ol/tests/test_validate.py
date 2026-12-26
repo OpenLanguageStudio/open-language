@@ -723,30 +723,55 @@ def lead_findings(title: str, lead: str) -> list[str]:
 @pytest.mark.parametrize(
     "lead",
     [
+        "You use *der* for men and *die* for women.",
         "To say how you feel in English, start with *I feel*.",
-        "Saying how you feel starts with *I feel*.",
+        "You say *Guten Tag* to someone you don't know.",
     ],
 )
-def test_the_title_phrase_in_the_lead_is_not_reader_address(lead):
-    assert lead_findings("Say how you feel", lead) == []
-
-
-def test_the_gerund_of_a_title_ending_in_e_is_not_reader_address():
-    assert (
-        lead_findings("Introduce yourself", "Introducing yourself takes a name.") == []
-    )
+def test_you_in_a_lead_is_not_flagged(lead):
+    assert lead_findings("Definite Articles", lead) == []
 
 
 @pytest.mark.parametrize(
     "lead",
     [
-        "You can say *I feel* and an adjective.",
-        "To say how you feel, you use *I feel*.",
+        "After this page you can use *der*, *die* and *das*.",
+        "In this article the three articles are compared.",
+        "Learn how to use *der* for men.",
     ],
 )
-def test_other_you_in_a_lead_with_the_title_phrase_is_still_flagged(lead):
-    assert len(lead_findings("Say how you feel", lead)) == 1
+def test_a_lead_that_talks_about_the_page_is_an_error(lead):
+    found = lead_findings("Definite Articles", lead)
+    assert len(found) == 1 and "stock opener" in found[0], found
 
 
-def test_you_in_a_lead_is_flagged_when_the_title_has_none():
-    assert len(lead_findings("Definite Articles", "You use *der* for men.")) == 1
+def test_a_page_in_the_second_toctree_of_a_group_index_is_no_orphan(tmp_path):
+    group = tmp_path / "a1/topics/family"
+    group.mkdir(parents=True)
+    for name in ("family-1", "a-family-dinner"):
+        (group / f"{name}.md").write_text(labelled(f"a1/topics/family/{name}.md"))
+    index = group / "index.md"
+    index.write_text(
+        "(a1-topics-family-index)=\n# Family\n\nThe words of the family.\n\n"
+        "```{toctree}\n:maxdepth: 1\n\nfamily-1\n```\n\n"
+        "```{toctree}\n:maxdepth: 1\n:caption: Situations\n\na-family-dinner\n```\n",
+        encoding="utf-8",
+    )
+    report = validate_file(index, tmp_path)
+    assert not [m for _, m in report.items if m.startswith("OL-I5")], report.items
+
+
+def test_a_page_in_no_toctree_of_a_group_index_is_an_orphan(tmp_path):
+    group = tmp_path / "a1/topics/family"
+    group.mkdir(parents=True)
+    for name in ("family-1", "a-family-dinner"):
+        (group / f"{name}.md").write_text(labelled(f"a1/topics/family/{name}.md"))
+    index = group / "index.md"
+    index.write_text(
+        "(a1-topics-family-index)=\n# Family\n\nThe words of the family.\n\n"
+        "```{toctree}\n:maxdepth: 1\n\nfamily-1\n```\n",
+        encoding="utf-8",
+    )
+    report = validate_file(index, tmp_path)
+    found = [m for _, m in report.items if m.startswith("OL-I5")]
+    assert found and "a-family-dinner.md" in found[0], report.items

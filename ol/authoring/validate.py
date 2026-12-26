@@ -612,7 +612,6 @@ def check_common(rep: Report, body: str, offset: int = 0):
             break
 
 
-_SECOND_PERSON = re.compile(r"\byou(?:r|rs|rself)?\b", re.I)
 # Stock openers. Any of these becomes "the phrase every article starts with",
 # which is the failure mode regardless of whether it says "you" (OL-W27).
 _STOCK_OPENER = re.compile(
@@ -623,39 +622,13 @@ _STOCK_OPENER = re.compile(
 )
 
 
-def gerund(verb: str) -> str:
-    """The -ing form of an English verb: say, introduce, get, lie."""
-    if verb.endswith("ie"):
-        return verb[:-2] + "ying"
-    if verb.endswith("e") and not verb.endswith(("ee", "ye", "oe")):
-        return verb[:-1] + "ing"
-    if re.fullmatch(r"[^aeiou]*[aeiou][bdgmnprt]", verb):
-        return verb + verb[-1] + "ing"
-    return verb + "ing"
-
-
-def title_phrases(title: str) -> list[str]:
-    """The page's own title phrase, and its -ing form, as they may recur in prose.
-
-    A How to title is a second-person phrase ("Say how you feel") and the lead
-    reuses it as the page's keyword, so its "you" is not reader address.
-    """
-    words = re.sub(r"[*_`]", "", title).strip().split()
-    if not words:
-        return []
-    phrase = " ".join(words)
-    ing_form = " ".join([gerund(words[0].lower()), *words[1:]])
-    return [phrase, ing_form]
-
-
 def check_direct_address(rep: Report, body: str, offset: int = 0):
-    """OL-W27: body prose does not address the reader.
+    """OL-W27: body prose does not talk about the course or the page.
 
-    Only the LEAD paragraph is checked here, and headings in the standard's
-    checks. Admonitions, example translations and glosses legitimately keep
-    "you" (it is the English of du/Sie), and generic "you" describing real
-    German use is allowed, so a whole-file sweep would be all false positives.
-    The page's own title phrase, reused in the lead, is not reader address.
+    Only the LEAD paragraph is checked here, for a stock opener ("After this
+    page ...", "Learn how to ..."), and headings in the standard's checks.
+    Generic and instructional "you" is allowed anywhere, so the rest of the
+    body is left to the review rubric.
     """
     m = re.search(r"^# ([^\n]+)\n+", body, re.M)
     if not m:
@@ -688,24 +661,6 @@ def check_direct_address(rep: Report, body: str, offset: int = 0):
             rule="OL-W27",
             line=first,
         )
-    elif _SECOND_PERSON.search(without_title(text, m.group(1))):
-        # WARN, not ERROR: generic "you" describing real German use is allowed, and
-        # a lead may legitimately quote the word ("two words for *you*") or an
-        # article title ("builds on introducing yourself"). A human decides.
-        rep.warn(
-            "lead paragraph uses 'you' - fine if it describes what a German "
-            "speaker does, wrong if it addresses the reader about the course "
-            "('you will learn', 'the forms you already know'). Check it",
-            rule="OL-W27",
-            line=first,
-        )
-
-
-def without_title(text: str, title: str) -> str:
-    """``text`` with every occurrence of the page's title phrase removed."""
-    for phrase in title_phrases(title):
-        text = re.sub(rf"\b{re.escape(phrase)}\b", " ", text, flags=re.I)
-    return text
 
 
 EXTERNAL_SECTION = re.compile(
@@ -761,14 +716,39 @@ def check_prerequisites(rep: Report, body: str, offset: int = 0):
             )
 
 
+def with_closing_sections(spec: dict, headings: tuple[str, ...]) -> dict:
+    """``spec`` with optional sections added before Related articles.
+
+    A section declared in ``open-language.yml`` may name the sections its pages
+    close with (``closing_sections``), such as the catalogue questions under a
+    citizenship test page.
+    """
+    parts = list(spec["sections"])
+    at = next(
+        (
+            i
+            for i, part in enumerate(parts)
+            if part.get("heading") == "Related articles"
+        ),
+        len(parts),
+    )
+    extra = [{"heading": h, "count": [0, 1]} for h in headings]
+    return {**spec, "sections": [*parts[:at], *extra, *parts[at:]]}
+
+
 def toctree_entries(body: str) -> list[str] | None:
-    """The entries of the first toctree in ``body``, or None without one."""
-    m = re.search(r"```\{toctree\}\s*\n(.*?)```", body, re.S)
-    if not m:
+    """The entries of every toctree in ``body``, in order, or None without one.
+
+    A topics group index lists its packs in one toctree and its Situation
+    pages in a second, and Sphinx reads them all.
+    """
+    trees = re.findall(r"```\{toctree\}\s*\n(.*?)```", body, re.S)
+    if not trees:
         return None
     return [
         line.strip()
-        for line in m.group(1).splitlines()
+        for tree in trees
+        for line in tree.splitlines()
         if line.strip() and not line.strip().startswith(":")
     ]
 
@@ -1135,6 +1115,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         fm if isinstance(fm, dict) else None,
         workspace,
         sections.level_of(own, workspace),
+        required=sections.section_of(own, workspace) is None,
     )
     fm_dict = fm if isinstance(fm, dict) else None
     links = related_links(body, path, workspace, offset)
@@ -1148,6 +1129,9 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
 
     parts = page_path(path, workspace) if workspace else None
     section = sections.section_of(parts, workspace)
+    closing = sections.closing_sections(workspace, section)
+    if closing and ctype == sections.CATEGORY:
+        spec = with_closing_sections(spec, closing)
     config = language_config(workspace)
     found = standard.check_article(
         rep,

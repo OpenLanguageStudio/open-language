@@ -69,8 +69,12 @@ items:
     area: teaching
     question: >-
       Are the common mistakes ones learners at this level really make, each
-      with its correction?
-    fail_when: The listed mistakes are invented, or a correction is itself wrong.
+      one line in the shape of OL-W37: the wrong form after an asterisk, an
+      arrow, the right form with the changed word in bold, and one clause of
+      reason?
+    fail_when: >-
+      The listed mistakes are invented, a correction is itself wrong, or a
+      mistake is written in another shape.
 
   - id: category-fit
     area: teaching
@@ -162,14 +166,17 @@ items:
   - id: reader-address
     area: clear-language
     question: >-
-      Does the body text describe the language and its use, without talking to
-      the reader about the course?
-    fail_when: Body prose tells the reader what they will learn or already know.
+      Does the body text describe the language and its use, without talking
+      about the course or the page?
+    fail_when: >-
+      Body prose talks about the course or the page: what the reader will
+      learn, already knows from the course, or what this article shows.
     note: >-
-      Direct "you" belongs in admonitions and in translations, where it is the
-      English of the target language's own "you". A generic "you" deeper in
-      the body that describes what speakers do is fine. Recast a sentence
-      around the language as its subject rather than into the passive.
+      Generic and instructional "you" is fine anywhere ("You say *Guten Tag*
+      to someone you don't know"), and at A1 and A2 it is the default. Writing
+      round it with "the speaker", "someone", "one" or an impersonal
+      imperative is not an improvement: it reads cold and still addresses the
+      reader.
 
   - id: lead-content
     area: clear-language

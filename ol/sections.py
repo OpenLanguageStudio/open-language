@@ -6,6 +6,10 @@ its directory with the title the sidebar shows::
     sections:
       citizenship:
         title: Citizenship test
+        closing_sections: [Questions]
+
+``closing_sections`` is optional: the headings a page of the section may close
+with, after the words and before Related articles, each at most once.
 
 A section is not a level. Its pages are held to the rules of topics pages:
 each is a word pack, or a Situation page when its front matter has a
@@ -41,7 +45,9 @@ NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 @lru_cache(maxsize=8)
-def read_sections(config: Path, stamp: int) -> tuple[dict[str, str], tuple[str, ...]]:
+def read_sections(
+    config: Path, stamp: int
+) -> tuple[dict[str, str], tuple[str, ...], dict[str, tuple[str, ...]]]:
     """Read the sections of one ``open-language.yml``, once for each version of it.
 
     Args:
@@ -49,23 +55,28 @@ def read_sections(config: Path, stamp: int) -> tuple[dict[str, str], tuple[str, 
         stamp: Its modification time, so a changed file is read again.
 
     Returns:
-        The sections declared well, by directory, and what is wrong with the
-        others.
+        The sections declared well, by directory, what is wrong with the
+        others, and the closing sections each declares.
     """
     try:
         data = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
     except yaml.YAMLError:
-        return {}, ()
+        return {}, (), {}
     raw = data.get(CONFIG_KEY) if isinstance(data, dict) else None
     if raw is None:
-        return {}, ()
+        return {}, (), {}
     if not isinstance(raw, dict):
-        return {}, (
-            f"'{CONFIG_KEY}:' is a mapping of section directories, such as "
-            "'citizenship: {title: Citizenship test}'",
+        return (
+            {},
+            (
+                f"'{CONFIG_KEY}:' is a mapping of section directories, such as "
+                "'citizenship: {title: Citizenship test}'",
+            ),
+            {},
         )
     found: dict[str, str] = {}
     problems: list[str] = []
+    closings: dict[str, tuple[str, ...]] = {}
     for name, value in raw.items():
         title = value.get("title") if isinstance(value, dict) else None
         if not isinstance(name, str) or not NAME.fullmatch(name):
@@ -79,7 +90,17 @@ def read_sections(config: Path, stamp: int) -> tuple[dict[str, str], tuple[str, 
             problems.append(f"section '{name}' has no 'title:'")
         else:
             found[name] = title.strip()
-    return found, tuple(problems)
+            closing = value.get("closing_sections", [])
+            if isinstance(closing, list) and all(
+                isinstance(h, str) and h.strip() for h in closing
+            ):
+                closings[name] = tuple(h.strip() for h in closing)
+            else:
+                problems.append(
+                    f"section '{name}': 'closing_sections:' is a list of headings, "
+                    "such as '[Questions]'"
+                )
+    return found, tuple(problems), closings
 
 
 def sections_and_problems(
@@ -94,12 +115,42 @@ def sections_and_problems(
         The sections by directory and the problems, both empty without a
         workspace or a configuration file.
     """
+    found, problems = read_workspace(workspace)[:2]
+    return found, problems
+
+
+def read_workspace(workspace: Path | None):
+    """Everything ``read_sections`` gives for a workspace.
+
+    Args:
+        workspace: The language repository's root, or None.
+
+    Returns:
+        The sections, their problems and their closing sections, all empty
+        without a workspace or a configuration file.
+    """
     if workspace is None:
-        return {}, ()
+        return {}, (), {}
     config = Path(workspace) / CONFIG_FILE
     if not config.is_file():
-        return {}, ()
+        return {}, (), {}
     return read_sections(config.resolve(), config.stat().st_mtime_ns)
+
+
+def closing_sections(workspace: Path | None, section: str | None) -> tuple[str, ...]:
+    """The headings a page of a section may close with, after the words.
+
+    Args:
+        workspace: The language repository's root.
+        section: The section's directory, or None for a page outside them.
+
+    Returns:
+        The headings, in the order declared; none for a section that declares
+        none, or for no section.
+    """
+    if section is None:
+        return ()
+    return read_workspace(workspace)[2].get(section, ())
 
 
 def declared(workspace: Path | None) -> dict[str, str]:

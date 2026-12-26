@@ -28,6 +28,19 @@ _RANK = re.compile(
 _TRAILING_NUMBER = re.compile(r"^(?P<name>.+?) (?P<number>\d+)$")
 
 
+def without_ranks(title: str) -> str:
+    """A pack title without its ranks: "Regular verbs: 11 to 20" is "Regular verbs".
+
+    Args:
+        title: The H1, as plain text.
+
+    Returns:
+        The name before the ranks, or the title unchanged when it gives none.
+    """
+    rank = _RANK.match(title)
+    return rank["name"] if rank else title
+
+
 def series(path: Path) -> tuple[str, int | None]:
     """The series (or topic) a pack belongs to, and its pack number.
 

@@ -97,12 +97,6 @@ def add_h2s(text: str, count: int) -> str:
 
 
 GRAMMAR = {
-    "lead without a learner phrasing": (
-        lambda s: s.replace(
-            LEAD, "The small word before a noun shows which one is meant. " * 2, 1
-        ),
-        "none of the phrasings",
-    ),
     "something else before the first H2": (
         lambda s: s.replace("## The forms", "A third paragraph.\n\n## The forms", 1),
         "only a Prerequisites admonition",
@@ -446,15 +440,16 @@ WRITING = {
         lambda s: s.replace("## Example: Asking", "## Example: asking", 1),
         "not a section of a writing article",
     ),
-    "three examples": (
+    "four examples": (
         lambda s: s.replace(
             "## Building blocks",
             "## Example: Two\n\nText.\n\n"
             "## Example: Three\n\nText.\n\n"
+            "## Example: Four\n\nText.\n\n"
             "## Building blocks",
             1,
         ),
-        "3 'Example: <Situation>' sections",
+        "4 'Example: <Situation>' sections",
     ),
     "no building blocks": (
         lambda s: s.replace("## Building blocks", "## Phrases", 1),
@@ -1717,3 +1712,22 @@ def test_an_indented_row_without_outer_pipes_is_counted():
     body = "  A | B\n  ---|---\n  1 | 2 | 3\n"
     table = next(b for b in parse(body) if b.kind == "table")
     assert table.widths == [(3, 3)]
+
+
+def test_a_lead_without_a_learner_phrasing_is_a_warning(tmp_path):
+    text = fixture("grammar").replace(
+        LEAD, "The small word before a noun shows which one is meant. " * 2, 1
+    )
+    items = report(tmp_path, "grammar", text).items
+    assert not [m for lvl, m in items if lvl == "ERROR" and "OL-S33" in m]
+    assert [m for lvl, m in items if lvl == "WARN" and "OL-S33" in m], items
+
+
+def test_a_writing_article_may_hold_three_examples(tmp_path):
+    text = fixture("writing")
+    example = text[text.index("## Example: ") : text.index("## Summary")]
+    third = example.replace("## Example: Asking", "## Example: Asking again", 1)
+    second = example.replace("## Example: Asking", "## Example: Asking once more", 1)
+    text = text.replace("## Summary", second + third + "## Summary", 1)
+    found = [m for m in errors(tmp_path, "writing", text) if "OL-S44" in m]
+    assert found == [], found

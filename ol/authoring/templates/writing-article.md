@@ -28,7 +28,8 @@ myst:
 # {{ENGLISH_TITLE: e.g. "Replying to an invitation"}}
 
 {{LEAD: one or two sentences, 20 to 50 words: what the text type is, using the
-main phrasing from keywords at least once.}}
+main phrasing from keywords where it reads
+naturally.}}
 
 {{OPENING PARAGRAPH: 120 words or fewer: when the text is needed and the register it is
 written in. Write every technical term in it as {term}`term`.}}
@@ -78,7 +79,7 @@ Before reading this article, make sure you are comfortable with:
 
 : {{Translation, next paragraph}}
 :::
-<!-- One or two "## Example: <Situation>" sections. Each is the scene, the
+<!-- One to three "## Example: <Situation>" sections. Each is the scene, the
      note and then its track, in that order, and nothing else: no block quote,
      because the app draws the model text from the track. The track is a
      complete at-level model text of 60 words or more, read aloud. No H3s: the
@@ -119,7 +120,7 @@ Before reading this article, make sure you are comfortable with:
 :::{admonition} Common mistakes
 :class: caution
 
-- {{typical error in this genre}} → {{fix}}
+- *\*{{Typical wrong form in this genre}}* → {{Right form, the changed word in **bold**}}: {{one clause of reason, the word it explains linked}}.
 :::
 
 ## Related articles
