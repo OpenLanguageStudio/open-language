@@ -14,6 +14,21 @@ def test_the_readme_and_agents_file_are_not_pages(tmp_path):
     assert [docname for docname, _ in pages(tmp_path)] == ["a1/index", "index"]
 
 
+def test_listing_the_pages_opens_no_folder_that_holds_none(tmp_path, opened_folders):
+    for name in (".git/objects/x.md", ".venv/lib/y.md", "_build/html/z.md"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True)
+        path.write_text("# Not a page\n", encoding="utf-8")
+    page = tmp_path / "a1/grammar/dativ.md"
+    page.parent.mkdir(parents=True)
+    page.write_text("# Page\n", encoding="utf-8")
+
+    assert [docname for docname, _ in pages(tmp_path)] == ["a1/grammar/dativ"]
+    skipped = tuple(str(tmp_path / name) for name in (".git", ".venv", "_build"))
+    assert opened_folders
+    assert not [path for path in opened_folders if path.startswith(skipped)]
+
+
 def test_a_page_at_the_top_takes_the_page_suffix():
     assert label_of("glossary") == "glossary-page"
     assert label_of("a1/grammar/cases/dativ") == "a1-grammar-cases-dativ"

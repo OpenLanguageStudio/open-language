@@ -18,7 +18,7 @@ from ol.authoring.components import WHEN_TO_USE
 from ol.authoring.page import Block, Section, plain, walk, word_count
 from ol.authoring.specs_data import SPECS
 from ol.levels import LEVELS
-from ol.workspace import page_path
+from ol.workspace import held, page_path
 
 SPEC = SPECS["types"]["situations"]
 PAGE_TYPE = "situations"
@@ -113,19 +113,22 @@ def situation_pages(workspace: Path | None) -> list[tuple[str, dict]]:
         return []
     from ol import sections
 
-    homes = [workspace / level / HOME for level in LEVELS]
-    homes += [workspace / section for section in sections.declared(workspace)]
-    found = []
-    for home in homes:
-        for path in sorted(home.rglob("*.md")):
-            parts = path.relative_to(workspace).with_suffix("").parts
-            checked = sections.as_level_path(parts, workspace)
-            if not in_home(checked):
-                continue
-            fm = _front_matter(path)
-            if is_situation(checked, fm):
-                found.append(("/".join(parts), fm))
-    return found
+    def read() -> list[tuple[str, dict]]:
+        homes = [workspace / level / HOME for level in LEVELS]
+        homes += [workspace / section for section in sections.declared(workspace)]
+        found = []
+        for home in homes:
+            for path in sorted(home.rglob("*.md")):
+                parts = path.relative_to(workspace).with_suffix("").parts
+                checked = sections.as_level_path(parts, workspace)
+                if not in_home(checked):
+                    continue
+                fm = _front_matter(path)
+                if is_situation(checked, fm):
+                    found.append(("/".join(parts), fm))
+        return found
+
+    return held(("situations", workspace.resolve()), read)
 
 
 def situations_naming(workspace: Path | None, name: str) -> list[str]:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import shutil
 from pathlib import Path
 
 import pytest
@@ -155,3 +157,33 @@ def test_validate_gives_each_sample_its_outcome(tmp_path, sample):
 
     found = {code for code in Refusal.CODES if code in result.output}
     assert found == (set() if sample.expect == "accepted" else {sample.expect})
+
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def workspace_with_pages(tmp_path: Path, pages: int) -> Path:
+    workspace = tmp_path / f"pages-{pages}"
+    grammar = workspace / "a1/grammar"
+    grammar.mkdir(parents=True)
+    (workspace / "open-language.yml").write_text(
+        "language: German\nlanguage_code: de\n"
+    )
+    for number in range(pages):
+        shutil.copy(FIXTURES / "grammar-article.md", grammar / f"page-{number}.md")
+    return workspace
+
+
+def test_validate_lists_the_repository_the_same_number_of_times_for_more_pages(
+    tmp_path, opened_folders
+):
+    listed = []
+    for pages in (1, 3):
+        workspace = workspace_with_pages(tmp_path, pages)
+        start = len(opened_folders)
+        runner.invoke(app, ["validate", "--workspace", str(workspace)])
+        opened = [os.path.normpath(path) for path in opened_folders[start:]]
+        listed.append(opened.count(str(workspace)))
+
+    assert listed[0] > 0
+    assert listed[1] == listed[0]

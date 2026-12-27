@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -100,3 +102,28 @@ def write_menu():
         return root
 
     return write
+
+
+recorders: list[list[str]] = []
+
+
+def record_scandir(event: str, args: tuple) -> None:
+    if event == "os.scandir" and recorders:
+        recorders[-1].append(os.fspath(args[0]))
+
+
+sys.addaudithook(record_scandir)
+
+
+@pytest.fixture
+def opened_folders():
+    """Every folder the code under test lists, in order, as a path string.
+
+    Read from Python's ``os.scandir`` audit event, so a listing counts however
+    it is reached: ``Path.rglob``, ``os.walk`` or ``os.scandir`` itself. An
+    audit hook cannot be removed, so it records only while this fixture runs.
+    """
+    folders: list[str] = []
+    recorders.append(folders)
+    yield folders
+    recorders.remove(folders)

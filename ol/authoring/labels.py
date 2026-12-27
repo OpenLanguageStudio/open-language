@@ -25,7 +25,7 @@ from pathlib import Path
 
 from ol.authoring.menu import CATEGORY_NAMES
 from ol.levels import LEVELS
-from ol.workspace import ROOT_EXCLUDES, page_path
+from ol.workspace import held, markdown_files, page_path
 
 LABEL_LINE = re.compile(r"^\(([^()\s]+)\)=\s*$")
 """A MyST target on a line of its own: ``(a1-grammar-articles-artikel)=``."""
@@ -120,17 +120,19 @@ def page_label(body: str) -> tuple[int, str] | None:
 
 
 def pages(workspace: Path) -> list[tuple[str, Path]]:
-    """Every page of a language repository, as page name and file."""
-    found = []
-    for path in sorted(workspace.rglob("*.md")):
-        parts = page_path(path, workspace)
-        if (
-            parts
-            and path.relative_to(workspace).parts[0] not in ROOT_EXCLUDES
-            and not any(part.startswith((".", "_")) for part in parts)
-        ):
-            found.append(("/".join(parts), path))
-    return found
+    """Every page of a language repository, as page name and file.
+
+    Listed once for a whole ``ol validate`` run, and on every call outside one.
+    """
+
+    def read() -> list[tuple[str, Path]]:
+        found = []
+        for path in markdown_files(workspace):
+            if parts := page_path(path, workspace):
+                found.append(("/".join(parts), path))
+        return found
+
+    return held(("pages", workspace.resolve()), read)
 
 
 def _body(text: str) -> str:
@@ -163,8 +165,11 @@ def label_index(workspace: Path) -> dict[str, list[str]]:
     Returns:
         The labels, each mapped to the names of the pages it stands above.
     """
-    stamp = tuple(
-        (docname, path.stat().st_mtime_ns) for docname, path in pages(workspace)
+    stamp = held(
+        ("stamp", workspace.resolve()),
+        lambda: tuple(
+            (docname, path.stat().st_mtime_ns) for docname, path in pages(workspace)
+        ),
     )
     return _index(workspace.resolve(), stamp)
 
@@ -196,8 +201,11 @@ def targets(workspace: Path) -> frozenset[str]:
     Returns:
         The labels.
     """
-    stamp = tuple(
-        (docname, path.stat().st_mtime_ns) for docname, path in pages(workspace)
+    stamp = held(
+        ("stamp", workspace.resolve()),
+        lambda: tuple(
+            (docname, path.stat().st_mtime_ns) for docname, path in pages(workspace)
+        ),
     )
     return read_targets(workspace.resolve(), stamp)
 

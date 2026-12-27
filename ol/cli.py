@@ -11,7 +11,7 @@ import typer
 
 from ol.authoring.specs_data import SPECS
 from ol.blocks import BlockCollection, BlockFormatError, Refusal
-from ol.workspace import ROOT_EXCLUDES
+from ol.workspace import ROOT_EXCLUDES, one_run
 
 app = typer.Typer(help="Open Language authoring tools")
 
@@ -252,6 +252,7 @@ def _menu_only(rel: str, errors: list[str]):
     return [Finding("ERROR", "OL-I37", msg, 1) for msg in errors]
 
 
+@one_run()
 def _run_validate(
     files: list[Path],
     workspace: Path,
@@ -373,12 +374,13 @@ def validate(
 
     if write_baseline:
         failing = []
-        cross_page = cross_page_refusals(workspace)
-        for path in targets:
-            if report_status(file_report(path, workspace, cross_page)) == "FAIL":
-                failing.append(
-                    path.resolve().relative_to(workspace.resolve()).as_posix()
-                )
+        with one_run():
+            cross_page = cross_page_refusals(workspace)
+            for path in targets:
+                if report_status(file_report(path, workspace, cross_page)) == "FAIL":
+                    failing.append(
+                        path.resolve().relative_to(workspace.resolve()).as_posix()
+                    )
         header = (
             "# Articles that failed `ol validate` when this baseline was written.\n"
             "# Remove a line once its article passes. Never add lines by hand.\n"
