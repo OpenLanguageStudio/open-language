@@ -253,6 +253,9 @@ def check_opening(rep, opening, fm, language, level, category):
     for block in opening[start:]:
         if block.is_directive("admonition", "Prerequisites"):
             continue
+        # Text for readers of one language reads as part of the opening.
+        if block.is_directive("for-readers"):
+            continue
         if category == "how-to" and (
             block.is_directive(SITUATIONS_BOX)
             or block.is_directive("admonition", WHEN_TO_USE)

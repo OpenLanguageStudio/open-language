@@ -1734,3 +1734,15 @@ def test_a_writing_article_may_hold_three_examples(tmp_path):
     text = text.replace("## Summary", second + third + "## Summary", 1)
     found = [m for m in errors(tmp_path, "writing", text) if "OL-S44" in m]
     assert found == [], found
+
+
+def test_text_for_readers_of_one_language_may_follow_the_opening(tmp_path):
+    text = fixture("grammar").replace(
+        "## The forms",
+        ":::{for-readers} es\nUn párrafo solo para lectores en español.\n:::\n\n"
+        "## The forms",
+        1,
+    )
+
+    assert "for-readers" in text
+    assert not [m for m in errors(tmp_path, "grammar", text) if "OL-S37" in m]
