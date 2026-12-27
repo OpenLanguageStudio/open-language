@@ -2,7 +2,7 @@
 myst:
   html_meta:
     description: "German family words: the people in a family and the verbs that go with them."
-    keywords: "german, a1, topics, family"
+    keywords: "a1, topics, family"
 ---
 (a1-topics-family-1)=
 # Family 1

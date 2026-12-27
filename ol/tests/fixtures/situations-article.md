@@ -4,7 +4,7 @@ how-to:
 myst:
   html_meta:
     description: "Meeting someone at a party in German: names, where people are from, and what they do."
-    keywords: "german, a1, situations, at a party, meeting someone at a party"
+    keywords: "a1, at a party"
 ---
 (a1-topics-people-and-relationships-at-a-party)=
 # At a party

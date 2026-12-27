@@ -39,6 +39,15 @@ and `json` formats and in an editor, and in the default format on a page that fa
 then the writing rules. The codes are defined in `ol/authoring/codes.yml`. A code is never
 reused for another check.
 
+Three checks, in `ol/authoring/on_page.py`, run on every page, front pages and indexes
+included, and hold it to what its front matter and boxes promise: `check_description` (the
+description fits, OL-F5, and `property=og:description` repeats it, OL-F23), `check_keywords`
+(every keyword is on the page, OL-W29) and `check_box_lines` (every examples box sentence is
+a track line on the page said by the box's presenter, OL-W21, a warning).
+`heard` is how they compare text: roles keep their words, and case, punctuation and spacing
+are dropped. `box_lines` reads each box sentence with who says it, and `html_meta` and
+`keywords` read the front matter.
+
 ## The line a finding marks
 
 A finding marks the line it is about: a title finding marks the H1, a block finding the
