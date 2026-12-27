@@ -4,6 +4,24 @@
 
 <!-- scriv-insert-here -->
 
+## [0.47.0] - 2026-12-27
+
+### Changed
+
+- A grammar section's examples limit (OL-S51) counts a tab set as its largest tab, because a reader sees one tab at a time. Formal and informal tabs may now each show three examples.
+
+- `ol validate` fails a keyword that appears nowhere on the page (OL-W29). The page's text, tables, boxes and `target-title:` count; front matter and comments do not. Vocabulary packs and topics packs stay exempt.
+- `ol validate` fails a `property=og:description` that differs from the page's `description` (OL-F23), and holds index pages, the glossary and the other front pages to the 160-character description limit (OL-F5), not only articles.
+- `ol validate` warns about an examples box sentence that no track on the same page gives, said by the box's presenter (OL-W21). Bend it where the sentence is box-only on purpose.
+
+### Removed
+
+- The licence line in the footer of every page of the HTML build. The footer is the theme's own again; the site that publishes the coursebooks states the licence of the text and of the audio recordings.
+
+### Fixed
+
+- `ol validate` lists a language repository's pages once per run instead of once or more for every page it checks, and never looks inside `.git`, `.venv`, `_build` or any other folder whose name starts with `.` or `_`. On a repository of several hundred pages the run takes seconds instead of many minutes.
+
 ## [0.46.0] - 2026-12-27
 
 ### Added
