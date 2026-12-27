@@ -29,6 +29,7 @@ This page shows how to write each component. How many a page may hold, and where
 | Notice | `:::{tip}` and three others | A fact set apart from the text: a nuance, a memory aid, a trap. |
 | Titled notice | `:::{admonition} Common mistakes` | Prerequisites, Common mistakes and Key points, and When to use it on a how-to article. No other title. |
 | Culture note | `:::{culture-note}` | A short, concrete note on how people live with the language. How-to, grammar and writing. |
+| For readers of one language | `:::{for-readers} es` | A sentence, paragraph or list item only readers of that reading language need, which a translation cannot add. |
 | Scene | `:::{scene}` | One or two sentences on who writes to whom and why, or who is where. It opens each Example of a writing article, and may set the scene on a situation article. |
 | Phrase table | Markdown pipe table | Phrases with something to note, two columns. |
 | Forms table | Markdown pipe table | A paradigm: forms by gender, person or case. Grammar only. |
@@ -39,7 +40,7 @@ This page shows how to write each component. How many a page may hold, and where
 
 The full list, which `ol validate` holds a page to:
 
-- **Directives:** `ol-examples`, `audio-examples`, `note`, `tip`, `important`, `warning`, `admonition` (the three titles only), `culture-note` in how-to, grammar and writing, `scene` in writing and situation articles, `skills` on level pages, `situations` on how-to articles and `how-to-links` on situation articles (both retired: see below), `tab-set`, `tab-item`, `grid`, `grid-item-card`, `toctree`, and `glossary` on the Glossary page.
+- **Directives:** `ol-examples`, `audio-examples`, `note`, `tip`, `important`, `warning`, `admonition` (the three titles only), `culture-note` in how-to, grammar and writing, `scene` in writing and situation articles, `skills` on level pages, `situations` on how-to articles and `how-to-links` on situation articles (both retired: see below), `tab-set`, `tab-item`, `grid`, `grid-item-card`, `toctree`, `glossary` on the Glossary page, and `for-readers` anywhere.
 - **Roles:** the language repository's marking roles, `stack`, `term`, `level` and `bdg-light`; on How to use and Contributing also `kbd`, `guilabel`, `menuselection`, `file`, `command` and `samp`.
 
 ## Inline
@@ -233,6 +234,26 @@ At work, Germans often give only their surname: *Müller*, with a handshake.
 ```
 
 `hint`, `caution`, `attention`, `danger`, `error`, `seealso`, `todo` and the version notes never appear. `hint` and `caution` repeat `tip` and `warning`. `danger` and `error` say something cannot be undone, which nothing in a language course is, and a red alarm box makes a learner anxious about a slip that costs nothing. [Rule](page-standard.md#notices)
+
+### For readers of one language
+
+A page is written once, in English, and translated into each reading language the app offers with a catalog per page, `locale/<code>/LC_MESSAGES/<page>.po`. A translation replaces one heading, paragraph, list item or table cell, so it cannot add anything. What only readers of one language need goes in a `for-readers` block that names the language by its code:
+
+```markdown
+::::{admonition} Key points
+:class: note
+
+- *Sein* is irregular: *bin*, *bist*, *ist*, *sind*, *seid*, *sind*.
+
+:::{for-readers} es
+- Un solo verbo para *ser* y *estar*.
+:::
+::::
+```
+
+The build for that reading language shows the block's content in its place, with nothing around it, so a list in it carries on the list above it. The English build leaves it out, and so does the build that collects the strings to translate, so its text never reaches a catalog. It takes one code or several (`es fr`). Inside a notice, give the notice's fence one more colon than the block's. Write it in the reading language. It is for a point the reading language raises, such as German *sein* being both Spanish *ser* and *estar*, never for text that should be in every version of the page.
+
+A language repository loads it by adding `"ol.docs.for_readers"` to `extensions` in its `conf.py`.
 
 ### Scene
 
