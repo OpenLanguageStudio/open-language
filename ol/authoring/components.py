@@ -70,6 +70,7 @@ DIRECTIVES = {
     "glossary",
     "subtitle",
     "related-articles",
+    "for-readers",
 }
 """Every directive a page may use. Some are limited to some pages."""
 ROLES = {"stack", "term", "level", "bdg-light"}
