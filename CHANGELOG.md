@@ -4,6 +4,12 @@
 
 <!-- scriv-insert-here -->
 
+## [0.48.1] - 2026-12-28
+
+### Fixed
+
+- `ol validate` no longer reports OL-S37 for a `for-readers` block between the opening paragraph and the first H2. Its text is read as part of the opening.
+
 ## [0.48.0] - 2026-12-27
 
 ### Added
