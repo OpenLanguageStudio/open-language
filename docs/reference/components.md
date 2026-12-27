@@ -283,7 +283,7 @@ The [page standard](page-standard.md#tables) holds the column limits.
 
 ### Tabs
 
-Tabs show one set of phrases in two or three versions, of which a reader wants one: informal and formal, spoken and written, Germany, Austria and Switzerland. Each tab holds the same kind of thing, a phrase table or an example block. Formal and informal versions are labelled `Formal (Sie)` and `Informal (du)`, or the language's own, everywhere in the course. When a learner has to compare the versions, they go side by side in one table instead, because a tab hides the other side.
+Tabs show one set of phrases in two or three versions, of which a reader wants one: informal and formal, spoken and written, Germany, Austria and Switzerland. Each tab holds the same kind of thing, a phrase table or an example block. Formal and informal versions are labelled `Formal (Sie)` and `Informal (du)`, or the language's own, everywhere in the course. When a learner has to compare the versions, they go side by side in one table instead, because a tab hides the other side. Because a reader sees one tab at a time, each tab's example block is held to the example limits on its own, so every version can show all its forms.
 
 ```markdown
 :::::{tab-set}

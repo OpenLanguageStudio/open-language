@@ -217,7 +217,7 @@ Where a page genuinely differs, add up to the limit shown for "other sections" b
 | 5 | Common mistakes | Optional. An admonition in the Summary or in the last body section, never in an earlier section. |
 | 6 | Closing | Summary, Related articles. A track for the whole page closes the last body section, before the Summary. |
 
-Form, use and contrast sections together aim for 5 H2s at most; more is a warning. There is no Cheat sheet section. Inline examples sit in `:::{ol-examples}`, which names its one presenter with `:presenters:`, at most 3 pairs per section. Where one sentence cannot show the point, a box with `:mode: dialogue` holds one exchange of 2 to 4 lines between the two presenters it names, each line opening with its presenter's slug. [V]
+Form, use and contrast sections together aim for 5 H2s at most; more is a warning. There is no Cheat sheet section. Inline examples sit in `:::{ol-examples}`, which names its one presenter with `:presenters:`, at most 3 pairs per section. A reader sees one tab of a tab set at a time, so a tab set counts as its largest tab: each tab may show 3 pairs. Where one sentence cannot show the point, a box with `:mode: dialogue` holds one exchange of 2 to 4 lines between the two presenters it names, each line opening with its presenter's slug. [V]
 
 ### How to
 

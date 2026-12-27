@@ -775,3 +775,47 @@ def test_a_page_in_no_toctree_of_a_group_index_is_an_orphan(tmp_path):
     report = validate_file(index, tmp_path)
     found = [m for _, m in report.items if m.startswith("OL-I5")]
     assert found and "a-family-dinner.md" in found[0], report.items
+
+
+def examples_box(count: int, start: int = 0) -> str:
+    """An examples box of ``count`` different sentences."""
+    pairs = "\n".join(
+        f"{{article}}`Der` Hafen {number} ist groß.\n: Harbour {number} is big.\n"
+        for number in range(start, start + count)
+    )
+    return f":::{{ol-examples}}\n:presenters: emilia\n{pairs}:::\n"
+
+
+def test_an_examples_box_over_the_limit_fails(tmp_path, source):
+    found = errors(tmp_path, with_dialogue(source, examples_box(5)))
+
+    assert any("5 examples (maximum 4" in msg for msg in found), found
+
+
+def tab_set(*boxes: str) -> str:
+    """A tab set of the register tabs, one box in each."""
+    labels = ("Formal (Sie)", "Informal (du)")
+    tabs = "".join(
+        f"::::{{tab-item}} {label}\n{box}::::\n\n"
+        for label, box in zip(labels, boxes, strict=False)
+    )
+    return f":::::{{tab-set}}\n\n{tabs}:::::\n"
+
+
+def test_a_grammar_section_over_its_examples_fails(tmp_path, source):
+    found = errors(tmp_path, with_dialogue(source, examples_box(4)))
+
+    assert any("has 4 inline examples (maximum 3)" in msg for msg in found), found
+
+
+def test_a_tab_set_counts_as_its_largest_tab(tmp_path, source):
+    tabs = tab_set(examples_box(3), examples_box(3, start=3))
+
+    assert errors(tmp_path, with_dialogue(source, tabs)) == []
+
+
+def test_a_tab_over_the_section_limit_fails(tmp_path, source):
+    tabs = tab_set(examples_box(2), examples_box(4, start=2))
+    found = errors(tmp_path, with_dialogue(source, tabs))
+
+    assert any("has 4 inline examples (maximum 3)" in msg for msg in found), found
