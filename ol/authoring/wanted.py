@@ -32,7 +32,7 @@ from pathlib import Path
 
 from ol.authoring.components import unfenced_lines
 from ol.authoring.related import resolve
-from ol.workspace import ROOT_EXCLUDES, page_path
+from ol.workspace import page_path
 
 LINK = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 _EXTERNAL = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
@@ -136,20 +136,6 @@ def near_page(page: str, pages: Iterable[str]) -> str | None:
     if best:
         return best[1]
     return min(elsewhere) if elsewhere else None
-
-
-def workspace_pages(workspace: Path) -> set[str]:
-    """The names of every page in a language repository."""
-    names = set()
-    for path in workspace.rglob("*.md"):
-        parts = page_path(path, workspace)
-        if (
-            parts
-            and parts[0] not in ROOT_EXCLUDES
-            and not any(part.startswith((".", "_")) for part in parts)
-        ):
-            names.add("/".join(parts))
-    return names
 
 
 def missing_links(

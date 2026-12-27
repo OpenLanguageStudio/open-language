@@ -823,11 +823,30 @@ def check_summary(rep, found):
         )
 
 
+def examples_in_view(blocks) -> int:
+    """The example pairs a reader sees at once among ``blocks``.
+
+    A tab set shows one tab at a time, so it counts as its largest tab.
+    """
+    total = 0
+    for block in blocks:
+        if block.examples:
+            total += sum(1 for line in block.text.splitlines() if line.startswith(": "))
+        elif block.is_directive("tab-set"):
+            total += max(
+                (examples_in_view(tab.children) for tab in block.children), default=0
+            )
+        else:
+            total += examples_in_view(block.children)
+    return total
+
+
 def check_grammar(rep, found):
     """Common mistakes stand where they may, and each section keeps few examples.
 
     Common mistakes are optional. When a page has them, they stand in the last
-    body section or in the Summary.
+    body section or in the Summary. A section's examples are the ones a reader
+    sees at once, so each tab of a tab set counts on its own.
     """
     body = [section for section in found if section.title not in CLOSING]
     for section in body[:-1]:
@@ -840,13 +859,7 @@ def check_grammar(rep, found):
                 )
     limit = SPECS["types"]["grammar"]["max_examples_per_section"]
     for section in body:
-        pairs = sum(
-            1
-            for block in section.walk()
-            if block.examples
-            for line in block.text.splitlines()
-            if line.startswith(": ")
-        )
+        pairs = examples_in_view(section.blocks)
         if pairs > limit:
             rep.error(
                 f"line {section.line}: '{section.title}' has {pairs} inline "

@@ -80,6 +80,23 @@ Every bend is held to account:
 A bend never changes a check or its limit. The limits stay in `ol/authoring/specs.yml` and
 apply to every other page. The pull request that adds a bend says why.
 
+## Which pages are read
+
+Without files named, `ol validate` checks the standard top-level pages (`index.md`,
+`how_to_use.md`, `glossary.md`, `contributing.md`), every Markdown file under the level
+folders such as `a1/`, and every one under the sections `open-language.yml` declares.
+
+The checks that look across pages, such as a label used twice or a link to a page that does
+not exist, read every page of the repository: every Markdown file except `README.md` and
+`AGENTS.md` at the top, and except anything in a folder, or with a name, that starts with `.`
+or `_`, such as `.venv`, `_build` or `_drafts`. `ol.workspace.markdown_files()` lists those
+files.
+
+`ol validate` reads the repository once and keeps what it read until the run ends, because
+pages do not change while it runs. The language server reads it again for each check, so it
+sees a page as soon as the page is saved. Code that checks many pages in one go does the same
+by checking them inside `ol.workspace.one_run()`, used as a `with` block or as a decorator.
+
 ## Output for editors and CI
 
 `ol validate --format gcc` prints every finding of every page checked, one a line, in the
