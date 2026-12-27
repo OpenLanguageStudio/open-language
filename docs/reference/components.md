@@ -132,7 +132,7 @@ deniz: {article}`Diesen` Käse, bitte.
 
 A dialogue box is drawn like the lines of a dialogue track, with who says each line, and like any other box it has no player: no Play all, no track header and no translations button. Each line plays when it is pressed, as a sentence of any box does.
 
-A sentence in a box plays the recording of the same sentence said by the same presenter in a track on the same page, when a track there says it. The sentence is compared as it is spoken, with its roles and emphasis gone. In a dialogue box each line is matched on its own, with the presenter who says that line, so the two lines of an exchange may come from two tracks. A sentence no track on the page says gets a recording of its own.
+A sentence in a box plays the recording of the same sentence said by the same presenter in a track on the same page, when a track there says it. The sentence is compared as it is spoken, with its roles and emphasis gone. In a dialogue box each line is matched on its own, with the presenter who says that line, so the two lines of an exchange may come from two tracks. A sentence no track on the page says gets a recording of its own. `ol validate` warns about each such sentence (OL-W21), since a sentence copied from a track line reuses its recording; bend the warning where a sentence shown only in the box is the point, such as a contrast with the track's line or a box on an index page, which has no track.
 
 `ol validate` fails a dialogue box that does not name two presenters, has fewer than 2 lines or more than 4, has a line that does not open with a slug, a slug `:presenters:` does not list or a presenter who says nothing, and a `:mode:` other than `examples` or `dialogue`. The build reports the same problems.
 

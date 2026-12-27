@@ -19,6 +19,10 @@ Usage:
   model-text length within the limits in specs.yml, and no dash in its
   :title-en:. Refusals that need every page (a track written twice, a
   duplicate of a track nobody writes) are reported by `ol validate`.
+- Every page is checked for what its front matter and boxes promise
+  (ol/authoring/on_page.py): a description that fits and matches
+  og:description, every keyword on the page, and every examples box line
+  given by a track on the page.
 - Prose is checked for stock machine-writing vocabulary (specs.yml
   ai_vocabulary). Example blocks, tables and code are not prose.
 - Prose, example boxes and track lines are checked for a comma before a word
@@ -64,6 +68,7 @@ from ol.authoring import (
     codes,
     labels,
     learner_text,
+    on_page,
     packs,
     phrasing,
     related,
@@ -1094,12 +1099,6 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
         desc = hm.get("description", "")
         if not desc:
             rep.error("html_meta.description missing/empty", code="OL-F4")
-        elif len(desc) > common["description_max_chars"]:
-            rep.error(
-                f"html_meta.description is {len(desc)} characters (maximum "
-                f"{common['description_max_chars']})",
-                code="OL-F5",
-            )
         if not hm.get("keywords"):
             rep.error("html_meta.keywords missing/empty", code="OL-F6")
         check_target_title(rep, fm, spec)
@@ -1418,6 +1417,33 @@ def validate_file(
 
 
 def check_file(path: Path, ws: Path | None, ctype: str | None) -> Report:
+    """Every check the page's kind is held to, and the ones every page is."""
+    rep = check_kind(path, ws, ctype)
+    check_on_page(rep, path, ws, ctype)
+    return rep
+
+
+def check_on_page(rep: Report, path: Path, ws: Path | None, ctype: str | None):
+    """What the page's front matter and boxes promise is on the page.
+
+    A stub is not checked: it is not written yet.
+    """
+    text = read_page(path)
+    fm, body = split_frontmatter(text)
+    if len(body.strip()) < STUB_BODY_BYTES:
+        return
+    fm = fm if isinstance(fm, dict) and "__parse_error__" not in fm else None
+    offset = text.count("\n", 0, len(text) - len(body))
+    on_page.check_description(rep, fm, SPECS["common"]["description_max_chars"])
+    on_page.check_keywords(rep, fm, body, path, ctype)
+    try:
+        blocks = BlockReader().find(page_name(path, ws), text)
+    except BlockFormatError:
+        return
+    on_page.check_box_lines(rep, body, blocks, offset)
+
+
+def check_kind(path: Path, ws: Path | None, ctype: str | None) -> Report:
     """Every check the page's kind is held to."""
     parts = page_path(path, ws) if ws else None
     if parts == ("index",):

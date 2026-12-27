@@ -131,7 +131,7 @@ target-language sentence for naturalness, and every wanted link (OL-W3).
 
 **OL-W21. Every example on the page plays.** A line in an `ol-examples` box is always playable;
 only a full track may be locked. A box line is copied word for word from a track line and uses
-that recording.
+that recording. `ol validate` warns about a box line no track on the page gives, said by the box's presenter, so a deliberate box-only line is bent.
 
 ## Style
 
@@ -159,7 +159,7 @@ warmer than "the speaker", "someone" or "one". No stock openers in the lead ("Le
 Teaching takes precedence over search ranking. A word pack is exempt: a vocabulary pack
 (`<level>/vocabulary/`) or a topics pack (a page under `<level>/topics/` without `how-to:`). Its
 keywords are what a learner searches for, such as "german reflexive verbs", and the pack has no
-prose to hold them. A Situation page keeps the rule, like every other page.
+prose to hold them. A Situation page keeps the rule, like every other page. `ol validate` fails a keyword the page's text, tables, boxes and `target-title:` never give; front matter and comments do not count.
 
 **OL-W30.** Give tracks to the presenters they suit where possible, and never write a first-person
 line that clashes with what a presenter's profile says (an engineer who doesn't understand

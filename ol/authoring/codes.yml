@@ -125,6 +125,7 @@ OL-F19: {severity: error, summary: "Every 'skills:' id is a skill of the level p
 OL-F20: {severity: warning, summary: "An article lists its tags in 'tags:'."}
 OL-F21: {severity: error, summary: "'tags:' is a list of strings.", anchor: "front-matter:tags"}
 OL-F22: {severity: error, summary: "Every tag in 'tags:' is in track-tags.yml.", anchor: "front-matter:tags"}
+OL-F23: {severity: error, summary: "'property=og:description', when given, equals the description.", anchor: "front-matter:myst"}
 
 OL-G1: {severity: error, summary: "The first use of a glossary term links its article or is written with the term role."}
 OL-G2: {severity: error, summary: "The Glossary page writes its entries in one glossary directive."}

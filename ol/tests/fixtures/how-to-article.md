@@ -3,7 +3,7 @@ target-title: Jemanden begrüßen
 myst:
   html_meta:
     description: "Greeting people in German through the day, formally and with friends."
-    keywords: "german, a1, how to, greetings, saying hello in german"
+    keywords: "german, a1, greetings, saying hello in german"
 ---
 (a1-how-to-greet-someone)=
 # Greet someone

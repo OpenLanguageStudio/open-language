@@ -2,7 +2,7 @@
 myst:
   html_meta:
     description: "A1 grammar: der, die, das. The German definite article in the nominative and accusative, with gender rules, examples, and common mistakes."
-    keywords: "german, german learning, a1, grammar, definite article, der die das, bestimmter artikel, gender, den"
+    keywords: "german, a1, grammar, definite article, der die das, gender, den"
     "property=og:title": "Bestimmter Artikel – Definite Articles"
     "property=og:description": "A1 grammar: der, die, das. The German definite article in the nominative and accusative, with gender rules, examples, and common mistakes."
     "property=og:type": "article"

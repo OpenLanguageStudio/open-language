@@ -80,6 +80,7 @@ def section_page(text: str | None = None) -> str:
     return (
         page.replace("(a1-topics-family-1)=", "(citizenship-family)=")
         .replace("# Family 1\n", "# Family\n")
+        .replace('keywords: "a1, topics, family"', 'keywords: "topics, family"')
         .replace(":track: a1/topics/family-1", ":track: citizenship/topics/family")
     )
 
