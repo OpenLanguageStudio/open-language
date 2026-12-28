@@ -224,6 +224,9 @@ items:
   - id: cast-consistent
     area: consistency
     question: >-
-      Where examples name people from the cast, do the facts match the cast
-      entries in the workspace settings?
-    fail_when: An example contradicts a cast member's stated job, family or home.
+      Where examples name people from the cast, do the facts match their
+      cast profiles and relationships in the app (the presenters listed at
+      /api/presenters/)?
+    fail_when: >-
+      An example contradicts a cast member's profile, such as their job, family
+      or home, or a relationship the app records between two of them.
