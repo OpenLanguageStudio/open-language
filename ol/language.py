@@ -6,8 +6,9 @@ convention from the working directory, or from the ``OPEN_LANGUAGE_CONFIG``,
 ``OPEN_LANGUAGE_DOCS`` and ``OPEN_LANGUAGE_ALBUMS`` environment variables.
 
 This class carries the configuration the coursebook build and the content
-checks need. Audio production extends it elsewhere; keys this package does not
-use (voices, for example) are kept on ``config`` untouched.
+checks need. Keys this package does not use are kept on ``config`` untouched.
+The cast is not configured here: presenters, their profiles and their
+relationships live in the app, for every language.
 """
 
 from __future__ import annotations
