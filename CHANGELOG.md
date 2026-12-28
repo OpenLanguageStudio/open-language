@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Tested with sphinx-daisyui 0.6.1.
+
 <!-- scriv-insert-here -->
 
 ## [0.48.1] - 2026-12-28
