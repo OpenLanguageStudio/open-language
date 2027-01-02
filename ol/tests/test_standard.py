@@ -1309,6 +1309,38 @@ class TestReading:
     def test_a_quotation_closes_its_sentence(self):
         assert len(sentences('He said "Hallo." Then he left.')) == 2
 
+    @pytest.mark.parametrize(
+        ("text", "count"),
+        [
+            ("Vraiment\u00a0? Oui.", 2),
+            ("Bonjour\u00a0! Écoute.", 2),
+            ("Il dit\u00a0: «\u00a0Oui.\u00a0» Puis il part.", 2),
+            ("Il dit\u00a0: «\u202fOui.\u202f» Puis il part.", 2),
+            ("Elle part. «\u00a0Au revoir\u00a0!\u00a0» dit-elle.", 2),
+        ],
+    )
+    def test_french_typography_splits_where_a_sentence_ends(self, text, count):
+        assert len(sentences(text)) == count
+
+    def test_a_guillemet_and_its_space_do_not_start_a_sentence(self):
+        assert sentences("Il dit\u00a0: «\u00a0Oui.\u00a0» Puis il part.")[1] == (
+            "Puis il part."
+        )
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Voici M. Dupont.",
+            "MM. Dupont et Martin arrivent.",
+            "Des fruits, p. ex. Des pommes.",
+            "Le matin, c.-à-d. Avant midi.",
+            "Il faut env. Dix minutes.",
+            "En 52 av. J.-C. César gagne.",
+        ],
+    )
+    def test_a_french_abbreviation_does_not_end_a_sentence(self, text):
+        assert len(sentences(text)) == 1
+
     def test_a_translation_is_not_counted_as_words(self):
         assert plain("{stack}`Guten Tag | Good day`") == "Guten Tag"
 

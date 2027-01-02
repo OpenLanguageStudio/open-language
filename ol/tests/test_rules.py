@@ -252,6 +252,7 @@ def clause_comma_errors(tmp_path, sentence: str) -> list[str]:
         "Er sagte, dass er kommt, und ging.",
         "Shops and offices get the formal greeting and friends get a short one.",
         "Strangers get the formal greeting. Yes, and friends get a short one.",
+        "Il habite à Lyon, où il travaille depuis deux ans.",
     ],
 )
 def test_a_comma_that_ends_a_list_or_closes_a_clause_passes(tmp_path, sentence):
@@ -264,6 +265,8 @@ def test_a_comma_that_ends_a_list_or_closes_a_clause_passes(tmp_path, sentence):
         "My head hurts, and my back hurts.",
         "Ich gehe nach Hause, und du bleibst hier.",
         "Es española, y vive en Madrid.",
+        "J'ai faim, et je suis fatigué.",
+        "Tu viens avec nous, ou tu restes ici\u00a0?",
         "Strangers get the formal greeting. You can say *Hallo*, or you can wave.",
     ],
 )

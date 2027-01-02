@@ -298,3 +298,4 @@ OL-S105: {severity: error, summary: "Each Example section of a writing article o
 OL-S106: {severity: error, summary: "A scene in a writing article stands only at the top of an Example section."}
 OL-S107: {severity: warning, summary: "Building blocks holds at most `building_blocks_max_rows` phrases."}
 OL-S108: {severity: error, summary: "Every row of a table has a cell for each column of its header."}
+OL-S109: {severity: warning, summary: "In a French repository, the French a page gives the learner has a no-break space (U+00A0) before ? ! : ; and inside « »."}
