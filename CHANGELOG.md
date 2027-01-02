@@ -4,6 +4,18 @@
 
 <!-- scriv-insert-here -->
 
+## [0.50.0] - 2027-01-02
+
+### Added
+
+- `ol validate` reads French. In a repository with `language_code: fr`, it warns about a line of French that misses the no-break space (U+00A0) French writes before `?`, `!`, `:` and `;`, after `«` and before `»` (`OL-S109`). It reads track and `ol-examples` sentence lines, `fr` role spans and the phrase side of `stack` pairs, never a translation or the English prose. The narrow no-break space U+202F passes too. No other language is checked, so nothing that passed on 0.49.0 fails.
+- OL-W41 reads the French joining words *et* and *ou* (not *où*).
+- `M.`, `MM.`, `p. ex.`, `c.-à-d.`, `env.` and `av. J.-C.` are in `sentence_abbreviations`, so none of them ends a sentence.
+
+### Fixed
+
+- A sentence in the language taught that ends inside French guillemets, as in `Il dit : « Oui. » Puis il part.`, now ends at the `»`, and a sentence that opens with `«` and its no-break space is found. Before, both sentences were read as one. A sentence may also start with an accented capital such as `É` in the prose checks.
+
 ## [0.49.0] - 2026-12-28
 
 ### Changed
