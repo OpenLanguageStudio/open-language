@@ -52,6 +52,31 @@ class TestLearnerText:
             "Er sagt: „Nein.“",
         ]
 
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("Vraiment\u00a0? Oui.", ["Vraiment\u00a0?", "Oui."]),
+            ("Bonjour\u00a0! Ça va\u00a0?", ["Bonjour\u00a0!", "Ça va\u00a0?"]),
+            (
+                "Il dit\u00a0: «\u00a0Oui.\u00a0» Puis il part.",
+                ["Il dit\u00a0: «\u00a0Oui.\u00a0»", "Puis il part."],
+            ),
+            (
+                "Il dit\u00a0: «\u202fOui.\u202f» Puis il part.",
+                ["Il dit\u00a0: «\u202fOui.\u202f»", "Puis il part."],
+            ),
+            (
+                "Elle part. «\u00a0Au revoir\u00a0!\u00a0» dit-elle.",
+                ["Elle part.", "«\u00a0Au revoir\u00a0!\u00a0» dit-elle."],
+            ),
+        ],
+    )
+    def test_french_typography_splits_where_a_sentence_ends(self, text, expected):
+        assert LearnerText.sentences(text) == expected
+
+    def test_a_french_abbreviation_does_not_end_a_sentence(self):
+        assert len(LearnerText.sentences("Voici M. Dupont et MM. Martin.")) == 1
+
     def test_an_abbreviation_does_not_end_a_sentence(self):
         assert len(LearnerText.sentences("Ich mag Obst, z. B. Äpfel.")) == 1
 

@@ -1,8 +1,9 @@
 """A comma before a word that joins two clauses (OL-W41).
 
-"My head hurts, and my back hurts." takes no comma. A comma before "and" or
-"or" stays where it ends a list ("shops, offices, and strangers"), and German
-keeps the comma that closes an inserted clause before *und* or *oder* ("Er
+"My head hurts, and my back hurts." takes no comma, and neither does "J'ai
+faim, et je suis fatigué." A comma before a joining word (``JOINS``, in
+English, German, Spanish and French) stays where it ends a list ("shops,
+offices, and strangers"), and German keeps the comma that closes an inserted clause before *und* or *oder* ("Er
 sagte, dass er kommt, und ging."). Both have another comma earlier in the
 sentence, so a comma before a joining word is reported only when it is the
 first comma since the sentence began: since the start of the paragraph, list
@@ -21,8 +22,9 @@ import re
 from collections.abc import Iterator
 
 #: The words that join two clauses, in every language of the coursebook:
-#: English, German (*und*, *oder*) and Spanish (*y*, *e*, *o*, *u*).
-JOINS = ("and", "or", "und", "oder", "y", "e", "o", "u")
+#: English, German (*und*, *oder*), Spanish (*y*, *e*, *o*, *u*) and French
+#: (*et*, *ou*; *où*, "where", joins no clauses).
+JOINS = ("and", "or", "und", "oder", "y", "e", "o", "u", "et", "ou")
 
 COMMA_JOIN = re.compile(r",\s+(" + "|".join(JOINS) + r")\s")
 # Punctuation that starts a sentence or a clause over, when a space follows.

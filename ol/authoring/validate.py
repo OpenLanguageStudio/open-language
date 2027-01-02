@@ -81,6 +81,7 @@ from ol.authoring import (
 from ol.authoring.codes import Finding
 from ol.authoring.commas import check_clause_commas
 from ol.authoring.components import Page, check_components, unfenced_lines
+from ol.authoring.french import check_spacing
 from ol.authoring.glossary import check_glossary_page
 from ol.authoring.specs_data import SPECS
 from ol.authoring.wanted import page_links
@@ -1246,6 +1247,7 @@ def validate_article(path: Path, ctype: str, workspace: Path | None) -> Report:
     if common.get("check_doc_links"):
         check_doc_links(rep, body, path, workspace, offset)
     check_label(rep, body, path, workspace, offset)
+    check_spacing(rep, body, offset, language_config(workspace).get("language_code"))
 
     return rep
 

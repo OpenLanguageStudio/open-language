@@ -31,7 +31,14 @@ _LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 _LINK_TARGET = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 _MARKUP = re.compile(r"(?<!\\)[*`]+|(?<![\w\\])_+|_+(?![\w])")
 _ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|])")
-_SENTENCE_END = re.compile(r"(?<=[.!?…])[\"'”’)\]]*\s+(?=[\"'“„(\[]*[A-ZÄÖÜ0-9])")
+# A sentence ends at . ! ? or …, then any closing marks, then a space, before a
+# capital or a digit that opening marks may precede. French sets a no-break
+# space inside « » (« Oui. »), so a closing » may follow one, and an opening «
+# may be followed by one.
+_SENTENCE_END = re.compile(
+    r"(?<=[.!?…])(?:[\u00a0\u202f]?[\"'”’)\]»])*\s+"
+    r"(?=(?:[\"'“„(\[«][\u00a0\u202f]?)*[A-ZÀ-ÖØ-ÞŒ0-9])"
+)
 _WORD = re.compile(r"\w")
 
 

@@ -123,6 +123,12 @@ common:
     - "Fr."
     - "St."
     - "No."
+    - "M."
+    - "MM."
+    - "p. ex."
+    - "c.-à-d."
+    - "env."
+    - "av. J.-C."
   glossary_entry_max_words: 30
   index_max_sentences: 3
   check_doc_links: true

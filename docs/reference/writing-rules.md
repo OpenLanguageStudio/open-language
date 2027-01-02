@@ -222,7 +222,7 @@ freer translation makes them wonder why the German doesn't use the words they se
 
 **OL-W41. No comma before "and" or "or" except at the end of a list.** A comma before a
 word that joins two clauses ("and" and "or" in English, *und* and *oder* in German, *y*, *e*,
-*o* and *u* in Spanish) is dropped, or the sentence is split. The comma stays where it ends a
+*o* and *u* in Spanish, *et* and *ou* in French) is dropped, or the sentence is split. The comma stays where it ends a
 list of three or more items. The rule covers English prose and text in the language taught:
 example lines, track lines and dialogue.
 - Right: "My head hurts and my back hurts." *Ich gehe nach Hause und du bleibst hier.*

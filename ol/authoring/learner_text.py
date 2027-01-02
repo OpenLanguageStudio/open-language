@@ -26,7 +26,10 @@ A word is a run of letters, which may join more letters with an apostrophe or a
 hyphen (``geht's``, ``E-Mail``, ``don't``). Numbers are not words here. A
 sentence ends at a line break, and at ``.``, ``!``, ``?`` or ``…`` followed by a
 space and a capital letter, a digit or an opening mark (``¿``, ``¡``, a quotation
-mark), except after an abbreviation in ``sentence_abbreviations``.
+mark), except after an abbreviation in ``sentence_abbreviations``. French
+typography is read as written: the no-break space before ``?`` or ``!`` and
+inside ``« »`` stays with its sentence (``Il dit : « Oui. » Puis il part.`` is
+two sentences, the first ending at ``»``).
 """
 
 from __future__ import annotations
@@ -52,15 +55,19 @@ class LearnerText:
     """The sentences in the language taught a page gives the learner, and their checks.
 
     The prose checks split sentences with ``ol.authoring.page.sentences``; these
-    sentences also end before ``¿`` and ``¡`` and at a German closing quote.
+    sentences also end before ``¿`` and ``¡``, at a German closing quote and at a
+    French ``»`` after its no-break space.
     """
 
     WORD: re.Pattern = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")
     """A word: letters, perhaps joined to more letters by an apostrophe or hyphen."""
-    BREAK: re.Pattern = re.compile(r"(?<=[.!?…])[\"'”’“»)\]]*\s+")
-    """Where a sentence may end: closing punctuation, then a space."""
-    OPENING: str = "\"'“„«¿¡(["
-    """Marks that may stand before the first letter of a sentence."""
+    BREAK: re.Pattern = re.compile(r"(?<=[.!?…])(?:[\u00a0\u202f]?[\"'”’“»)\]])*\s+")
+    """Where a sentence may end: closing punctuation, then a space.
+
+    A French closing guillemet follows a no-break space (``« Oui. »``)."""
+    OPENING: str = "\"'“„«¿¡([\u00a0\u202f"
+    """Marks that may stand before the first letter of a sentence, and the
+    no-break spaces French sets after ``«``."""
     STACK: re.Pattern = re.compile(r"\{stack\}`([^`]*)`")
     """A stacked phrase: the phrase taught, then ``|`` and its translation."""
 
@@ -82,7 +89,11 @@ class LearnerText:
                 found.append(guarded[start : m.end()])
                 start = m.end()
         found.append(guarded[start:])
-        restored = (" ".join(unguard_abbreviations(part).split()) for part in found)
+        # Runs of ordinary spacing become one space; a no-break space stays.
+        restored = (
+            re.sub(r"[ \t\r\n]+", " ", unguard_abbreviations(part)).strip(" \t\r\n")
+            for part in found
+        )
         return [part for part in restored if word_count(part)]
 
     @classmethod
